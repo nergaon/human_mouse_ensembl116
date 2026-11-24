@@ -228,12 +228,12 @@ def table_s7():
     # matched pairs were replaced by the five-dataset classification (Table S6)
     s = s[~s['comparison'].str.startswith('matched_')].copy()
     s = s.drop(columns=['pct_equivalent_m0.025', 'pct_equivalent_m0.05'])   # same status at every margin
-    s = s.rename(columns={'testable': 'testable events', 'pct_DS': '% differentially spliced',
+    s = s.rename(columns={'testable': 'comparable events', 'pct_DS': '% differentially spliced',
                           'pct_equivalent_m0.1': '% splicing conserved', 'median_max_abs_dpsi': 'median event max|dPSI|',
                           'pearson': 'Pearson r of junction PSI'})
     write('Table_S9', 'Supplementary Table S9: Differential splicing output of all comparisons',
           'Differentially spliced: LeafCutter p.adjust <= 0.05 and max|dPSI| >= 0.1; splicing conserved: LeafCutter P '
-          '(not adjusted) > 0.1 and max|dPSI| <= 0.05; inconclusive: other testable events; testable = enough covered '
+          '(not adjusted) > 0.1 and max|dPSI| <= 0.05; inconclusive: other comparable events; comparable = enough covered '
           'samples. '
           'Human-mouse pairs (Figure 2C) are a step before the classification of the events from all six datasets '
           '(Table 1).',
@@ -245,16 +245,17 @@ def table_s8():
     keep = ['high_not testable', 'high_divergent', 'high_conserved', 'high_inconclusive',
             'high_low_divergent_DS_within_species', 'high_low_conserved_DS_within_species']
     s = s[keep]
-    s.insert(0, 'testable', s[['high_divergent', 'high_conserved', 'high_inconclusive']].sum(axis=1))
-    s.columns = ['testable', 'not testable', 'DS', 'splicing conserved', 'inconclusive',
+    s.insert(0, 'comparable', s[['high_divergent', 'high_conserved', 'high_inconclusive']].sum(axis=1))
+    s.columns = ['comparable', 'not comparable', 'DS', 'splicing conserved', 'inconclusive',
                  'DS, also DS within species', 'splicing conserved, also DS within species']
     write('Table_S10', 'Supplementary Table S10: Human-mouse classification of the alternative splicing events',
-          'Per immune cell type. Testable: a PSI in at least two samples of each of the six datasets. ANOVA on the '
-          'junction with the largest range of dataset PSIs. Splicing conserved: ANOVA P > 0.1 and dataset PSIs within '
+          'Per immune cell type. Comparable: at least 20 JSRs in at least two samples of each of the six datasets. '
+          'ANOVA: LeafCutter test of all junctions of the event, with the six datasets as six groups. Splicing '
+          'conserved: ANOVA P > 0.1 and dataset PSIs within '
           'a range of 0.05 in every junction. Differentially spliced (DS): ANOVA Benjamini-Hochberg adjusted P <= 0.05 '
           'and, in at least one junction, |mean of the human dataset PSIs - mean of the mouse dataset PSIs| >= 0.1 and '
           '1.5 x the largest within-species |dPSI| < the smallest human-mouse |dPSI| (dataset PSIs). Inconclusive: all '
-          'other testable events. "also DS '
+          'other comparable events. "also DS '
           'within species": differentially spliced (LeafCutter adjusted P <= 0.05 and max|dPSI| >= 0.1) in at least '
           'one within-species dataset pair.', {'counts': s.reset_index()})
 
@@ -264,10 +265,17 @@ def table_s9(status, desc, ann):
     fib = ev[ev['comparison'] == 'FH_FM'].set_index('cluster')['status_m0.1']
     tests = pd.read_csv(ED + 'classification/event_tests.tsv', sep='\t')
     wide = status.pivot_table(index='cluster', columns='cell', values='status_high', aggfunc='first')
-    wide = wide[[c for c in CELLS if c in wide.columns]].replace({'divergent': 'DS', 'conserved': 'splicing conserved'})
+    wide = wide[[c for c in CELLS if c in wide.columns]].replace({'divergent': 'DS', 'conserved': 'splicing conserved', 'not testable': 'not comparable'})
     info = status.drop_duplicates('cluster').set_index('cluster')[['symbol', 'ensembl', 'event_type']]
+    # boundaries whose orthologous partner was chosen arbitrarily among tied candidates (Methods 2.1; PI, 2026-11-24)
+    from tied_boundaries_116 import tied_boundaries
+    tied = set(tied_boundaries('id50')['position_h'])
+    a = ann.set_index('cluster')
+    info['tie'] = [', '.join(sorted({f"{a.at[c, 'chrom']}:{p}" for j in a.at[c, 'junctions'].split(';')
+                                     for p in j.split('-') if f"{a.at[c, 'chrom']}:{p}" in tied}))
+                   if c in a.index else '' for c in info.index]
     t = info.join(wide)
-    for col, lab in (('junction', 'ANOVA junction'), ('anova_p', 'ANOVA P'), ('anova_p_adjust', 'ANOVA adjusted P'),
+    for col, lab in (('anova_p', 'ANOVA P'), ('anova_p_adjust', 'ANOVA adjusted P'),
                      ('species_junction', 'species junction'), ('gap', 'human-mouse gap'),
                      ('max_within_dpsi', 'largest within-species |dPSI|'),
                      ('min_HM_dpsi', 'smallest human-mouse |dPSI|')):
@@ -277,19 +285,22 @@ def table_s9(status, desc, ann):
         else:
             v = v.map(lambda x: ':'.join(x.split(':')[:3]) if isinstance(x, str) else x)
         t = t.join(v[[c for c in CELLS if c in v.columns]].add_suffix(f' {lab}'))
-    t['Fibroblasts (human vs mouse)'] = pd.Series(t.index.map(fib), index=t.index).fillna('not testable').replace(
-        {'equivalent': 'splicing conserved', 'not_testable': 'not testable'})
+    t['Fibroblasts (human vs mouse)'] = pd.Series(t.index.map(fib), index=t.index).fillna('not comparable').replace(
+        {'equivalent': 'splicing conserved', 'not_testable': 'not comparable'})
     t['Gene description (HGNC)'] = t['ensembl'].map(desc)
     t.index = t.index.map(ann.set_index('cluster')['chrom']) + ':' + t.index
     t = t.reset_index().rename(columns={'cluster': 'Alternative splicing event', 'symbol': 'Gene',
-                                        'ensembl': 'ENSEMBL ID', 'event_type': 'Type'})
+                                        'ensembl': 'ENSEMBL ID', 'event_type': 'Type',
+                                        'tie': 'Boundary with arbitrarily chosen partner (tie)'})
     write('Table_S11', 'Supplementary Table S11: Classification of each orthologous alternative splicing event',
-          'Per immune cell type: differentially spliced (DS), splicing conserved, inconclusive or not testable '
-          '(definitions in Table S10); the ANOVA junction (largest range of dataset PSIs) with the ANOVA P and adjusted '
-          'P; the species junction (a junction that meets the DS rule, with the largest human-mouse gap, else the '
+          'Per immune cell type: differentially spliced (DS), splicing conserved, inconclusive or not comparable '
+          '(definitions in Table S10); the LeafCutter ANOVA P and adjusted P '
+          '(all junctions of the event); the species junction (a junction that meets the DS rule, with the largest human-mouse gap, else the '
           'junction with the largest gap) with its gap (|mean human - mean mouse dataset PSI|), the largest |dPSI| over '
           'the six within-species dataset pairs and the smallest over the nine human-mouse pairs. Fibroblasts: single '
-          'comparison (DS / splicing conserved / inconclusive, as in Table S9).',
+          'comparison (DS / splicing conserved / inconclusive, as in Table S9). Boundary with arbitrarily chosen '
+          'partner: human boundaries of the event whose orthologous partner was tied with other candidates on all '
+          'criteria and was chosen as the first in genomic coordinate order (Methods 2.1).',
           {'events': t})
 
 
@@ -315,7 +326,7 @@ def table_s10():
             label = {'conserved_only': 'conserved_only', 'divergent_only': 'DS_only'}[name]
             sheets[f'{label}_{lib}'[:31]] = d[d['Adjusted P-value'] <= 0.1] if len(d) else d
     write('Table_S12', 'Supplementary Table S12: Functional enrichment of high-confidence genes',
-          'MSigDB 2024.1.Hs; background = genes with at least one testable event; terms with FDR <= 0.1. ',
+          'MSigDB 2024.1.Hs; background = genes with at least one comparable event; terms with FDR <= 0.1. ',
           sheets)
 
 
@@ -327,15 +338,15 @@ def table_s11():
         c = pd.read_csv(BASE + f'events/{v}_6ds_anova/classification/summary_by_cell.tsv', sep='\t', index_col=0)
         st = pd.read_csv(BASE + f'events/{v}_6ds_anova/classification/event_status_by_cell.tsv', sep='\t')
         t = c['high_divergent'] + c['high_conserved'] + c['high_inconclusive']
-        o = pd.DataFrame({'orthology': v, 'testable': t, 'DS': c['high_divergent'],
+        o = pd.DataFrame({'orthology': v, 'comparable': t, 'DS': c['high_divergent'],
                           'pct_DS': (100 * c['high_divergent'] / t).round(1), 'splicing conserved': c['high_conserved'],
                           'pct_splicing_conserved': (100 * c['high_conserved'] / t).round(1),
-                          'inconclusive': c['high_inconclusive'], 'not testable': c['high_not testable']})
+                          'inconclusive': c['high_inconclusive'], 'not comparable': c['high_not testable']})
         o['DS events (any cell type)'] = st.loc[st['status_high'] == 'divergent', 'cluster'].nunique()
         o['splicing conserved events (any cell type)'] = st.loc[st['status_high'] == 'conserved', 'cluster'].nunique()
         orth.append(o.rename_axis('cell').reset_index())
-    sheets['orthology_cutoff'] = pd.concat(orth)[['orthology', 'cell', 'testable', 'DS', 'pct_DS', 'splicing conserved',
-                                                  'pct_splicing_conserved', 'inconclusive', 'not testable',
+    sheets['orthology_cutoff'] = pd.concat(orth)[['orthology', 'cell', 'comparable', 'DS', 'pct_DS', 'splicing conserved',
+                                                  'pct_splicing_conserved', 'inconclusive', 'not comparable',
                                                   'DS events (any cell type)', 'splicing conserved events (any cell type)']]
     d = pd.read_csv(ED + 'revision/dpsi_cutoff_sensitivity.tsv', sep='\t')
     sheets['dPSI_cutoff_within_species'] = d[d['kind'].isin(['HH', 'MM', 'fibro'])]
@@ -343,7 +354,7 @@ def table_s11():
     sheets['common_events'] = ce[['cell', 'comparison', 'kind', 'common_events', 'mean_max_abs_dpsi', 'pearson']]
     sheets['common_events_tests'] = pd.read_csv(ED + 'revision/common_events_tests.tsv', sep='\t')
     ss = pd.read_csv(ED + 'revision/splice_site_subset_summary.tsv', sep='\t')
-    sheets['splice_site_subset'] = ss[['subset', 'cell', 'testable', 'pct_high_divergent', 'pct_high_conserved']] \
+    sheets['splice_site_subset'] = ss.rename(columns={'testable': 'comparable'})[['subset', 'cell', 'comparable', 'pct_high_divergent', 'pct_high_conserved']] \
         .rename(columns={'pct_high_divergent': 'pct_DS', 'pct_high_conserved': 'pct_splicing_conserved'})
     mu = pd.read_csv(ED + 'revision/minor_usage_summary.tsv', sep='\t')
     sheets['minor_isoform_usage'] = mu[mu['definition'] == 'high'].drop(columns='definition')
@@ -364,7 +375,7 @@ def table_s11():
           'orthology_cutoff: the human-mouse classification (DS, splicing conserved, inconclusive; Methods 2.5) with orthologous '
           'exons defined by 50% (main), 70% or 80% identity, or 50% identity and reciprocal best matches. '
           'dPSI_cutoff_within_species: % differentially spliced in single dataset pairs at |dPSI| thresholds 0.05, 0.1, '
-          '0.2. common_events(_tests): effect sizes on the events testable in all 15 dataset pairs of a cell type, and '
+          '0.2. common_events(_tests): effect sizes on the events comparable in all 15 dataset pairs of a cell type, and '
           'the paired Wilcoxon test that human-mouse max|dPSI| > within-species. splice_site_subset: the classification '
           'restricted to events with well-supported splice-site correspondence. minor_isoform_usage: classification by '
           'the usage of the minor isoform. small_shift_A3SS_A5SS: % DS for alternative splice sites up to 6 nt apart vs '

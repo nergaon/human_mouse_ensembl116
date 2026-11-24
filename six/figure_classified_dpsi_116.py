@@ -4,9 +4,9 @@ Splicing differences of the classified events in every comparison.
 
 For each immune cell type, the events classified as species-divergent or as conserved (high or low confidence, i.e.
 from the human-mouse pairs only) are shown with their max|dPSI| in each of the 15 comparisons (3 human-human,
-3 mouse-mouse, 9 human-mouse) in which they are testable, so that the within-species differences of these events
+3 mouse-mouse, 9 human-mouse) in which they are comparable, so that the within-species differences of these events
 can be compared with their human-mouse differences.
-Figure S3. Output: revision_6ds/figures/Figure_S3.pdf/.tif and events/id50_6ds_anova/revision/classified_dpsi_by_comparison.tsv
+Figure S4. Output: revision_6ds/figures/Figure_S4.pdf/.tif and events/id50_6ds_anova/revision/classified_dpsi_by_comparison.tsv
 """
 import matplotlib
 matplotlib.use('Agg')
@@ -51,8 +51,8 @@ def main():
     handles = [plt.Rectangle((0, 0), 1, 1, color=KIND_COLORS[k]) for k in ('HH', 'MM', 'cross')]
     fig.legend(handles, [KIND_LABEL[k] for k in ('HH', 'MM', 'cross')], loc='upper center', ncol=3, frameon=False,
                bbox_to_anchor=(0.5, 0.93), fontsize=7)
-    fig.text(0.02, 0.08, 'Figure S3', fontsize=8)
-    save(fig, 'Figure_S3')
+    fig.text(0.02, 0.08, 'Figure S4', fontsize=8)
+    save(fig, 'Figure_S4')
     t = pd.DataFrame(rows).round(3)
     t.to_csv(ED + 'revision/classified_dpsi_by_comparison.tsv', sep='\t', index=False)
     print(t.groupby(['cls', 'kind'])['mean_max_abs_dpsi'].agg(['min', 'max']).to_string())

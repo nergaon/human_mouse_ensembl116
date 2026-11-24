@@ -3,7 +3,7 @@
 Distribution of the splicing differences of every comparison, per cell type (reviewers: show that dPSI is larger
 between human and mouse than within species).
 
-Events: per cell type, the events testable in all ten comparisons (3 human-human, 1 mouse-mouse, 6 human-mouse),
+Events: per cell type, the events comparable in all ten comparisons (3 human-human, 1 mouse-mouse, 6 human-mouse),
 so every comparison is measured on the same events.
   left   event max|dPSI| (largest |dPSI| of the junctions of the event); dotted line: DS threshold 0.1
   right  largest |bound| of the 90% CI of dPSI over the junctions of the event; an event is equivalent at margin m

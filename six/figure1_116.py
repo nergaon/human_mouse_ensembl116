@@ -154,13 +154,13 @@ def main():
         ax.text(0.525, y, cell, fontsize=7, ha='right', va='center', fontweight='bold')
         for x, acc in zip(xs, accs):
             ax.text(x, y, acc, fontsize=7, ha='center', va='center')
-    ax.text(0.5, 0.815, 'ANOVA on the junction with the largest range of dataset PSIs (maximum minus minimum over '
-            'the six datasets); range and gap in every junction', fontsize=8.5, ha='center', color=INK)
+    ax.text(0.5, 0.815, 'LeafCutter ANOVA on all junctions of the event (six datasets as six groups); range and gap '
+            'in every junction', fontsize=8.5, ha='center', color=INK)
     ax.text(0.5, 0.795, 'PSI per sample (samples with ≥ 20 JSRs in the event); dataset PSI = mean over its samples',
             fontsize=7.5, ha='center', color='#555555')
-    diamond(ax, 0.5, 0.74, 0.44, 0.065, 'PSI in at least two samples\nof each of the six datasets?', fs=8.5)
-    elbow(ax, 0.5 - 0.22, 0.74, 0.10, 0.70, 'No', (0.24, 0.743))
-    ax.text(0.10, 0.693, 'Not testable', fontsize=8.5, ha='center', va='top')
+    diamond(ax, 0.5, 0.74, 0.54, 0.07, 'At least 20 JSRs in at least two samples\nof each of the six datasets?', fs=8.5)
+    elbow(ax, 0.5 - 0.27, 0.74, 0.10, 0.70, 'No', (0.19, 0.743))
+    ax.text(0.10, 0.693, 'Not comparable', fontsize=8.5, ha='center', va='top')
     down(ax, 0.5, 0.7075, 0.5, 0.67, 'Yes', lx=0.03)
     diamond(ax, 0.5, 0.63, 0.62, 0.08, 'ANOVA over the six datasets\nP > 0.1 and dataset PSIs\nwithin a range of 0.05?', fs=8)
     elbow(ax, 0.5 + 0.31, 0.63, 0.88, 0.59, 'Yes', (0.84, 0.633))

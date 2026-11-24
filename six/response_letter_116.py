@@ -34,7 +34,7 @@ LETTER = [
     'datasets is significant (Benjamini-Hochberg adjusted P ≤ 0.05) and, in at least one junction, the mean human '
     'and the mean mouse dataset PSI differ by at least 0.1 and every one of the nine human-mouse dataset '
     'differences is more than 1.5 times every one of the six differences between datasets of the same species. All '
-    'other testable events are inconclusive. To verify that this classification separates species from dataset '
+    'other comparable events are inconclusive. To verify that this classification separates species from dataset '
     'differences, we applied it to the nine other ways of splitting the six datasets into two groups of three, '
     'which mix the species: it found only 1.8-4.1% as many differentially spliced events as for the human-mouse '
     'split (3.3-5.6 events per cell type on average; Table S6).'),
@@ -55,21 +55,21 @@ LETTER = [
     ('7. Sex, age and tissue. We added comparisons within each species that differ only in sex, age or tissue of '
     'origin (human and mouse). These caused far fewer and smaller splicing differences (0-6.2% of the events) than '
     'the differences between datasets of the same species, and much smaller effect sizes than species '
-    '(Supplementary Note 1, Figure S7, Table S12).'),
+    '(Supplementary Note 1, Figure S8, Table S12).'),
     ('8. Fibroblasts. As the immune and fibroblast datasets come from different studies, the interpretation is now '
     'limited to differences relative to the fibroblast samples examined and to supportive evidence, and we report '
     'that robust species differences are often shared with fibroblasts.'),
     ('9. Moderated conclusions. The title was changed to "Limited conservation of alternative splicing use ratio '
     'between human and mouse immune cells", the abstract was shortened and the denominators clarified, conclusions '
-    'are restricted to sufficiently expressed and testable events, speculative evolutionary and functional '
+    'are restricted to sufficiently expressed and comparable events, speculative evolutionary and functional '
     'statements were removed or marked as hypotheses, and the novelty of the approach is positioned relative to '
     'previous work.'),
-    ('With these changes, the results are stated more cautiously. Of the 2,480-2,955 events testable in each cell '
-    'type, 2.8-4.9% are splicing conserved, mostly events dominated by one isoform; 5.3-7.7% (537 events in at '
+    ('With these changes, the results are stated more cautiously. Of the 2,480-2,955 events comparable in each cell '
+    'type, 2.8-4.9% are splicing conserved, mostly events dominated by one isoform; 5.3-7.7% (541 events in at '
     'least one cell type) differ between species by at least 0.1 and more than every difference between datasets of'
     ' the same species; and for the other 88-92%, the differences between datasets of the same species are too '
     'large to conclude. Among the events in which both isoforms are used, differential splicing was found about 120 '
-    'times as often as splicing conservation (11.5% vs 0.1%). A point-by-point response follows. Changes are marked'
+    'times as often as splicing conservation (11.8% vs 0.1%). A point-by-point response follows. Changes are marked'
     ' in the tracked-changes version of the manuscript.'),
     ('Sincerely,'),
     ('Hadas Ner-Gaon, Naama Nudelman and Tal Shay'),
@@ -99,7 +99,7 @@ R1 = [
     'events, only 0-0.15%, 0-1.1% and 0-6.2% of the events were differentially spliced by sex, age and tissue, '
     'respectively; the effect sizes were much smaller than between human and mouse (mean max(|ΔPSI|) 0.023-0.057 '
     'vs 0.121-0.156, and 0.071-0.118 between datasets of the same species; means over dataset pairs) and the PSI '
-    'correlations higher (0.98-0.996 vs 0.85-0.90; Supplementary Note 1, Figure S7, Table S12). These factors '
+    'correlations higher (0.98-0.996 vs 0.85-0.90; Supplementary Note 1, Figure S8, Table S12). These factors '
     'therefore cannot account for the human-mouse differences.'),
     ('We agree. (a) Each cell type is now compared between three human and three mouse datasets, and every dataset '
     'has at least three replicates of the cell type (3-6 in the mouse datasets; Table S4). As no mouse dataset '
@@ -118,7 +118,7 @@ R1 = [
     'the six datasets is not significant (P > 0.1) and its PSI varies by at most 0.05 across all six datasets, and '
     'in single comparisons only if the LeafCutter P value is above 0.1 and max|ΔPSI| is at most 0.05, so that '
     'groups with few replicates, with a large but not significant difference, are classified as inconclusive '
-    '(Methods 2.4-2.5). (d) With these criteria, of the 2,480-2,955 events testable in each cell type, 5.3-7.7% are'
+    '(Methods 2.4-2.5). (d) With these criteria, of the 2,480-2,955 events comparable in each cell type, 5.3-7.7% are'
     ' differentially spliced and 2.8-4.9% splicing conserved, and the other 88-92% are inconclusive (Table 1). The '
     '62-67% rate of the submitted version came from a single pair of datasets and is no longer reported as the '
     'species difference; the single human-mouse pairs (43-50% differentially spliced, mean over nine pairs) are '
@@ -136,7 +136,7 @@ R1 = [
 R2 = [
     ('We thank the reviewer for this suggestion, which we implemented. In the new Figure 3, we compare the '
     'distributions of max(|ΔPSI|) between human-mouse, human-human and mouse-mouse comparisons on the same events '
-    '(the 2,316-2,873 events per cell type that are testable in all 15 dataset pairs). In every cell type, human-'
+    '(the 2,316-2,873 events per cell type that are comparable in all 15 dataset pairs). In every cell type, human-'
     'mouse differences are larger than within-species differences (mean max(|ΔPSI|) 0.127-0.156 vs 0.085-0.115; '
     'Figure 3A, in which each of the 15 comparisons is shown separately), and the PSI correlations are lower '
     'between species (r = 0.80-0.92 vs 0.90-0.99; Figure 3B). Dataset variability is now estimated from three '
@@ -145,7 +145,7 @@ R2 = [
     'times every within-species dataset difference (with a difference of at least 0.1 between the mean human and '
     'mouse PSI). We also added control comparisons within each species that differ only in sex, age or tissue of '
     'origin, which showed far smaller differences than species (0-6.2% of the events differentially spliced, and '
-    'much smaller effect sizes; Supplementary Note 1, Figure S7, Table S12), and we discuss the remaining '
+    'much smaller effect sizes; Supplementary Note 1, Figure S8, Table S12), and we discuss the remaining '
     'confounders (sequencing depth, library preparation, tissue source, age, sex, genetic background) in the '
     'Discussion.'),
     ('We agree that this needed clarification. In the revised manuscript, the primary evidence for species '
@@ -153,8 +153,8 @@ R2 = [
     '1B): it is differentially spliced if the ANOVA over the six datasets is significant (Benjamini-Hochberg '
     'adjusted P ≤ 0.05) and, in at least one junction, the mean human and the mean mouse dataset PSI differ by at '
     'least 0.1 and every one of the nine human-mouse dataset differences is more than 1.5 times every one of the '
-    'six differences between datasets of the same species. Of the 2,480-2,955 events testable in each cell type, '
-    '134-223 (5.3-7.7%) are differentially spliced (537 events in at least one cell type; Results 3.2, Table 1, '
+    'six differences between datasets of the same species. Of the 2,480-2,955 events comparable in each cell type, '
+    '135-229 (5.3-7.7%) are differentially spliced (541 events in at least one cell type; Results 3.2, Table 1, '
     'Tables S9, S10). For these events, the largest difference between datasets of the same species is much smaller'
     ' than the smallest human-mouse difference (mean 0.09-0.10 vs 0.25-0.28). To verify that it separates species'
     ' from dataset differences, we applied the same classification to the nine splits of the six datasets into two '
@@ -173,20 +173,20 @@ R2 = [
     'average for only 18-33% of the events. Between species, an event is splicing conserved only if the use ratio '
     'is similar in all datasets of both species: the ANOVA over the three human and three mouse datasets is not '
     'significant (P > 0.1) and the PSI of every junction varies by at most 0.05 across all six datasets (2.8-4.9% '
-    'of the testable events per cell type). Events that are neither differentially spliced nor splicing conserved '
+    'of the comparable events per cell type). Events that are neither differentially spliced nor splicing conserved '
     'are reported as inconclusive (88-92%). Splicing conservation is found mostly for events dominated by one '
     'isoform: in 99% of the splicing conserved classifications the minor isoform accounts for <5% of the reads, '
-    'whereas only 0.1% of the classifications with a minor isoform of at least 5% are splicing conserved (11.5% are'
+    'whereas only 0.1% of the classifications with a minor isoform of at least 5% are splicing conserved (11.8% are'
     ' differentially spliced; Figure 3C). We revised Results 3.4 and the Discussion accordingly.'),
     ('We repeated the entire analysis, from the orthology map to the classification, with orthologous exons defined '
     'by at least 70% or 80% identity, and by reciprocal best matches only (Tables S1, S6). The principal '
-    'conclusions are unchanged: 504, 405 and 547 events are differentially spliced in at least one cell type, '
-    'compared with 537 at 50% identity, and 5.2-7.8%, 5.0-7.6% and 5.3-7.8% of the testable events per cell type, '
+    'conclusions are unchanged: 504, 406 and 547 events are differentially spliced in at least one cell type, '
+    'compared with 541 at 50% identity, and 5.2-7.8%, 5.0-7.7% and 5.3-7.9% of the comparable events per cell type, '
     'compared with 5.3-7.7%. Synteny is incorporated through the use of high confidence one-to-one orthologous '
     'genes only (Ensembl orthology confidence, which includes gene order conservation and whole genome alignment), '
     'junctions are defined only between orthologous exon boundaries, and we added a test of splice-site '
     'correspondence: in 4,512 events the distance between the alternative splice sites, or the length of the '
-    'skipped exon, is identical in human and mouse, and the results in this subset are similar (4.5-6.3% '
+    'skipped exon, is identical in human and mouse, and the results in this subset are similar (4.6-6.5% '
     'differentially spliced; Table S6). Exon order is also supported by the data: a junction is analyzed only if '
     'both of its exons are orthologous and the junction connecting them is observed in both species. Although exon '
     'rank is not used to define orthology, 86% of the orthologous exon boundaries used by the events have the same '
@@ -194,7 +194,7 @@ R2 = [
     'the pipeline to Ensembl 116 we also found and corrected an error in the extraction of exon sequences (line '
     'breaks of the sequence files were included in some aligned sequences, and exons with untranslated regions on '
     'both sides were trimmed on one side only).'),
-    ('We agree and revised this section (Results 3.5, Discussion). Of the 6,753 events, 5,652 (84%) are testable in '
+    ('We agree and revised this section (Results 3.5, Discussion). Of the 6,753 events, 5,652 (84%) are comparable in '
     'fibroblasts. The fibroblasts are compared with the differentially spliced and splicing conserved events of '
     'each immune cell type, which are defined across all six datasets: 48-58% of the differentially spliced events '
     'are differentially spliced also in fibroblasts, whereas only 0-3% of the splicing conserved events are '
@@ -211,8 +211,8 @@ R2 = [
     'dataset pair (Figure 3A), PSI correlations for every dataset pair and cell type (Figure 3B; human-mouse r = '
     '0.80-0.92 vs 0.90-0.99 within species on the same events) and PSI density plots (Figure 3D). The values for '
     'all comparisons are in Tables S6 and S8.'),
-    ('We agree and revised the abstract and Discussion to refer explicitly to sufficiently expressed and testable '
-    'orthologous alternative splicing events (6,753 events, 4,055 of them testable in all three human and all three'
+    ('We agree and revised the abstract and Discussion to refer explicitly to sufficiently expressed and comparable '
+    'orthologous alternative splicing events (6,753 events, 4,055 of them comparable in all three human and all three'
     ' mouse datasets in at least one cell type).'),
     ('The abstract was rewritten and shortened, and each number is reported once.'),
     ('We defined the terms in the Methods (2.3-2.4) and used them consistently in the revised sections: an '
@@ -228,9 +228,9 @@ R2 = [
     ('Only 41 genes contain both a differentially spliced and a splicing conserved event, so pooling events per gene'
     ' has little effect on the gene lists; this is now stated in Results 3.4, and the classification of every event'
     ' is provided in Table S10.'),
-    ('We agree that expression level affects which events can be classified: an event is testable only if its '
+    ('We agree that expression level affects which events can be classified: an event is comparable only if its '
     'junctions are covered by enough reads, and we now restrict the conclusions to sufficiently expressed and '
-    'testable events (Abstract, Discussion). In addition, splicing conserved events are almost all dominated by one'
+    'comparable events (Abstract, Discussion). In addition, splicing conserved events are almost all dominated by one'
     ' isoform (the minor isoform accounts for <5% of the reads in 99% of the splicing conserved classifications), '
     'for which a similar use ratio is easier to demonstrate, and we state this explicitly as a reason for caution '
     'in interpreting the enrichment of translation-related genes among the splicing conserved events (Results 3.4, '
@@ -250,7 +250,7 @@ R4 = [
     'them; differentially spliced if the ANOVA is significant and, in at least one junction, the mean human and '
     'mouse PSI differ by at least 0.1 and every human-mouse dataset difference is more than 1.5 times every within-'
     'species difference; and inconclusive otherwise. All downstream analyses were repeated with the revised '
-    'classification: the class frequencies (Figure 2, Table 1, Table S9), the cell type sharing (Figure 2E-G), the '
+    'classification: the class frequencies (Figure 2, Table 1, Table S9), the cell type sharing (Figure 2F-H), the '
     'enrichment (Table S11) and the fibroblast comparison (Figure 6). Splicing conservation was shown mostly for '
     'events dominated by one isoform (the minor isoform accounts for <5% of the reads in 99% of the splicing '
     'conserved classifications; Figure 3C, Results 3.4).'),
@@ -267,7 +267,7 @@ R4 = [
     'Thus, a difference in cell population within one species cannot by itself make an event differentially spliced'
     ' between species. In addition, comparisons within each species that differ only in sex, age or tissue of '
     'origin (for example NK cells from blood and spleen of the same human donors) showed far fewer and smaller '
-    'differences than species (Supplementary Note 1, Figure S7, Table S12).'),
+    'differences than species (Supplementary Note 1, Figure S8, Table S12).'),
     ('We clarified the definition (at least 50% of each of the two exons aligned to identical nucleotides) and its '
     'relation to ExOrthist: our nucleotide criterion is less strict than ExOrthist, which aligns exons at the '
     'protein level and requires conserved intron positions and neighboring exons; in our framework, the exon '
@@ -277,10 +277,10 @@ R4 = [
     ' a constant rank offset within the gene (Table S1). In addition, a human and a mouse exon boundary are now '
     'paired only if each is the best-scoring candidate of the other (Methods 2.1). We also repeated all analyses '
     'with 70% and 80% identity and with reciprocal best matches only, which removes ambiguous many-to-one '
-    'assignments (Table S1). The results are stable (504, 405 and 547 differentially spliced events vs 537; Table '
+    'assignments (Table S1). The results are stable (504, 406 and 547 differentially spliced events vs 541; Table '
     'S6). We also evaluated the principal findings in the 4,512 events with well-supported splice-site '
     'correspondence, in which the distance between the alternative splice sites or the skipped exon length is '
-    'identical in human and mouse: 4.5-6.3% of the testable events in this subset are differentially spliced '
+    'identical in human and mouse: 4.6-6.5% of the comparable events in this subset are differentially spliced '
     'between species, similar to 5.3-7.7% of all events (Table S6). The orthologous mouse coordinates of every '
     'junction are provided in Table S7.'),
     ('We agree, and we considered both analyses, but the design does not permit them: the immune and fibroblast '
@@ -308,11 +308,11 @@ R4 = [
     'populations profiled in three independent datasets per species, which we provide as a resource (Tables S7, '
     'S10).'),
     ('The abstract was rewritten with explicit denominators: 6,753 orthologous events in total, and per cell type '
-    'the number of events testable in all six datasets and the percentage of them that are splicing conserved, '
+    'the number of events comparable in all six datasets and the percentage of them that are splicing conserved, '
     'differentially spliced or inconclusive (Table 1). The submission abstract was replaced by the revised '
     'manuscript abstract, without duplicated text.'),
     ('Thank you. The fibroblast results (now Figure 6) are reported with the correct conditional denominators: for '
-    'each panel, the number of events testable in both the immune cell type and fibroblasts is stated in the text '
+    'each panel, the number of events comparable in both the immune cell type and fibroblasts is stated in the text '
     'and above each bar.'),
     ('We corrected the figure references and panel labels; the gene figures now have a single panel B (counts and '
     'PSI), described accordingly in the legends. Table 1 now has separate blocks for the human-mouse classification'
@@ -355,7 +355,7 @@ RESPONSES = [(rev, [(c, r) for (c, _), r in zip(items, {"Reviewer 1": R1, "Revie
          'smaller than between human and mouse '
          '(median max(|ΔPSI|) 0.016-0.044 vs 0.097-0.135) and the PSI correlations higher (0.98-0.995 vs '
          '0.79-0.87), and the human-mouse differences were larger than those of every control comparison (paired '
-         'Wilcoxon test, P < 0.001; Supplementary Results, Figure S7, Table S13). These factors therefore cannot '
+         'Wilcoxon test, P < 0.001; Supplementary Results, Figure S8, Table S13). These factors therefore cannot '
          'account for the human-mouse differences.'),
         ('2. Insufficient dataset-level and biological replication. The central human-mouse comparison includes '
          'only one dataset per species ... several groups contain only two biological replicates ... the reported '
@@ -378,8 +378,8 @@ RESPONSES = [(rev, [(c, r) for (c, _), r in zip(items, {"Reviewer 1": R1, "Revie
          'ΔPSI within ±0.1, equivalent to two one-sided tests), so that groups with few replicates, which have '
          'wide confidence intervals, are classified as inconclusive rather than unchanged (Methods 2.4-2.5). '
          'Between species, an event is classified as equivalent only if its PSI is similar in all five datasets, '
-         'which was shown for 13-17% of the testable events, and the conclusions about conservation were revised '
-         'accordingly (Results 3.4). (d) With the classification across all five datasets, 20-23% of the testable '
+         'which was shown for 13-17% of the comparable events, and the conclusions about conservation were revised '
+         'accordingly (Results 3.4). (d) With the classification across all five datasets, 20-23% of the comparable '
          'events in each cell type are differentially spliced between species (9-11% with high confidence), '
          'compared with a median of 14-34% differentially spliced between datasets of the same species.'),
         ('Statistical methods (No) and documentation for replication (No).',
@@ -397,14 +397,14 @@ RESPONSES = [(rev, [(c, r) for (c, _), r in zip(items, {"Reviewer 1": R1, "Revie
          'significance thresholds.',
          'We thank the reviewer for this suggestion, which we implemented. In the new Figure 3, we compare the '
          'distributions of max(|ΔPSI|) between human-mouse, human-human and mouse-mouse comparisons on the same '
-         'events (the 1,752-1,982 events per cell type that are testable in all ten comparisons). In every cell '
+         'events (the 1,752-1,982 events per cell type that are comparable in all ten comparisons). In every cell '
          'type, human-mouse differences are larger than within-species differences (paired Wilcoxon test, '
          'P < 10^-94; Figure 3A, in which each of the ten comparisons is shown separately). Comparisons that include '
          'the datasets with fewer replicates or Smart-seq2 libraries (H3 and M2) show larger differences also '
          'within species. In addition, we added more datasets so that dataset variability is estimated from '
          'three human-human pairs and one mouse-mouse pair (Figure S1A), and we added control comparisons within each species that differ only in sex, '
          'age or tissue of origin, which showed far smaller differences than species (0-6.6% of the events '
-         'differentially spliced, and much smaller effect sizes; Supplementary Results, Figure S7, Table S13). We also discuss the remaining confounders (sequencing depth, library '
+         'differentially spliced, and much smaller effect sizes; Supplementary Results, Figure S8, Table S13). We also discuss the remaining confounders (sequencing depth, library '
          'preparation, tissue source, age, sex, genetic background) in the Discussion.'),
         ('2. The headline conclusion based on 62-67% differential splicing is difficult to reconcile with the '
          'high-confidence analysis. ... The manuscript should therefore clarify which analysis constitutes the '
@@ -416,7 +416,7 @@ RESPONSES = [(rev, [(c, r) for (c, _), r in zip(items, {"Reviewer 1": R1, "Revie
          'differentially spliced only if, for at least one junction, the PSI of every human dataset differs from '
          'the PSI of every mouse dataset, by at least 0.2 for high confidence and 0.1 for low confidence (Methods '
          '2.5, Figure 1C). Thus, the human-mouse difference of every differentially spliced event is larger than '
-         'any difference between datasets of the same species. Of the 2,487-2,685 events testable in each cell '
+         'any difference between datasets of the same species. Of the 2,487-2,685 events comparable in each cell '
          'type, 497-616 (20-23%) are differentially spliced, 226-289 (9-11%) with high confidence (1,307 and 626 '
          'events in at least one cell type; Results 3.2, Table 1, Table S10). To estimate how many of these are '
          'expected from dataset differences alone, we applied the same rule to the nine other ways of splitting '
@@ -428,11 +428,11 @@ RESPONSES = [(rev, [(c, r) for (c, _), r in zip(items, {"Reviewer 1": R1, "Revie
          'rate is estimated for the set of differentially spliced events as a whole (Methods 2.5); this is also '
          'listed among the limitations of the study (Discussion). For the differentially '
          'spliced events, the differences between datasets of the same species are much smaller than the '
-         'human-mouse differences (median max(|ΔPSI|) 0.06-0.13 vs 0.25-0.38; new Figure S3). The threshold-free '
+         'human-mouse differences (median max(|ΔPSI|) 0.06-0.13 vs 0.25-0.38; new Figure S4). The threshold-free '
          'effect sizes (Figure 3) are presented as supporting evidence that the species difference exceeds dataset variability on the '
-         'whole set of testable events. We moderated the title ("Limited conservation of alternative splicing use '
+         'whole set of comparable events. We moderated the title ("Limited conservation of alternative splicing use '
          'ratio between human and mouse immune cells"), and the abstract now reports only the '
-         'classification across all datasets (the fraction of the testable events that are differentially spliced, '
+         'classification across all datasets (the fraction of the comparable events that are differentially spliced, '
          'with the estimated FDR, and equivalent; Table 1). Human-mouse events are classified only in this way; the '
          'single-pair test is used only within species and for the fibroblasts, which have one dataset per species.'),
         ('3. "Splicing unchanged" should not automatically be interpreted as evidence of conservation. ... The '
@@ -446,7 +446,7 @@ RESPONSES = [(rev, [(c, r) for (c, _), r in zip(items, {"Reviewer 1": R1, "Revie
          'equivalence could be demonstrated for a median of only 12-38% of the events. Between species, an event is classified as equivalent between species only if the PSI of every junction '
          'varies by at most 0.1 (low confidence) or 0.05 (high confidence) across all three human and both mouse '
          'datasets, so that the use ratio is shown to be similar in every dataset of both species (12.8-17.2% and '
-         '5.9-8.0% of the testable events per cell type). Equivalence is demonstrated mostly for events dominated '
+         '5.9-8.0% of the comparable events per cell type). Equivalence is demonstrated mostly for events dominated '
          'by one isoform: in 96% of the high-confidence equivalent classifications the minor isoform accounts for '
          '<5% of the reads, whereas only 0.3% of the classifications with a minor isoform of at least 5% are '
          'equivalent with high confidence (Figure 3C). We revised Results 3.4 and the Discussion accordingly, and we report results for '
@@ -477,11 +477,11 @@ RESPONSES = [(rev, [(c, r) for (c, _), r in zip(items, {"Reviewer 1": R1, "Revie
          'interpreting the fibroblast results as supportive evidence rather than definitive evidence for '
          'immune-cell-specific divergence.',
          'We agree and revised this section (Results 3.5, Discussion). With the revised analysis, 3,801 of the '
-         '4,570 events (83%) are testable in fibroblasts. The fibroblasts are compared with the differentially spliced '
+         '4,570 events (83%) are comparable in fibroblasts. The fibroblasts are compared with the differentially spliced '
          'and equivalent events of each immune cell type, which are defined across all five datasets: 40-53% '
          'of the differentially spliced events are differentially spliced also in fibroblasts, and 86-88% of the '
          'equivalent events are equivalent in fibroblasts (Figure 6A, B). Differential splicing is less frequent '
-         'between human and mouse fibroblasts (28% of the testable events) than in the human-mouse comparisons of '
+         'between human and mouse fibroblasts (28% of the comparable events) than in the human-mouse comparisons of '
          'immune cells, although, as the datasets come from different studies and protocols, this may reflect the '
          'datasets as well as the cell type, but the events that are '
          'differentially spliced with high confidence in immune cells are often differentially spliced also in '
@@ -499,11 +499,11 @@ RESPONSES = [(rev, [(c, r) for (c, _), r in zip(items, {"Reviewer 1": R1, "Revie
          'dataset pair (Figure 3A), PSI correlations for every dataset pair and cell type (Figure 3B; human-mouse '
          'r = 0.76-0.89 vs 0.88-0.97 within species on the same events) and PSI density plots (Figure 3D). The '
          'values for all comparisons are in Tables S9 and S6.'),
-        ('7. The scope of the conclusions should reflect the limited number of testable events. ... The '
-         'conclusions should explicitly refer to sufficiently expressed and testable orthologous alternative '
+        ('7. The scope of the conclusions should reflect the limited number of comparable events. ... The '
+         'conclusions should explicitly refer to sufficiently expressed and comparable orthologous alternative '
          'splicing events in the analyzed datasets.',
          'We agree and revised the abstract and Discussion to refer explicitly to sufficiently expressed and '
-         'testable orthologous alternative splicing events (4,570 events, 3,508 of them testable in all three '
+         'comparable orthologous alternative splicing events (4,570 events, 3,508 of them comparable in all three '
          'human and both mouse datasets in at least one cell type). We also show that coverage affects testability and '
          'classification (Table S7).'),
         ('Minor 1. The abstract appears repetitive and should be shortened.',
@@ -518,7 +518,7 @@ RESPONSES = [(rev, [(c, r) for (c, _), r in zip(items, {"Reviewer 1": R1, "Revie
          'sensitivity analyses using alternative effect-size cutoffs.',
          'The rationale is now given in Methods 2.5. Between species, the classification uses two thresholds of the '
          'human-mouse PSI difference, 0.1 (low confidence) and 0.2 (high confidence), with 20-23% and 9-11% of the '
-         'testable events differentially spliced, respectively (Table 1); within species, we repeated the analysis '
+         'comparable events differentially spliced, respectively (Table 1); within species, we repeated the analysis '
          'with ΔPSI thresholds of 0.05 and 0.2 and equivalence margins of 0.025 and 0.05 (Table S6).'),
         ('Minor 4. The functional enrichment analysis collapses event-level classifications to the gene level. ... '
          'the implications of this simplification should be discussed.',
@@ -527,10 +527,10 @@ RESPONSES = [(rev, [(c, r) for (c, _), r in zip(items, {"Reviewer 1": R1, "Revie
          'event-level classification of every event is provided in Table S11.'),
         ('Minor 5. The enrichment of conserved events in ribosomal and translation-related genes may partially '
          'reflect expression and junction-coverage biases. The authors should consider whether gene expression '
-         'level, number of testable junctions, or number of alternative splicing events per gene influences the '
+         'level, number of comparable junctions, or number of alternative splicing events per gene influences the '
          'probability of classification.',
          'We tested this directly. In a logistic regression, higher event coverage increases the probability that '
-         'an event is testable and classified as equivalent, and decreases the probability that it is classified as '
+         'an event is comparable and classified as equivalent, and decreases the probability that it is classified as '
          'differentially spliced; events with more junctions are less likely to be classified as equivalent (Table S7). '
          'Several RNA processing and respiration terms remained associated with equivalent events after '
          'adjusting for coverage (for example rRNA processing, adjusted odds ratio 3.13, P = 0.004; ribonucleoprotein complex biogenesis, '
@@ -559,7 +559,7 @@ RESPONSES = [(rev, [(c, r) for (c, _), r in zip(items, {"Reviewer 1": R1, "Revie
          'confidence), equivalent if the PSI of every junction varies by at most 0.05 (high confidence) or 0.1 '
          '(low confidence) across all datasets of both species, and inconclusive otherwise. All downstream analyses '
          'were repeated with the revised classification: the differentially spliced and equivalent events and '
-         'their confidence levels (Figure 2, Table 1, Table S10), the cell type sharing (Figure 2E-G), the '
+         'their confidence levels (Figure 2, Table 1, Table S10), the cell type sharing (Figure 2F-H), the '
          'enrichment (Table S12) and the fibroblast comparison (Figure 6). Equivalence was shown mostly for events '
          'dominated by one isoform (the minor isoform accounts for <5% of the reads in 96% of the high-confidence '
          'equivalent classifications; Figure 3C, Results 3.4).'),
@@ -581,7 +581,7 @@ RESPONSES = [(rev, [(c, r) for (c, _), r in zip(items, {"Reviewer 1": R1, "Revie
          'mouse dataset (Table 1). Thus, a difference in cell population within one species cannot by itself make '
          'an event differentially spliced between species. In addition, comparisons within each species that differ only in sex, age or tissue of origin (for example '
          'NK cells from blood and spleen of the same human donors) showed far fewer and smaller differences than '
-         'species (Supplementary Results, Figure S7, Table S13).'),
+         'species (Supplementary Results, Figure S8, Table S13).'),
         ('3. Validation of exon and splice-junction orthology assignments. ... Please justify the 50% nucleotide '
          'identity threshold and clarify how it relates to the criteria used in the cited orthology methods. '
          'Benchmarking against independently supported mappings, reporting ambiguous assignments, and testing '
@@ -646,12 +646,12 @@ RESPONSES = [(rev, [(c, r) for (c, _), r in zip(items, {"Reviewer 1": R1, "Revie
          'statement in the submission abstract with the "62-67%" range in the manuscript abstract and remove the '
          'duplicated text in the submission abstract.',
          'The abstract was rewritten with explicit denominators: 4,570 orthologous events in total, and per cell '
-         'type the number of events testable in all five datasets and the percentage of them that are differentially spliced or equivalent (Table 1). The submission abstract was '
+         'type the number of events comparable in all five datasets and the percentage of them that are differentially spliced or equivalent (Table 1). The submission abstract was '
          'replaced by the revised manuscript abstract, without duplicated text.'),
         ('Minor 2. Correct the denominator accompanying Figure 5C. The statement that 141-163 events constitute '
          '81-85% of 269 events is numerically inconsistent.',
          'Thank you. The fibroblast results (now Figure 6) are reported with the correct conditional denominators: '
-         'for each panel, the number of events testable in both the immune cell type and fibroblasts is stated '
+         'for each panel, the number of events comparable in both the immune cell type and fibroblasts is stated '
          'in the text and above each bar.'),
         ('Minor 3. Correct figure references, panel labels, and statistical notation ... Table 1 should clearly '
          'distinguish the human-human and mouse-mouse comparisons and specify whether the reported significance '

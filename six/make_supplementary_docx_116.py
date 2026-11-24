@@ -2,7 +2,7 @@
 """
 Supplementary Material document of the revision (replaces the submitted Table_1.DOCX):
 Tables S4, S5 and S10 as tables, the list of supplementary data sheets (Excel), and the legends of
-Figures S1-S9.  Output: ensembl116/revision_6ds/supplementary/Supplementary_Material.docx
+Figures S1-S11.  Output: ensembl116/revision_6ds/supplementary/Supplementary_Material.docx
 """
 import glob
 import re
@@ -28,7 +28,8 @@ DATASETS = [('H1', 'Human', 'GSE60424'), ('H2', 'Human', 'GSE115736'), ('H3', 'H
 DATA_SHEETS = [
     ('S1', 'Human-mouse exon orthology (Ensembl 116): orthologous exons and unique orthologous exon boundaries for '
            'orthologous exons defined by at least 50% (main), 70% or 80% identity, or by reciprocal best matches, and '
-           'the exon-rank consistency of the boundaries used by the alternative splicing events.'),
+           'the exon-rank consistency of the boundaries used by the alternative splicing events, and the 57 events '
+           'excluded by the splice-site quality control with the reason for each.'),
     ('S2', 'Samples used: dataset, accession, cell type group, tissue, sorting markers, cell state, treatment, donor '
            'or mouse identity, sex, age, strain, read length, mapped reads and alignment rate.'),
     ('S3', 'Datasets of this study and candidate datasets from the dataset searches (Methods 2.2, published until 19 '
@@ -38,7 +39,7 @@ DATA_SHEETS = [
            'LeafCutter -i and -g parameters.'),
     ('S5', 'Compared samples: one row per comparison of two groups of samples, with the reason for the comparison.'),
     ('S6', 'Sensitivity analyses: the human-mouse classification with each orthology definition; effect sizes on the '
-           'events testable in all 15 dataset pairs; events with well-supported splice-site correspondence; '
+           'events comparable in all 15 dataset pairs; events with well-supported splice-site correspondence; '
            'classification by minor-isoform usage; the classification applied to the splits of the six datasets that mix the species; and the '
            'status in the other cell types of events differentially spliced in one cell type.'),
     ('S7', 'Effect of coverage, number of junctions and number of events per gene on testability and classification '
@@ -47,9 +48,9 @@ DATA_SHEETS = [
            'junction, the exon ranks at the junction ends, the event, the gene and the event type; and, for each dataset '
            'pair and cell type, and for each sex, age and tissue control comparison (Supplementary Note 1), the PSI of '
            'each group, ΔPSI, the LeafCutter adjusted P value of the event and the JSRs of the junction in each group.'),
-    ('S9', 'Single dataset pairs: for each pair of datasets and cell type, the testable events and the percentages of '
+    ('S9', 'Single dataset pairs: for each pair of datasets and cell type, the comparable events and the percentages of '
            'differentially spliced, splicing conserved and inconclusive events (Figure 2A-C).'),
-    ('S10', 'Human-mouse classification of the alternative splicing events in each immune cell type: testable, '
+    ('S10', 'Human-mouse classification of the alternative splicing events in each immune cell type: comparable, '
             'differentially spliced, splicing conserved and inconclusive events.'),
     ('S11', 'Classification of each orthologous alternative splicing event in each immune cell type and in '
             'fibroblasts.'),
@@ -65,7 +66,7 @@ FIG_LEGENDS = [
                    'type between (i) each of the three human and each of the three mouse datasets, (ii) each pair of human datasets and (iii) each pair of mouse datasets, and (iv) between human '
                    'and mouse fibroblasts. B. The comparisons classified in this way (human-mouse events in immune cells '
                    'are classified only from all six datasets, Figure 1B), including the sex, age and tissue control comparisons, '
-                   'and where their results are shown. C. The decision process: an event is not testable if fewer than the '
+                   'and where their results are shown. C. The decision process: an event is not comparable if fewer than the '
                    'minimal number of samples (g) in a group have at least 20 JSRs in the event; differentially '
                    'spliced if the LeafCutter Benjamini-Hochberg adjusted P value (p.adjust) is at most 0.05 and '
                    'max(|ΔPSI|) is at least 0.1; splicing conserved if the LeafCutter P value is above 0.1 and max(|ΔPSI|) is '
@@ -73,17 +74,29 @@ FIG_LEGENDS = [
                    'immune cell datasets is shown in Figure 1B.'),
     ('Figure S2', 'Classification of human-mouse orthologous alternative splicing events, all events. A-C. As in '
                   'Figure 2, but as percentages of all 6,753 orthologous alternative splicing events, including those that '
-                  'are not testable in the comparison (fewer than the minimal number of samples with at least 20 JSRs in a '
-                  'group; Figure S1C). D-F. As in Figure 2. G. Heatmap of the events that are differentially spliced (green) '
-                  'or splicing conserved (blue) in exactly two immune cell types (events in three or more are shown in Figure 2G), '
+                  'are not comparable in the comparison (fewer than the minimal number of samples with at least 20 JSRs in a '
+                  'group; Figure S1C). D. As in Figure 2D. E, F. As in Figures 2F, G. G. Heatmap of the events that are differentially spliced (green) '
+                  'or splicing conserved (blue) in exactly two immune cell types (events in three or more are shown in Figure 2H), '
                   'and their status in fibroblasts (Fb).'),
-    ('Figure S3', 'Splicing differences of the classified events in every comparison. For each immune cell type, '
+    ('Figure S3', 'Human-mouse classification of the alternative splicing events by their number of junctions in CD8 T '
+                   'cells, B cells, NK cells and monocytes (CD4 T cells, Figure 2E). Each bar is 100% of the events '
+                   'with that number of junctions (their number above the bar), including the events that are not '
+                   'comparable, colored by their class: differentially spliced, splicing conserved, inconclusive or '
+                   'not comparable.'),
+    ('Figure S7', 'Co-occurrence of the human-mouse classes of an event in the five immune cell types. Rows: the '
+                   'differentially spliced (DS) and splicing conserved (SC) events of each immune cell type; columns: '
+                   'the DS, SC, inconclusive (Inc) and not comparable (NC) events of each immune cell type. Each value '
+                   'is the number of events with the row class in the row cell type and the column class in the column '
+                   'cell type; the diagonal of the DS and SC blocks is the number of events with that class in that '
+                   'cell type. No event is DS in one cell type and SC in another. T4, CD4 T cells; T8, CD8 T cells; '
+                   'B, B cells; NK, NK cells; Mo, monocytes.'),
+    ('Figure S4', 'Splicing differences of the classified events in every comparison. For each immune cell type, '
                   'the max(|ΔPSI|) of (A) the differentially spliced and (B) the splicing conserved events ('
                   'n, number of events) in each of the three human-human (blue), three mouse-mouse (green) and nine '
-                  'human-mouse (orange) comparisons in which the event is testable. Dotted line, ΔPSI = 0.1; numbers '
+                  'human-mouse (orange) comparisons in which the event is comparable. Dotted line, ΔPSI = 0.1; numbers '
                   'above the boxes, mean max(|ΔPSI|). Boxes, interquartile range; line, median; whiskers, 5th-95th '
                   'percentiles.'),
-    ('Figure S4', 'The orthologous skipped exon 5 event in PUF60 gene displays differential splicing between human '
+    ('Figure S5', 'The orthologous skipped exon 5 event in PUF60 gene displays differential splicing between human '
                   'and mouse. A. The schematics of the orthologous skipped exon event. Exons are represented by '
                   'rectangles, splicing junctions by arcs. Exon numbers are those of the human Ensembl canonical transcript '
                   'and of the mouse transcript most similar to it that contains the orthologous junctions (Puf60-202, '
@@ -91,26 +104,26 @@ FIG_LEGENDS = [
                   'reads that cover the alternative splicing junctions in each sample (top), and the same numbers '
                   'normalized to the total to display PSI values (bottom). Colors are as in A. M3, M2, M1 – mouse '
                   'datasets; H1, H2, H3 – human datasets; M, H – mouse and human fibroblasts.'),
-    ('Figure S5', 'The orthologous alternative 3\' splicing event in RPL22L1 exon 2 is differentially spliced '
+    ('Figure S6', 'The orthologous alternative 3\' splicing event in RPL22L1 exon 2 is differentially spliced '
                   'between human and mouse. A. An orthologous alternative 3\' splicing event of exon 2. The '
                   'transcript that includes the blue junction codes for an additional Glutamine, in the human '
                   'canonical transcript, compared to the transcript that includes the light blue junction, which is '
-                  'shorter by three nucleotides. B. As in Figure S4B. Colors are as in A.'),
-    ('Figure S8', 'The orthologous complex skipped exons event in PTPRC displays differential splicing between '
+                  'shorter by three nucleotides. B. As in Figure S5B. Colors are as in A.'),
+    ('Figure S10', 'The orthologous complex skipped exons event in PTPRC displays differential splicing between '
                   'immune cell types and species. A. The schematics of the orthologous skipped exons event. Exons are '
-                  'represented by rectangles, splicing junctions by arcs. B. As in Figure S4B. Colors are as in A; two '
+                  'represented by rectangles, splicing junctions by arcs. B. As in Figure S5B. Colors are as in A; two '
                   'junctions that are part of the event in the current analysis but are not drawn in A are shown '
                   'in grey (chr1:198,692,373-198,702,387) and purple (chr1:198,699,704-198,704,472).'),
-    ('Figure S9', 'The orthologous complex skipped exons event in CD47 displays differential splicing between '
+    ('Figure S11', 'The orthologous complex skipped exons event in CD47 displays differential splicing between '
                   'species, but is similar between immune cell types. A. The schematics of the orthologous skipped '
-                  'exons event. Exons are represented by rectangles, splicing junctions by arcs. B. As in Figure S4B. '
+                  'exons event. Exons are represented by rectangles, splicing junctions by arcs. B. As in Figure S5B. '
                   'Colors are as in A; the junction shown in purple in B (chr3:108,055,566-108,057,477) is part of the '
                   'event in the current analysis but is not drawn in A.'),
-    ('Figure S6', 'The orthologous skipped exon event in UCKL1 displays differential splicing between human and '
+    ('Figure S9', 'The orthologous skipped exon event in UCKL1 displays differential splicing between human and '
                   'mouse immune cells (CD8 T cells and monocytes), and is not differentially spliced between human and mouse fibroblasts. A. The schematics of '
                   'the orthologous skipped exon event. Exons are represented by rectangles, splicing junctions by '
-                  'arcs. B. As in Figure S4B. Colors are as in A.'),
-    ('Figure S7', 'Sex, age and tissue of origin cause much smaller splicing differences than species. Each '
+                  'arcs. B. As in Figure S5B. Colors are as in A.'),
+    ('Figure S8', 'Sex, age and tissue of origin cause much smaller splicing differences than species. Each '
                   'control comparison is between two groups of samples of the same dataset (same cell type, '
                   'laboratory and protocol), within one species (H, human; M, mouse), that differ in one factor: sex (H: GSE107011, male vs female donors; '
                   'M: ENCODE spleen B cells, male vs female mice), age (H: GSE143213, young vs old donors of naive CD4 T '
@@ -119,10 +132,10 @@ FIG_LEGENDS = [
                   'monocytes from bone marrow vs blood; PRJNA797236, Ly6Chi monocytes from blood vs spleen), compared with the human-human, mouse-mouse and human-mouse '
                   'dataset pairs of the same cell type (mean over pairs), all tested as single comparisons (Figure S1C). '
                   'A. Percentage of differentially spliced events (the denominator includes the inconclusive and '
-                  'splicing conserved events): for the control comparisons, of the events testable in the control comparison '
+                  'splicing conserved events): for the control comparisons, of the events comparable in the control comparison '
                   'and in all nine human-mouse pairs of the cell type; for the human-human, mouse-mouse and human-mouse '
-                  'dataset pairs, of all events testable in each pair, as in Figure 2C (the human-mouse pairs are '
-                  'shown for comparison; human-mouse events are classified from all six datasets, Table 1). B, C. On the events testable in the control comparison and in all nine '
+                  'dataset pairs, of all events comparable in each pair, as in Figure 2C (the human-mouse pairs are '
+                  'shown for comparison; human-mouse events are classified from all six datasets, Table 1). B, C. On the events comparable in the control comparison and in all nine '
                   'human-mouse pairs of the cell type. B. Mean max(|ΔPSI|) of the events. C. Pearson correlation of '
                   'junction PSI. T4, T8 – CD4 and CD8 T cells; B – B cells; NK – NK cells; Mo – monocytes.'),
 ]
@@ -237,6 +250,23 @@ def main():
     for k in ('dogra', 'encode', 'monaco'):
         doc.add_paragraph(NEW_REFERENCES[k])
 
+    # read trimming command (PI comment on Methods 2.2, 2026-11-24); from process_sample.sh and the cutadapt logs
+    doc.add_heading('Supplementary Methods – Read trimming', level=2)
+    adapters = '-a CTGTCTCTTATACACATCT -a AGATCGGAAGAGC -g AAGCAGTGGTATCAACGCAGAGT'
+    for para in (
+            'Reads of GSE118165 (H3) and of all the mouse immune cell datasets were trimmed with cutadapt v2.6, with '
+            'the same command for all samples. Paired-end samples:',
+            f'cutadapt -j 8 -q 20 -m 30 {adapters} -A CTGTCTCTTATACACATCT -A AGATCGGAAGAGC '
+            '-G AAGCAGTGGTATCAACGCAGAGT -o R1_trimmed.fastq -p R2_trimmed.fastq R1.fastq R2.fastq',
+            'Single-end samples (GSE184496 and GSE236819):',
+            f'cutadapt -j 8 -q 20 -m 30 {adapters} -o R1_trimmed.fastq R1.fastq',
+            'CTGTCTCTTATACACATCT is the Nextera adapter and AGATCGGAAGAGC the TruSeq adapter, both trimmed from the '
+            "3' end of the read (-a, and -A for the second read); AAGCAGTGGTATCAACGCAGAGT is the Smart-seq2 ISPCR "
+            "oligonucleotide, trimmed from the 5' end (-g, and -G for the second read). -q 20 trims 3' ends with base "
+            'quality below 20, -m 30 discards reads shorter than 30 nucleotides after trimming (for paired-end samples, '
+            'the read pair is discarded if either read is shorter), and -j 8 sets the number of threads.'):
+        doc.add_paragraph(para)
+
     doc.add_heading('Supplementary Tables', level=2)
     doc.add_paragraph('All tables are provided as separate data sheets '
                       '(Excel files named Table_S<number>.xlsx).')
@@ -265,9 +295,9 @@ def main():
         rows = [[CELL_NAME[c], tc[c]] + [f'{hc.loc[c, k]} ({100 * hc.loc[c, k] / tc[c]:.1f}%)' for k in
                                          ('high_divergent', 'high_conserved', 'high_low_divergent',
                                           'high_low_conserved')] for c in CELLS]
-        add_table(doc, ['Cell type', 'Testable events', 'DS, high', 'Equivalent, high',
+        add_table(doc, ['Cell type', 'Comparable events', 'DS, high', 'Equivalent, high',
                         'DS, high + low', 'Equivalent, high + low'], rows)
-        doc.add_paragraph('Testable: every junction of the event has a PSI (mean over the samples with at least 20 '
+        doc.add_paragraph('Comparable: every junction of the event has a PSI (mean over the samples with at least 20 '
                           'junction spanning reads in the cluster) in each of the three human and two mouse datasets. '
                           'Differentially spliced (DS): for at least one junction, the PSI of every human dataset differs '
                           'from the PSI of every mouse dataset by at least the gap (high confidence, gap ≥ 0.2; low '

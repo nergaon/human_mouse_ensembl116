@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Candidate figure: tissue controls. One panel per tissue comparison (same cell type, same dataset, two tissues);
-each point = one event testable in the comparison, at the junction with the largest |dPSI| (the max|dPSI| junction);
+each point = one event comparable in the comparison, at the junction with the largest |dPSI| (the max|dPSI| junction);
 x / y = mean PSI over the replicates of tissue 1 / tissue 2 (samples with at least 20 JSRs in the event, as for
 max|dPSI|). Events differentially spliced in the control (LeafCutter p.adjust <= 0.05 and max|dPSI| >= 0.1) are
 highlighted.

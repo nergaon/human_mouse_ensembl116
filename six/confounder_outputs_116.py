@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Figure S7 and Table S13: sex, age and tissue control comparisons vs the human-mouse and within-species
+Figure S8 and Table S13: sex, age and tissue control comparisons vs the human-mouse and within-species
 comparisons of the same cell type, on the same events (confounders_116.py summary).
-Outputs: revision_6ds/figures/Figure_S7.pdf/.tif, revision_6ds/supplementary/Table_S13.xlsx
+Outputs: revision_6ds/figures/Figure_S8.pdf/.tif, revision_6ds/supplementary/Table_S13.xlsx
 """
 import matplotlib
 matplotlib.use('Agg')
@@ -67,7 +67,7 @@ def main():
         ws['A1'] = tn.renum('Supplementary Table S13: Sex, age and tissue control comparisons')
         ws['A2'] = ('Each control varies one factor within a species (same cell type, laboratory and protocol). '
                     'Comparisons with human-mouse (cross), human-human (HH) and mouse-mouse (MM) dataset pairs use '
-                    'the events testable in the control and in every human-mouse pair of the cell type (common '
+                    'the events comparable in the control and in every human-mouse pair of the cell type (common '
                     'events); mean_abs_dpsi = mean event max|dPSI|; values for HH, MM and cross are means over dataset '
                     'pairs. DS: p.adjust <= 0.05 and '
                     'max|dPSI| >= 0.1. Wilcoxon: paired test that the mean human-mouse max|dPSI| is larger than in '
@@ -76,8 +76,8 @@ def main():
     times_new_roman(SUP + f'{T}.xlsx')
     print('wrote', T)
 
-    # ---------- Figure S7
-    # A: dataset pairs as in Table 1 (mean % DS over the pairs, all events testable in each pair)
+    # ---------- Figure S8
+    # A: dataset pairs as in Table 1 (mean % DS over the pairs, all events comparable in each pair)
     ev = pd.read_csv(ED + 'effects/event_effects.tsv', sep='\t')
     ev = ev[ev['status_m0.1'] != 'not_testable']
     a, b = ev['comparison'].str[0], ev['comparison'].str.split('_').str[1].str[0]
@@ -125,10 +125,10 @@ def main():
                       fontsize=8, fontweight='bold')
     axes[-1].set_xticks(x)
     axes[-1].set_xticklabels(labels, fontsize=5)
-    fig.text(0.02, 0.0, 'Figure S7', fontsize=8)
-    fig.savefig(FIG + 'Figure_S7.pdf', bbox_inches='tight')
-    fig.savefig(FIG + 'Figure_S7.tif', bbox_inches='tight', dpi=600, pil_kwargs={'compression': 'tiff_lzw'})
-    print('wrote Figure_S7')
+    fig.text(0.02, 0.0, 'Figure S8', fontsize=8)
+    fig.savefig(FIG + 'Figure_S8.pdf', bbox_inches='tight')
+    fig.savefig(FIG + 'Figure_S8.tif', bbox_inches='tight', dpi=600, pil_kwargs={'compression': 'tiff_lzw'})
+    print('wrote Figure_S8')
 
 
 if __name__ == '__main__':

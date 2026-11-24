@@ -20,10 +20,10 @@ COMPARISONS = [
     ('Human-human', '3 dataset pairs (H1-H2, H1-H3, H2-H3), five immune cell types', 'Figure 2A, Table 1'),
     ('Mouse-mouse', '3 dataset pairs (M1-M2, M1-M3, M2-M3), five immune cell types', 'Figure 2B, Table 1'),
     ('Fibroblasts', 'human vs mouse dermal fibroblasts (E-MTAB-5919)', 'Table 1, Figure 6'),
-    ('Sex', 'male vs female (human, five cell types; mouse B cells)', 'Figure S7, Table S13'),
-    ('Age', 'young vs old (human and mouse naive CD4 T cells)', 'Figure S7, Table S13'),
+    ('Sex', 'male vs female (human, five cell types; mouse B cells)', 'Figure S8, Table S13'),
+    ('Age', 'young vs old (human and mouse naive CD4 T cells)', 'Figure S8, Table S13'),
     ('Tissue', 'human NK blood vs spleen; mouse NK spleen vs liver;\nmouse monocytes bone marrow vs blood and blood vs spleen',
-     'Figure S7, Table S13'),
+     'Figure S8, Table S13'),
 ]
 
 
@@ -55,9 +55,9 @@ def main():
     t = y - 0.045
     ax.text(0.03, t + 0.01, 'C', fontsize=12, fontweight='bold', va='top')
     d1 = t - 0.06
-    diamond(ax, 0.5, d1, 0.46, 0.085, 'Testable?\n(≥ g samples with ≥ 20 JSRs\nin each group)', fs=8)
+    diamond(ax, 0.5, d1, 0.46, 0.085, 'Comparable?\n(≥ g samples with ≥ 20 JSRs\nin each group)', fs=8)
     elbow(ax, 0.5 - 0.23, d1, 0.10, d1 - 0.055, 'No', (0.22, d1 + 0.004))
-    ax.text(0.10, d1 - 0.065, 'Not testable', fontsize=8.5, ha='center', va='top')
+    ax.text(0.10, d1 - 0.065, 'Not comparable', fontsize=8.5, ha='center', va='top')
     d2 = d1 - 0.12
     down(ax, 0.5, d1 - 0.0425, 0.5, d2 + 0.0375, 'Yes', lx=0.03)
     diamond(ax, 0.5, d2, 0.36, 0.075, 'p.adjust ≤ 0.05 and\nmax|ΔPSI| ≥ 0.1?', fs=8.5)

@@ -13,8 +13,7 @@ OUT = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_6ds/m
 TEXT = [
     ('h', '2.1 Orthologous exon boundaries (added after the paragraph on the selection of the best orthologous '
           'boundary)'),
-    ('p', 'Exon identity does not distinguish between annotated variants of the same exon whose boundaries are only a '
-          'few nucleotides apart, for example an exon with two alternative 3\' splice sites. Therefore, for every '
+    ('p', "Percent identity does not always distinguish between annotated overlapping exons whose boundaries are only a few nucleotides apart, for example exons with two alternative 3' splice sites that are three nucleotides away. Therefore, for every "
           'orthologous boundary pair in which the human boundary or its mouse partner had another annotated splice site '
           'of the same type (donor or acceptor; all Ensembl 116 transcripts) within 30 nucleotides (65,919 of the '
           '390,686 pairs), the human boundary was projected onto the mouse genome with the UCSC hg38ToMm39 chain file '
@@ -24,20 +23,23 @@ TEXT = [
           'was replaced by that site only if it is a splice site of the Ensembl canonical transcript and the selected '
           'partner is not, and if it was not already the partner of another human boundary (459 pairs). The projection '
           'alone was not used to replace partners, because whole-genome alignments place gaps ambiguously near splice '
-          'sites; the projection and the canonical transcript, both independent of the RNA-seq data, had to agree.'),
+          'sites; the projection and the canonical transcript, both independent of the RNA-seq data, had to agree. A '
+          'boundary pair was considered unsupported if all the exon pairs that define it were aligned over fewer than '
+          '20 nucleotides (for example the coding part of an exon that is mostly untranslated, where 50% identity can '
+          'arise by chance) and the liftOver projection of the human boundary did not coincide, within two '
+          'nucleotides, with its mouse partner; alternative splicing events that use an unsupported boundary pair were '
+          'excluded (see 2.3).'),
     ('h', '2.3 Defining human-mouse orthologous alternative splicing events (added at the end of the section)'),
     ('p', 'Splice-site quality control. An apparent difference between species can also arise when the two species '
           'use splice sites a few nucleotides apart and the event contains the site of one species and the unused, '
           'orthologous position in the other. To exclude such events, every junction of every event was compared with '
           'the junctions observed in the immune cell RNA-seq reads of each species. A junction was flagged if, in one '
-          'species, it had fewer than 5% of the reads of a junction that is not part of the event, shares one end with '
-          'it, has its other end within 30 nucleotides and has at least 100 reads, while in the other species it '
-          'accounted for at least 10% of the reads of the event. In addition, a boundary pair was considered unsupported '
-          'if all the exon pairs that define it were aligned over fewer than 20 nucleotides (the coding sequence of an '
-          'exon with a short coding part, where 50% identity can arise by chance) and the liftOver projection of the '
-          'human boundary did not coincide, within two nucleotides, with its mouse partner. Events with a flagged '
-          'junction (21) or with an unsupported boundary pair (36 more) were excluded from all analyses (57 of 6,810 '
-          'events, 0.8%).'),
+          'species, it shares a splice site with another junction that is not part of the event, has its other splice '
+          'site within 30 nucleotides of that of the other junction, and has fewer than 5% of the junction spanning '
+          'reads of the other junction, which has at least 100 junction spanning reads, while in the other species it '
+          'accounted for at least 10% of the reads of the event. Alternative splicing events with a flagged '
+          'junction (n = 21) or with an unsupported boundary pair (see 2.1; n = 36) were excluded from the analyses (57 of 6,810 '
+          'events, 0.8%; Table S1).'),
 ]
 
 

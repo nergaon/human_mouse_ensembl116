@@ -3,12 +3,12 @@
 Main data figures of the revision (Ensembl 116, id50).
 
   Figure 2   classification: A human-human, B mouse-mouse, C human-mouse (+ fibroblasts) status
-             of testable events (mean over dataset pairs); D divergent / conserved events of high and low
+             of comparable events (mean over dataset pairs); D divergent / conserved events of high and low
              confidence per cell type; E/F UpSet of high-confidence divergent / conserved events; G heatmap of
              events with a high-confidence class in >= 3 immune cell types (+ fibroblasts)
   Figure S2  A-C as Figure 2 as % of all orthologous events; E/F with high- and low-confidence events;
              G events with a high-confidence class in exactly 2 immune cell types
-  Figure 3   effect sizes: A cumulative distribution of event max|dPSI| on events testable in every
+  Figure 3   effect sizes: A cumulative distribution of event max|dPSI| on events comparable in every
              comparison, one line per dataset pair; B Pearson r of junction PSI per dataset pair;
              C PSI scatter for one human-human, mouse-mouse and human-mouse pair (NK);
              D high / high+low confidence fractions by minor-isoform usage
@@ -35,8 +35,8 @@ CELLS = ['CD4T', 'CD8T', 'NveB', 'NK', 'Mono']
 CELL_LABEL = {'CD4T': 'T4', 'CD8T': 'T8', 'NveB': 'B', 'NK': 'NK', 'Mono': 'Mo', 'Fibro': 'Fb'}
 STATUS_COLORS = {'DS': '#74c476', 'equivalent': '#9ecae1', 'inconclusive': '#d9d9d9'}
 STATUS_LABEL = {'DS': 'Differentially spliced', 'equivalent': 'Splicing conserved', 'inconclusive': 'Inconclusive'}
-ALL_COLORS = {**STATUS_COLORS, 'not_testable': '#f7f7f7'}   # Figure S2 A-C: all events, incl. not testable
-ALL_LABEL = {**STATUS_LABEL, 'not_testable': 'Not testable'}
+ALL_COLORS = {**STATUS_COLORS, 'not_testable': '#f7f7f7'}   # Figure S2 A-C: all events, incl. not comparable
+ALL_LABEL = {**STATUS_LABEL, 'not_testable': 'Not comparable'}
 STATUS = 'status_m0.1'  # per-comparison status: DS, equivalent within +-0.1, inconclusive
 HC_COLORS = {'divergent': '#238b45', 'conserved': '#2171b5', 'inconclusive': '#d9d9d9'}
 CONF_COLORS = {'divergent high': '#238b45', 'divergent low': '#a1d99b', 'conserved high': '#2171b5',
@@ -71,8 +71,8 @@ def label(ax, letter, x=-0.18, y=1.08):
 
 # ------------------------------------------------------------------ Figure 2 / S2
 def status_bars(ax, ev, k, title, fibro=None, all_events=False, numfont=4.8):
-    """Mean over the dataset pairs (as in Table 1; each bar sums to 100%) of the % of testable events (Figure 2) or, with all_events, of all
-    orthologous events, including those not testable (Figure S2)."""
+    """Mean over the dataset pairs (as in Table 1; each bar sums to 100%) of the % of comparable events (Figure 2) or, with all_events, of all
+    orthologous events, including those not comparable (Figure S2)."""
     colors = ALL_COLORS if all_events else STATUS_COLORS
     rows = []
     groups = [(CELL_LABEL[c], ev[(ev['kind'] == k) & (ev['cell'] == c)]) for c in CELLS] if k else []
@@ -100,12 +100,12 @@ def status_bars(ax, ev, k, title, fibro=None, all_events=False, numfont=4.8):
     if len(df) == 1:
         ax.set_xlim(-1.5, 1.5)
     ax.set_title(title, fontsize=8)
-    ax.set_ylabel('% of all orthologous events' if all_events else '% of testable events')
+    ax.set_ylabel('% of all orthologous events' if all_events else '% of comparable events')
     ax.tick_params(axis='x', rotation=0, labelsize=6 if numfont < 4.8 else None)
 
 
 def hc_bars(ax, status):
-    """% of testable events per class; high confidence dotted, low confidence plain (colors as in A-C)."""
+    """% of comparable events per class; high confidence dotted, low confidence plain (colors as in A-C)."""
     t = status[status['status_confidence'] != 'not testable']
     df = pd.crosstab(t['cell'], t['status_confidence'], normalize='index').reindex(CELLS) * 100
     df.index = [CELL_LABEL[c] for c in df.index]
@@ -118,7 +118,7 @@ def hc_bars(ax, status):
         ax.bar(df.index, v, bottom=bottom, width=0.75, fill=False, edgecolor='white', linewidth=0.5)
         bottom += v.values
     ax.set_ylim(0, 100)
-    ax.set_ylabel('% of testable events')
+    ax.set_ylabel('% of comparable events')
     ax.set_title('Human-mouse classification', fontsize=8)
 
 
@@ -171,15 +171,15 @@ def heatmap(ax, status, col, fib, cells=(4, 5), only=None, genes=False, rows_out
     # DS (high confidence in any cell type) first, then equivalent; within each, by number of cell types
     high = sub.pivot_table(index='cluster', columns='cell', values='status_high', aggfunc='first').reindex(w.index)
     first = high.apply(lambda r: 2 if (r == 'divergent').any() else 1, axis=1)
-    if only is not None:   # Figure 2G split: events DS in at least one cell type ('divergent') or the others
+    if only is not None:   # Figure 2H split: events DS in at least one cell type ('divergent') or the others
         first = first[first == (2 if only == 'divergent' else 1)]
         m = m.loc[first.index]
     m = m.assign(_k=first, _n=n.reindex(m.index)).sort_values(['_k', '_n'], ascending=False).drop(columns=['_k', '_n'])
     hi = hi.reindex(m.index)
-    if rows_out is not None:   # the rows in the plotted order, for the table of Figure 2G
+    if rows_out is not None:   # the rows in the plotted order, for the table of Figure 2H
         name = {'divergent': 'differentially spliced', 'DS': 'differentially spliced', 'conserved': 'splicing conserved',
-                'equivalent': 'splicing conserved', 'inconclusive': 'inconclusive', 'not testable': 'not testable',
-                'not_testable': 'not testable'}
+                'equivalent': 'splicing conserved', 'inconclusive': 'inconclusive', 'not testable': 'not comparable',
+                'not_testable': 'not comparable'}
         ann = status.drop_duplicates('cluster').set_index('cluster')
         t = conf.reindex(m.index).apply(lambda c: c.map(lambda v: name.get(v, v)))
         t.columns = [{'Fibro': 'Fibroblasts (single human-mouse pair)'}.get(c, CELL_LABEL[c]) for c in t.columns]
@@ -200,7 +200,7 @@ def heatmap(ax, status, col, fib, cells=(4, 5), only=None, genes=False, rows_out
     # long heatmaps (Figure S2G): label every k-th row so that the labels stay readable
     step = int(np.ceil(len(m) / 150))
     rows = list(range(0, len(m), step))
-    if genes:   # one label per row (Figure 2G, split into DS and splicing conserved)
+    if genes:   # one label per row (Figure 2H, split into DS and splicing conserved)
         ax.set_yticks(range(len(m)))
         ax.set_yticklabels(sym.reindex(m.index).astype(str), fontsize=min(5.0, 560 / max(len(m), 1)))
         ax.tick_params(axis='y', length=0, pad=1)
@@ -237,20 +237,33 @@ def figure2(ev, status, definition, name, cells, split=False):
     ax.set_ylabel(''); label(ax, 'B', x=lx + 0.12, y=1.12)
     ax = fig.add_subplot(gs[0, 2]); status_bars(ax, ev, 'cross', 'Human-Mouse', fib, all_events=all_events, numfont=nf)
     ax.set_ylabel(''); label(ax, 'C', x=lx + 0.12 if split else -0.18, y=1.12 if split else 1.08)
-    ax = fig.add_subplot(gs[1, 2]); hc_bars(ax, status); label(ax, 'D', x=-0.42 if split else -0.18, y=1.12)
-    # one legend for all panels, to the left of D
-    lax = fig.add_subplot(gs[1, 0:2]); lax.axis('off')
     entries = [(Patch(facecolor=STATUS_COLORS['DS'], linewidth=0), 'Differentially spliced'),
                (Patch(facecolor=STATUS_COLORS['equivalent'], linewidth=0), 'Splicing conserved'),
                (Patch(facecolor=STATUS_COLORS['inconclusive'], linewidth=0), 'Inconclusive')]
-    entries += [(Patch(facecolor=NOT_TESTABLE, edgecolor='#bdbdbd', linewidth=0.5),
-                 'Not testable (A-C, G)' if all_events else 'Not testable (G)')]
-    lax.legend(*zip(*entries), fontsize=6.5, frameon=False, loc='center', handlelength=2.2, handleheight=1.4,
-               labelspacing=0.7)
+    if split:   # Figure 2: D left, E (status by number of junctions, CD4 T cells) right; one legend above A-C
+        ax = fig.add_subplot(gs[1, 0]); hc_bars(ax, status); label(ax, 'D', x=lx, y=1.12)
+        ax.set_title('Human-mouse\nclassification', fontsize=7); ax.tick_params(axis='x', labelsize=5.5)
+        from figure_status_by_junctions_116 import data as junction_data, draw as junction_draw
+        jp, jn = junction_data()
+        ax = fig.add_subplot(gs[1, 1:3]); junction_draw(ax, 'CD4T', jp, jn, numfont=4.2, title=False)
+        ax.set_title('Human-mouse classification, CD4 T cells', fontsize=7, pad=16)
+        ax.set_ylabel('% of events', labelpad=1)
+        label(ax, 'E', x=-0.2, y=1.12)
+        entries += [(Patch(facecolor=NOT_TESTABLE, edgecolor='#bdbdbd', linewidth=0.5), 'Not comparable (E, H)')]
+        fig.legend(*zip(*entries), fontsize=6.5, frameon=False, loc='upper center', bbox_to_anchor=(0.33, 0.965),
+                   ncol=2, handlelength=2.0, handleheight=1.2, columnspacing=1.2)
+    else:
+        ax = fig.add_subplot(gs[1, 2]); hc_bars(ax, status); label(ax, 'D', x=-0.18, y=1.12)
+        # one legend for all panels, to the left of D
+        lax = fig.add_subplot(gs[1, 0:2]); lax.axis('off')
+        entries += [(Patch(facecolor=NOT_TESTABLE, edgecolor='#bdbdbd', linewidth=0.5),
+                     'Not comparable (A-C, G)' if all_events else 'Not comparable (G)')]
+        lax.legend(*zip(*entries), fontsize=6.5, frameon=False, loc='center', handlelength=2.2, handleheight=1.4,
+                   labelspacing=0.7)
     a1 = upset(fig, gs[2, 0:3], status, col, 'divergent', HC_COLORS['divergent'], 'Differentially spliced')
-    label(a1, 'E', x=-0.06)
+    label(a1, 'F' if split else 'E', x=-0.06)
     a1 = upset(fig, gs[3, 0:3], status, col, 'conserved', HC_COLORS['conserved'], 'Splicing conserved')
-    label(a1, 'F', x=-0.06)
+    label(a1, 'G' if split else 'F', x=-0.06)
     if split:
         n, tables = 0, {}
         for k, (cls, title) in enumerate((('divergent', 'Differentially spliced'), ('conserved', 'Splicing conserved'))):
@@ -261,9 +274,9 @@ def figure2(ev, status, definition, name, cells, split=False):
             ax.set_title(f'{title}\n(n = {nk})', fontsize=6.5, pad=22)
             n += nk
             if k == 0:
-                label(ax, 'G', x=-1.9, y=1.035)
-        # the genes of Figure 2G and their status in each cell type, in the plotted order (top to bottom)
-        with pd.ExcelWriter(OUT + f'{name}G_genes.xlsx', engine='openpyxl') as xw:
+                label(ax, 'H', x=-1.9, y=1.035)
+        # the genes of Figure 2H and their status in each cell type, in the plotted order (top to bottom)
+        with pd.ExcelWriter(OUT + f'{name}H_genes.xlsx', engine='openpyxl') as xw:
             for title, t in tables.items():
                 t.to_excel(xw, sheet_name=title, index=False)
                 ws = xw.sheets[title]
@@ -271,7 +284,7 @@ def figure2(ev, status, definition, name, cells, split=False):
                 for c in ws.columns:
                     ws.column_dimensions[c[0].column_letter].width = max(10, min(40, max(len(str(x.value)) for x in c) + 2))
         from build_supp_tables_116 import times_new_roman
-        times_new_roman(OUT + f'{name}G_genes.xlsx')
+        times_new_roman(OUT + f'{name}H_genes.xlsx')
     else:
         ax = fig.add_subplot(gs[:, 3])
         n = heatmap(ax, status, col, fib_status, cells)
@@ -312,7 +325,7 @@ def figure3(ev, jun, usage):
 
     row = gs[1, :].subgridspec(1, 2, width_ratios=[1.25, 1], wspace=0.45)
     ax = fig.add_subplot(row[0])
-    # B: same events as A (testable in all ten comparisons of the cell type)
+    # B: same events as A (comparable in all ten comparisons of the cell type)
     common_by_cell = {}
     for cell in CELLS:
         ec = e[e['cell'] == cell]
@@ -346,7 +359,7 @@ def figure3(ev, jun, usage):
     ax.set_xticks(range(5))
     ax.set_xticklabels(['<1', '1-5', '5-10', '10-20', '20-50'])
     ax.set_xlabel('minor isoform usage (%)')
-    ax.set_ylabel('% of testable classifications\n(event x cell type)')
+    ax.set_ylabel('% of comparable classifications\n(event x cell type)')
     ax.legend(fontsize=5, frameon=False, ncol=2, loc='lower center', bbox_to_anchor=(0.5, 1.0))
     label(ax, 'C', x=-0.25, y=1.2)
 
@@ -430,7 +443,7 @@ def main():
     jun = pd.read_csv(ED + 'effects/junction_effects.tsv', sep='\t')
     usage = pd.read_csv(ED + 'revision/minor_usage_by_event.tsv', sep='\t')
     n = figure2(ev, status, 'high', 'Figure_2', (3, 5), split=True)
-    print('Figure 2G events:', n)
+    print('Figure 2H events:', n)
     n = figure2(ev, status, 'high_low', 'Figure_S2', (2, 2))
     print('Figure S2G events:', n)
     figure3(ev, jun, usage)

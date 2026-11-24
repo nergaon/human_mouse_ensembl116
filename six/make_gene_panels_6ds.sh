@@ -27,4 +27,6 @@ $PY gene_diagram_116.py clu_42544 $P/PSMD4_clu_42544_A --colors '#2c5f8e,#a8c8e8
 $PY gene_panel_116.py clu_42544 $P/PSMD4_clu_42544 --title PSMD4 --colors '#2c5f8e,#a8c8e8' --no-legend
 $PY gene_diagram_116.py clu_11399 $P/ATF7IP_clu_11399_A --colors '#2c5f8e,#a8c8e8'
 $PY gene_panel_116.py clu_11399 $P/ATF7IP_clu_11399 --title ATF7IP --colors '#2c5f8e,#a8c8e8' --no-legend
+$PY gene_diagram_116.py clu_8987 $P/MED17_clu_8987_A --colors "$C3"
+$PY gene_panel_116.py clu_8987 $P/MED17_clu_8987 --title MED17 --colors "$C3" --no-legend
 $PY assemble_gene_figures_116.py

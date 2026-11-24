@@ -205,46 +205,59 @@ CELLS = ['CD4T', 'CD8T', 'NveB', 'NK', 'Mono']
 
 
 def table1_rows():
-    t = pd.read_csv(ED + 'revision_6ds/table1.tsv', sep='\t').set_index(['kind', 'cell'])
-    hc = pd.read_csv(ED + 'events/id50_6ds_anova/classification/summary_by_cell.tsv', sep='\t', index_col=0)
+    """Counts of events. Human-Mouse: classification over the six datasets; Human-Human / Mouse-Mouse: mean
+    over the three dataset pairs; All: unique events with the status in at least one immune cell type."""
     st = pd.read_csv(ED + 'events/id50_6ds_anova/classification/event_status_by_cell.tsv', sep='\t')
-    tc = st[st['status_high'] != 'not testable'].groupby('cell').size()
+    st = st[st['status_high'] != 'not testable']
+    ev = pd.read_csv(ED + 'events/id50_6ds_anova/effects/event_effects.tsv', sep='\t',
+                     usecols=['cluster', 'comparison', 'cell', 'status_m0.1'])
+    ev = ev[ev['status_m0.1'] != 'not_testable']
+    fs = ev.loc[ev['comparison'] == 'FH_FM', 'status_m0.1'].value_counts()
 
-    def row(k, col, fibro=''):
-        return [t.loc[(k, c), col] if (k, c) in t.index else '' for c in CELLS] + [fibro]
+    def hm(status):
+        g = st if status is None else st[st['status_high'] == status]
+        return ([f'{g[g["cell"] == c].shape[0]:,}' for c in CELLS]
+                + ([f'{g["cluster"].nunique():,}'] if status != 'inconclusive' else ['']))
 
-    def pct(col):
-        return [f'{100 * hc.loc[c, col] / tc[c]:.1f}' for c in CELLS]
-    fs = pd.read_csv(ED + 'events/id50_6ds_anova/effects/event_effects.tsv', sep='\t')
-    fs = fs.loc[(fs['comparison'] == 'FH_FM') & (fs['status_m0.1'] != 'not_testable'), 'status_m0.1'].value_counts()
-    fn = int(fs.sum())
+    def mr(v):
+        return f'{v.mean():,.0f}'
 
-    def fp(k):
-        return f'{100 * fs.get(k, 0) / fn:.1f}'
-    R = [('header', ['Comparison category', 'CD4T', 'CD8T', 'B', 'NK', 'Mono', 'Fibroblasts'])]
+    def pairs(kind, status):
+        sp = {'HH': ('H', 'H'), 'MM': ('M', 'M')}[kind]
+        comp = ev['comparison'].str.split('_', expand=True)
+        g = ev[(comp[0].str[0] == sp[0]) & (comp[1].str[0] == sp[1]) & ev['cell'].isin(CELLS)]
+        if status is not None:
+            g = g[g['status_m0.1'] == status]
+        per = g.groupby(['comparison', 'cell']).size().unstack(fill_value=0)
+        allc = g.groupby('comparison')['cluster'].nunique()
+        return [mr(per[c]) for c in CELLS] + ([mr(allc)] if status != 'inconclusive' else [''])
+
+    R = [('header', ['Comparison category', 'CD4T', 'CD8T', 'B', 'NK', 'Mono', 'All', 'Fibroblasts'])]
     R.append(('section', ['Human-Mouse alternative splicing events']))
-    R.append(('row', ['Testable events¹, n'] + [str(tc[c]) for c in CELLS] + [str(fn)]))
-    R.append(('row', ['Differentially spliced events², %'] + pct('high_divergent') + [fp('DS')]))
-    R.append(('row', ['Splicing conserved events³, %'] + pct('high_conserved') + [fp('equivalent')]))
-    R.append(('row', ['Inconclusive events, %'] + pct('high_inconclusive') + [fp('inconclusive')]))
+    R.append(('row', ['Comparable events¹'] + hm(None) + [f'{int(fs.sum()):,}']))
+    R.append(('row', ['Differentially spliced events²'] + hm('divergent') + [f'{fs.get("DS", 0):,}']))
+    R.append(('row', ['Splicing conserved events³'] + hm('conserved') + [f'{fs.get("equivalent", 0):,}']))
+    R.append(('row', ['Inconclusive events'] + hm('inconclusive') + [f'{fs.get("inconclusive", 0):,}']))
     for lab, k in (('Human-Human alternative splicing events (3 dataset pairs)⁴', 'HH'),
                    ('Mouse-Mouse alternative splicing events (3 dataset pairs)⁴', 'MM')):
         R.append(('section', [lab]))
-        R.append(('row', ['Testable events, n'] + row(k, 'n')))
-        R.append(('row', ['Differentially spliced events⁵, %'] + row(k, 'DS')))
-        R.append(('row', ['Splicing conserved events⁶, %'] + row(k, 'EQ')))
-        R.append(('row', ['Inconclusive events, %'] + row(k, 'INC')))
+        R.append(('row', ['Comparable events'] + pairs(k, None) + ['']))
+        R.append(('row', ['Differentially spliced events⁵'] + pairs(k, 'DS') + ['']))
+        R.append(('row', ['Splicing conserved events⁶'] + pairs(k, 'equivalent') + ['']))
+        R.append(('row', ['Inconclusive events'] + pairs(k, 'inconclusive') + ['']))
     notes = [
         '¹ Immune cells: the event has at least 20 JSR in at least two samples of each of the three human and three mouse '
-        'datasets; fibroblasts: testable in the single human-mouse fibroblast pair (E-MTAB-5919).',
+        'datasets; fibroblasts: comparable in the single human-mouse fibroblast pair (E-MTAB-5919).',
         '² Immune cells: ANOVA over the six datasets adjusted P ≤ 0.05 and, in at least one junction, a difference of '
         'at least 0.1 between the mean human and the mean mouse dataset PSI, with every human-mouse |ΔPSI| more than '
         '1.5 times every within-species |ΔPSI| (dataset PSIs; Methods 2.5). Fibroblasts: as in ⁵.',
         '³ Immune cells: ANOVA over the six datasets P > 0.1 and dataset PSIs within a range of 0.05 in every junction. '
         'Fibroblasts: as in ⁶.',
-        '⁴ Mean [range] over the three dataset pairs.',
+        '⁴ Mean over the three dataset pairs.',
         '⁵ LeafCutter adjusted P ≤ 0.05 and max(|ΔPSI|) ≥ 0.1.',
         '⁶ LeafCutter P > 0.1 and max(|ΔPSI|) ≤ 0.05.',
+        'All: number of unique events that are comparable, differentially spliced or splicing conserved in at least '
+        'one immune cell type (Human-Human and Mouse-Mouse: per dataset pair, mean over the three pairs).',
     ]
     for n in notes:
         R.append(('note', [n]))
@@ -252,7 +265,7 @@ def table1_rows():
 
 
 def table1_xml():
-    widths = [3402] + [945] * 6
+    widths = [2240] + [976] * 7
     border = ('<w:tcBorders><w:top w:val="single" w:sz="6" w:space="0" w:color="auto"/><w:left w:val="single" '
               'w:sz="6" w:space="0" w:color="auto"/><w:bottom w:val="single" w:sz="6" w:space="0" w:color="auto"/>'
               '<w:right w:val="single" w:sz="6" w:space="0" w:color="auto"/></w:tcBorders>')
@@ -274,7 +287,7 @@ def table1_xml():
     for kind_, vals in table1_rows():
         trpr = f'<w:trPr><w:cantSplit/><w:ins w:id="{nid()}" w:author="{AUTHOR}" w:date="{DATE}"/></w:trPr>'
         if kind_ in ('section', 'note'):
-            cells = cell(vals[0], sum(widths), span=7, bold=(kind_ == 'section'))
+            cells = cell(vals[0], sum(widths), span=8, bold=(kind_ == 'section'))
         else:
             cells = ''.join(cell(str(v), w, bold=(kind_ == 'header')) for v, w in zip(vals, widths))
         rows.append(f'<w:tr>{trpr}{cells}</w:tr>')

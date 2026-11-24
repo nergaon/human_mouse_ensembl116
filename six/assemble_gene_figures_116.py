@@ -23,11 +23,11 @@ A4 = (2480, 3508)
 # new figure name: (source of panel A, new panel B image)
 FIGURES = {
     'Figure_4': (UP + 'figure_3_v11_USP16.pdf', PANELS + 'USP16_clu_52830.png'),
-    'Figure_S4': ('/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_anova/figures/panels/PUF60_Image_2_fixed.tif', PANELS + 'PUF60_clu_86433.png'),  # mouse coordinates fixed (fix_figS4_panelA_116.py)
-    'Figure_S5': (UP + 'Image_3.TIFF', PANELS + 'RPL22L1_clu_65387.png'),
-    'Figure_S8': (UP + 'Image_6.TIFF', PANELS + 'PTPRC_clu_44935.png'),
-    'Figure_S9': (UP + 'Image_7.TIFF', PANELS + 'CD47_clu_63390.png'),
-    'Figure_S6': (UP + 'Image_8.TIFF', PANELS + 'UCKL1_clu_52620.png'),
+    'Figure_S5': ('/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_anova/figures/panels/PUF60_Image_2_fixed.tif', PANELS + 'PUF60_clu_86433.png'),  # mouse coordinates fixed (fix_figS4_panelA_116.py)
+    'Figure_S6': (UP + 'Image_3.TIFF', PANELS + 'RPL22L1_clu_65387.png'),
+    'Figure_S10': (UP + 'Image_6.TIFF', PANELS + 'PTPRC_clu_44935.png'),
+    'Figure_S11': (UP + 'Image_7.TIFF', PANELS + 'CD47_clu_63390.png'),
+    'Figure_S9': (UP + 'Image_8.TIFF', PANELS + 'UCKL1_clu_52620.png'),
     # removed from the manuscript (2026-11-17), kept as a figure named by its gene
     'Figure_DOCK8': ('/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_anova/figures/panels/DOCK8_panelA_fixed.png', PANELS + 'DOCK8_clu_91320.png'),
 }
@@ -90,6 +90,8 @@ def assemble(name, src, panel_b):
 # figures with panel A drawn by gene_diagram_116.py (Figure 5 was HNRNPK in the submitted manuscript)
 DRAWN = {
     'Figure_5': (PANELS + 'EIF4B_clu_12809_A.png', PANELS + 'EIF4B_clu_12809.png'),
+    # MED17 exon 8: human-mouse DS in immune cells, splicing conserved in fibroblasts (user, 2026-11-23)
+    'Figure_7': (PANELS + 'MED17_clu_8987_A.png', PANELS + 'MED17_clu_8987.png'),
 }
 # candidate figures, not in the manuscript (FERMT3, removed 2026-11-02, was a boundary-mapping artifact)
 CANDIDATES = {}
@@ -132,6 +134,7 @@ GENE_CANDIDATES = {
     'Figure_PSMD4': (PANELS + 'PSMD4_clu_42544_A.png', PANELS + 'PSMD4_clu_42544.png'),
     # alternative first exon, DS in CD8 T cells and splicing conserved in B cells
     'Figure_ATF7IP': (PANELS + 'ATF7IP_clu_11399_A.png', PANELS + 'ATF7IP_clu_11399.png'),
+    # MED17 (clu_8987) is now Figure 7
     # HMGB1 (clu_15587) removed 2026-11-18: excluded by the boundary-support QC (6-nt exon pair)
 }
 

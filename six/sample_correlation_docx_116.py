@@ -47,7 +47,7 @@ def split_section(doc):
         'group of two in ten ways (Figure 1B of the manuscript). One of them is the human-mouse split (H1 H2 H3 vs '
         'M1 M2); each of the other nine puts human and mouse datasets in the same group, so that what it separates '
         'reflects differences between datasets rather than between species.',
-        'Separated events. The testable events and the dataset PSI (mean of the per-sample PSI over the samples '
+        'Separated events. The comparable events and the dataset PSI (mean of the per-sample PSI over the samples '
         'with at least 20 junction-spanning reads in the event) were exactly those of the classification. For each '
         'split, an event was separated when, for at least one of its junctions, the PSI of every dataset of one '
         'group differed from the PSI of every dataset of the other group by at least 0.1 (gap ≥ 0.1; high and low '
@@ -65,7 +65,7 @@ def split_section(doc):
 
     doc.add_heading('Results (brief)', level=3)
     doc.add_paragraph(
-        f'Of the {rng(hm["testable_events"])} testable events in each cell type, the human-mouse split separated '
+        f'Of the {rng(hm["testable_events"])} comparable events in each cell type, the human-mouse split separated '
         f'{rng(hm["events_gap_ge_0.1"])} by a gap of at least 0.1 and {rng(hm["events_gap_ge_0.2"])} by at least '
         '0.2, more than any of the nine mixed splits in every cell type. The mixed splits separated a mean of '
         f'{e["events_gap_ge_0.1"].min():.0f}-{e["events_gap_ge_0.1"].max():.0f} events (gap ≥ 0.1; FDR '
@@ -98,7 +98,7 @@ def split_section(doc):
     extra = [('Mean of the 9 mixed splits',
               lambda c: f'{e.loc[c, "events_gap_ge_0.1"]:.1f} ({e.loc[c, "events_gap_ge_0.2"]:.1f})'),
              ('Estimated FDR', lambda c: f'{fdr_l[c]:.0%} ({fdr_h[c]:.0%})'),
-             ('Testable events', lambda c: f'{hm.loc[c, "testable_events"]:,}')]
+             ('Comparable events', lambda c: f'{hm.loc[c, "testable_events"]:,}')]
     for name, f in extra:
         row = t.add_row().cells
         row[0].text = name
@@ -117,7 +117,7 @@ def split_section(doc):
     par.add_run('Each group of bars on the x-axis is one of the ten ways to divide H1, H2, H3, M1 and M2 into a group '
                 'of three and a group of two (Figure 1B); shaded, the human-mouse split (H1 H2 H3 vs M1 M2); the '
                 'other nine mix the species. Bars, the number of events separated by the split in each cell type '
-                '(colors; legend: number of testable events); an event is separated when, for at least one '
+                '(colors; legend: number of comparable events); an event is separated when, for at least one '
                 'junction, the PSI of every dataset of one group differs from the PSI of every dataset of the other '
                 'group by at least 0.1 (top) or 0.2 (bottom). Numbers above the human-mouse bars: events separated '
                 '(the differentially spliced events of Table 1). Dashed line: mean over the nine mixed splits and '
@@ -143,11 +143,11 @@ def pair_section(doc):
         'H2-H3), one mouse-mouse (M1-M2) and six human-mouse pairs. Figure 2A-C of the manuscript shows, for each '
         'kind of pair, the median over its pairs; here each pair is shown separately.',
         'Single-pair test. Each pair was compared by LeafCutter, as for Figure 2A-C (Methods 2.4-2.5, Figure S1C). '
-        'An event was testable in a pair when enough samples of both datasets had at least 20 junction-spanning '
-        'reads in the event (LeafCutter -g rule), so that the testable events differ between pairs. A testable event '
+        'An event was comparable in a pair when enough samples of both datasets had at least 20 junction-spanning '
+        'reads in the event (LeafCutter -g rule), so that the comparable events differ between pairs. A comparable event '
         'was differentially spliced when p.adjust ≤ 0.05 and max|ΔPSI| ≥ 0.1, equivalent when the 90% confidence '
         'interval of the ΔPSI of every junction was within ±0.1, and inconclusive otherwise. Percentages are of '
-        'the testable events of the pair and cell type.',
+        'the comparable events of the pair and cell type.',
         'Relation to the classification. The single-pair test is not used to classify events between species; '
         'the human-mouse pairs are a step before the classification from all five datasets (Table 1, Figure 2D), '
         'which requires the human-mouse difference to be present in every human-mouse pair and to exceed the '
@@ -161,7 +161,7 @@ def pair_section(doc):
 
     doc.add_heading('Results (brief)', level=3)
     doc.add_paragraph(
-        f'Differentially spliced events were {r("pct_DS", "H")} of the testable events in the human-human pairs, '
+        f'Differentially spliced events were {r("pct_DS", "H")} of the comparable events in the human-human pairs, '
         f'{r("pct_DS", "M")} in the mouse-mouse pair and {r("pct_DS", "X")} in the human-mouse pairs; equivalent '
         f'events were {r("pct_equivalent", "H")}, {r("pct_equivalent", "M")} and {r("pct_equivalent", "X")}. In '
         'every cell type, each of the six human-mouse pairs had a higher fraction of differentially spliced events '
@@ -170,10 +170,10 @@ def pair_section(doc):
         f'{rng(oth, "pct_DS")} in the other four) and more inconclusive events ({rng(h3, "pct_inconclusive")} vs '
         f'{rng(oth, "pct_inconclusive")}), consistent with the lower coverage and higher variability of H3. The '
         f'mouse-mouse pair had {rng(m12, "pct_DS")} differentially spliced events, the lowest fraction in all '
-        'cell types except monocytes, and, except in CD4 T cells, the largest number of testable events.')
+        'cell types except monocytes, and, except in CD4 T cells, the largest number of comparable events.')
 
-    doc.add_paragraph().add_run('Table 3. Status of the testable events in each dataset pair: % differentially '
-                                'spliced / % equivalent / % inconclusive (number of testable events).').bold = True
+    doc.add_paragraph().add_run('Table 3. Status of the comparable events in each dataset pair: % differentially '
+                                'spliced / % equivalent / % inconclusive (number of comparable events).').bold = True
     t = doc.add_table(rows=1, cols=len(cells) + 1)
     t.style = 'Table Grid'
     for c, h in zip(t.rows[0].cells, ['Pair'] + [lab[c] for c in cells]):
@@ -199,7 +199,7 @@ def pair_section(doc):
     par.add_run('Figure E. Status of the events in each of the ten dataset pairs. ').bold = True
     par.add_run('Each panel is one pair of datasets (title color: blue, human-human; green, mouse-mouse; orange, '
                 'human-mouse), and each bar one cell type (T4, CD4 T cells; T8, CD8 T cells; B, B cells; NK, NK '
-                'cells; Mo, monocytes). Bars show the percentage of the testable events of the pair that are '
+                'cells; Mo, monocytes). Bars show the percentage of the comparable events of the pair that are '
                 'differentially spliced (LeafCutter p.adjust ≤ 0.05 and max|ΔPSI| ≥ 0.1; green), equivalent (90% '
                 'confidence interval of ΔPSI within ±0.1; blue) or inconclusive (gray); numbers in the bars are '
                 'event counts (shown when the segment is at least 7%). Figure 2A-C of the manuscript shows the '

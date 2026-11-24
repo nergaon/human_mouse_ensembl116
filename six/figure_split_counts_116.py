@@ -4,7 +4,7 @@ Candidate figure: number of events separated by each of the ten 3-vs-2 splits of
 
 For each cell type and each split of H1, H2, H3, M1, M2 into a group of three and a group of two, an event is
 separated when, for at least one junction, the PSI of every dataset of one group differs from the PSI of every dataset
-of the other group by at least a gap g (dataset PSI and testable events exactly as in classify_separation_116.py).
+of the other group by at least a gap g (dataset PSI and comparable events exactly as in classify_separation_116.py).
 The human-mouse split (H1 H2 H3 | M1 M2) gives the differentially spliced events of Table 1; the nine other splits
 mix the species and estimate the events separated by dataset differences alone (their mean = expected false
 positives, FDR = mean / human-mouse count). 
@@ -65,7 +65,7 @@ def plot(df):
             d = df[df['cell'] == cell].set_index('split').loc[splits]
             v = d[f'events_gap_ge_{lab}'].to_numpy()
             ax.bar(x + (k - 2) * w, v, width=w, color=CELL_COLOR[cell], edgecolor='white', lw=0.3, zorder=2,
-                   label=f'{CELL_LABEL[cell]} ({d["testable_events"].iloc[0]:,} testable events)')
+                   label=f'{CELL_LABEL[cell]} ({d["testable_events"].iloc[0]:,} comparable events)')
             ax.text(x[0] + (k - 2) * w, v[0], str(v[0]), ha='center', va='bottom', fontsize=6, rotation=90)
         null = df[~df['human_mouse']].groupby('cell')[f'events_gap_ge_{lab}'].mean()
         ax.axhline(null.mean(), color='black', ls='--', lw=0.8, zorder=3)

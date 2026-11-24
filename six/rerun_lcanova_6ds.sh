@@ -10,7 +10,7 @@
 # 4 orthology variants x 5 cell types (run_lcanova6_116.sh array), then classification, downstream analyses, figures,
 # tables and documents. Events, effects and per-pair LeafCutter runs are unchanged (rerun_liftover_6ds.sh).
 #   qsub six/rerun_lcanova_6ds.sh
-# Progress: ensembl116/logs/rerun_lcanova6.status; step logs rerunLC_<step>.log. Previous state: ensembl116/pre_lcanova_20261121/
+# Progress: ensembl116/logs/rerun_lcanova6.status; step logs rerunLC_<step>.log. Previous states: ensembl116/pre_lcanova_20261121/, pre_lcrefit_20261123/ (before 30 random starts)
 set -u
 BASE=/gpfs0/tals/projects/Analysis/human_mouse_exons
 E=$BASE/ensembl116
@@ -27,6 +27,8 @@ missing() { local i=0; for v in id50 id70 id80 id50_rbh; do for c in CD4T CD8T N
             [ -s $f ] && [ $(wc -l < $f) -gt 1000 ] || echo $i; done; done; }
 
 cd $S/six
+# SKIP_LC=1: keep the LeafCutter outputs and start at the classification (qsub -v SKIP_LC=1 ...)
+if [ "${SKIP_LC:-0}" != 1 ]; then
 for v in id50 id70 id80 id50_rbh; do rm -rf $E/events/${v}_6ds_anova/leafcutter_anova6; done
 # 1. LeafCutter six-group test (20 tasks); resubmit missing tasks once
 qsub -N lca6 -t 1-20 run_lcanova6_116.sh >> $STATUS
@@ -34,6 +36,7 @@ sleep 30; wait_jobs lca6
 for t in $(missing); do qsub -N lca6r -t $t run_lcanova6_116.sh >> $STATUS; done
 sleep 30; wait_jobs lca6r
 echo "LeafCutter six-group outputs missing: $(missing | wc -l)" >> $STATUS
+fi
 
 # 2. classification and downstream analyses
 for v in id50 id70 id80 id50_rbh; do step classify_$v $VPY classify_anova_116.py ${v}_6ds; done
@@ -47,11 +50,12 @@ step facts $VPY facts_116.py
 # 3. figures, tables, documents (the numbers in the text are updated afterwards)
 step gene_panels bash make_gene_panels_6ds.sh
 step figures_main $VPY figures_main_116.py
-step figure_s3 $PY figure_classified_dpsi_116.py
+step figure_s4 $PY figure_classified_dpsi_116.py
 step confounder_outputs $VPY confounder_outputs_116.py
-step fig_junctions $VPY figure_status_by_junctions_116.py
+step figure_s3 $VPY figure_status_by_junctions_116.py
 step fig_minor $VPY figure_minor_usage_dpsi_116.py
-step fig_cooc $VPY figure_status_cooccurrence_116.py
+step figure_s7 $VPY figure_status_cooccurrence_116.py
+step combine_figures bash combine_figures_116.sh
 step fig_samplecorr $VPY figure_sample_correlation_116.py
 step build_supp $PY build_supp_tables_116.py
 step tables_b $VPY make_tables_b_116.py

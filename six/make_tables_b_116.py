@@ -16,6 +16,7 @@ import pandas as pd
 import build_supp_tables_116 as bst
 import table_numbers_116 as tn
 import table_dataset_search_116 as tds
+from excluded_events_116 import excluded_events
 
 SUP = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_6ds/supplementary/'
 FULL = SUP + 'full_tables/'
@@ -59,8 +60,12 @@ def main(only=None):
                                 '(m) exons and those with an ortholog, and unique orthologous exon boundaries.',
                    'rank_consistency': 'For the exon boundaries used by the alternative splicing events, in canonical '
                                        'transcripts of both species: % with the same exon rank in human and mouse, and % '
-                                       'with a constant rank offset within the gene.'},
-                  {'orthology': s1, 'rank_consistency': rc})
+                                       'with a constant rank offset within the gene.',
+                   'excluded_events': 'The 57 alternative splicing events excluded by the splice-site quality control '
+                                      '(Methods 2.3): gene, event type, human junctions and the orthologous mouse '
+                                      'positions of their ends, the reason (a flagged junction, an unsupported boundary '
+                                      'pair, or both) and the junction reads or boundary alignment behind it.'},
+                  {'orthology': s1, 'rank_consistency': rc, 'excluded_events': excluded_events('id50')})
 
     def s2():
         # S2: one row per sample, the fields named in Methods 2.2
@@ -91,22 +96,22 @@ def main(only=None):
 
     def s6():
         # S6: only the sensitivity results reported in the text
-        orth = read('S6', 'orthology_cutoff')[['orthology', 'cell', 'testable', 'pct_DS', 'DS events (any cell type)']]
+        orth = read('S6', 'orthology_cutoff')[['orthology', 'cell', 'comparable', 'pct_DS', 'DS events (any cell type)']]
         ce = read('S6', 'common_events')
         ss = read('S6', 'splice_site_subset')
-        ss = ss[ss['subset'].isin(['all', 'correspondence'])][['subset', 'cell', 'testable', 'pct_DS']]
+        ss = ss[ss['subset'].isin(['all', 'correspondence'])][['subset', 'cell', 'comparable', 'pct_DS']]
         mu = read('S6', 'minor_isoform_usage')[['usage_bin', 'DS', 'splicing conserved', 'inconclusive', 'DS %', 'splicing conserved %']]
-        sc = read('S6', 'single_cell_type_DS')[['DS_in_one_cell_type', 'status_in_other_cell_types', 'percent']]
+        sc = read('S6', 'single_cell_type_DS')[['DS_in_one_cell_type', 'status_in_other_cell_types', 'percent']].replace({'not testable': 'not comparable'})
         sp = read('S6', 'species_vs_mixed_splits')
         bst.write('Table_S6', 'Supplementary Table S6: Sensitivity analyses', {
             'orthology_cutoff': 'Human-mouse classification with each definition of exon orthology (id50, id70, id80: at '
                                 'least 50%, 70% or 80% identity; id50_rbh: 50% identity and reciprocal best match): '
-                                'testable events and % differentially spliced (DS) per immune cell type, and the number '
+                                'comparable events and % differentially spliced (DS) per immune cell type, and the number '
                                 'of events DS in at least one cell type.',
-            'common_events': 'Events testable in all 15 dataset pairs of a cell type (common_events): for each pair, '
+            'common_events': 'Events comparable in all 15 dataset pairs of a cell type (common_events): for each pair, '
                              'the mean max|dPSI| of the events and the Pearson r of the junction PSIs (Figure 3). '
                              'kind: HH, human-human; MM, mouse-mouse; cross, human-mouse.',
-            'splice_site': 'Testable events and % differentially spliced per cell type, among all events and among the '
+            'splice_site': 'Comparable events and % differentially spliced per cell type, among all events and among the '
                            'events with well-supported human-mouse splice-site correspondence (Methods).',
             'minor_isoform': 'Human-mouse classifications (event x cell type) by the usage of the minor isoform (PSI of '
                              'the less used isoform, averaged over the six datasets): number and % differentially '
@@ -193,21 +198,24 @@ def main(only=None):
 
     def s9():
         # S9: the single-pair results shown in Figure 2A-C
-        s9 = read('S9')[['comparison', 'kind', 'cell', 'testable events', '% differentially spliced',
+        s9 = read('S9')[['comparison', 'kind', 'cell', 'comparable events', '% differentially spliced',
                          '% splicing conserved']]
         s9['% inconclusive'] = (100 - s9['% differentially spliced'] - s9['% splicing conserved']).round(1)
         bst.write('Table_S9', 'Supplementary Table S9: Single dataset pairs',
-                  'Per dataset pair and cell type: testable events and % differentially spliced (LeafCutter adjusted '
+                  'Per dataset pair and cell type: comparable events and % differentially spliced (LeafCutter adjusted '
                   'P <= 0.05 and max|dPSI| >= 0.1), splicing conserved (LeafCutter P > 0.1 and max|dPSI| <= 0.05) and inconclusive '
                   '(Figure 2A-C).',
                   {'comparisons': s9})
 
     def s11():
         # S11: the class of each event in each cell type and in fibroblasts
-        s11 = read('S11')[['Alternative splicing event', 'Gene', 'Type'] + CELLS + ['Fibroblasts (human vs mouse)']]
+        tie = 'Boundary with arbitrarily chosen partner (tie)'
+        s11 = read('S11')[['Alternative splicing event', 'Gene', 'Type'] + CELLS + ['Fibroblasts (human vs mouse)', tie]]
         bst.write('Table_S11', 'Supplementary Table S11: Classification of each event',
-                  'Per immune cell type: differentially spliced (DS), splicing conserved, inconclusive or not testable (Table S10, '
-                  'Methods 2.5); fibroblasts: single human-mouse pair.', {'events': s11})
+                  'Per immune cell type: differentially spliced (DS), splicing conserved, inconclusive or not comparable (Table S10, '
+                  'Methods 2.5); fibroblasts: single human-mouse pair. Boundary with arbitrarily chosen partner: human '
+                  'boundaries of the event whose orthologous partner was tied with other candidates on all criteria and '
+                  'was chosen as the first in genomic coordinate order (Methods 2.1).', {'events': s11})
 
     def s12():
         # S12: the significant terms
@@ -237,10 +245,10 @@ def main(only=None):
         s13 = pd.concat([full[['comparison', 'dataset', 'cell_type']], full.apply(reps, axis=1),
                          full[['common_events', 'pct_DS_control', 'mean_abs_dpsi_control', 'mean_abs_dpsi_cross',
                                'pearson_control', 'pearson_cross']]], axis=1).rename(
-            columns={'common_events': 'testable_events'})
+            columns={'common_events': 'comparable_events'})
         bst.write('Table_S13', 'Supplementary Table S13: Sex, age and tissue controls',
                   'Per control comparison: replicates in each group (group 1 vs group 2 as in the comparison name), '
-                  'testable events (testable in the control and in all nine human-mouse pairs), % differentially '
+                  'comparable events (comparable in the control and in all nine human-mouse pairs), % differentially '
                   'spliced in the control, mean max|dPSI| and Pearson r in the control and in the human-mouse pairs '
                   '(cross; mean over the nine pairs).', {'controls': s13})
 

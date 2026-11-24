@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Candidate figure: status of the testable events in each of the ten dataset pairs separately (Figure 2A-C shows the
+Candidate figure: status of the comparable events in each of the ten dataset pairs separately (Figure 2A-C shows the
 median over the pairs of each kind). Single-pair test (Figure S1C): LeafCutter p.adjust <= 0.05 and max|dPSI| >= 0.1
 -> differentially spliced; 90% CI of dPSI of every junction within +-0.1 -> equivalent; otherwise inconclusive.
-Testable = enough samples with >= 20 reads in both datasets (per pair, so the testable events differ between pairs).
+Comparable = enough samples with >= 20 reads in both datasets (per pair, so the comparable events differ between pairs).
 
 Output: ensembl116/revision_6ds/candidate_figures/Figure_pair_status.(pdf|png), pair_status.tsv
 """
@@ -60,7 +60,7 @@ def main():
         ax.set_ylim(0, 100)
         ax.tick_params(axis='x', length=0)
     for ax in axes[:, 0]:
-        ax.set_ylabel('% of testable events')
+        ax.set_ylabel('% of comparable events')
     handles = [Patch(color=c, label=LABEL[s]) for s, c in COLORS.items()]
     handles += [Patch(color=KIND_COLOR[k], label=f'{KIND[k]} pair (title)') for k in 'HMX']
     fig.legend(handles=handles, loc='lower center', ncol=6, fontsize=6.5, frameon=False, bbox_to_anchor=(0.5, 0),
