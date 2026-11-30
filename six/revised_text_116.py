@@ -234,7 +234,7 @@ EDITS = {
         'than a statistical test: no P value was calculated for individual events, because three human and two '
         'mouse datasets can be split into a group of three and a group of two in only ten ways, so that even a '
         'complete separation of the species has a permutation P value of 0.1; the error rate was therefore '
-        'estimated for the set of differentially spliced events as a whole. The usage of the minor isoform of an event was defined as the PSI of the less used '
+        'estimated for the set of differentially spliced events as a whole. The usage of the minor product of an event was defined as the PSI of the less used '
         'isoform (for skipped exons, the smaller of the inclusion and exclusion fractions), averaged over the five '
         'datasets. The human-mouse dataset pairs were analyzed by LeafCutter as well, but only to estimate effect sizes '
         '(ΔPSI and PSI correlations), not to classify events.',
@@ -359,23 +359,23 @@ EDITS = {
         ' confidence in B cells and monocytes and with low confidence in CD4 and CD8 T cells. The genes containing '
         'differentially spliced events are not enriched for any functional term.',
 
-    # ------------------------------------------------------------ results 3.4 (conserved = dominated by one isoform)
-    61: '3.4     An equivalent use ratio is found mostly in events dominated by one isoform',
+    # ------------------------------------------------------------ results 3.4 (conserved = dominated by one product)
+    61: '3.4     An equivalent use ratio is found mostly in events dominated by one product',
     62: 'There are 308 alternative splicing events that display an equivalent use ratio in human and mouse with '
         'high confidence in at least one cell type (768 with high or low confidence; Table S11). Out of those, 51, '
         '24, 16, 16 and 11 events are equivalent with high confidence only in monocytes, B cells, CD4 T cells, CD8 '
         'T cells and NK cells, respectively. There are 73 alternative splicing events that are equivalent with high'
         ' confidence across the five immune cell types, 19 of them in 18 ribosomal protein genes, and others in '
         'genes such as HNRNPK, RBM39, DDX5, EEF1A1 and SRSF7 (Figures 2G, H). However, most equivalent events are '
-        'dominated by one isoform. Counting each event separately in each immune cell type in which it was '
-        'comparable, the minor isoform (the fraction of the less used isoform, averaged over the human and mouse '
+        'dominated by one product. Counting each event separately in each immune cell type in which it was '
+        'comparable, the minor product (the fraction of the less used isoform, averaged over the human and mouse '
         'datasets) accounted for less than 5% in 96% of the 831 equivalent classifications with high confidence, '
-        'whereas of the 8,560 of the 12,870 comparable classifications in which the minor isoform accounted for at '
+        'whereas of the 8,560 of the 12,870 comparable classifications in which the minor product accounted for at '
         'least 5%, only 0.3% were equivalent with high confidence (3.6% with high or low confidence), and 30.8% '
         'were differentially spliced with high or low confidence (14.1% with high confidence) (Figure 3C, Table '
-        'S5). Thus, while species differences are found mostly among events in which both isoforms are used, an '
+        'S5). Thus, while species differences are found mostly among events in which both products are used, an '
         'equivalent use ratio could be demonstrated mostly where one isoform dominates. Exon 7 skipping in SRSF7 '
-        '(Figure 5) is an example of an event with a low but similar use of the minor isoform in both species: the '
+        '(Figure 5) is an example of an event with a low but similar use of the minor product in both species: the '
         'skipping isoform accounts for about 9-15% of the transcripts in most datasets, and the event is equivalent'
         ' with high confidence in CD4 and CD8 T cells and with low confidence in B cells, NK cells and monocytes, '
         'and is not differentially spliced in any comparison.',
@@ -422,7 +422,7 @@ EDITS = {
         'expressed in immune cells; in each cell type, for about a fifth (20.0-23.4%) of the comparable events the '
         'human-mouse difference exceeded the differences between all datasets of the same species, while an '
         'equivalent use ratio could be demonstrated for only 12.8-17.2%, mostly '
-        'events in which one isoform accounts for more than 95% of the reads. These findings indicate that '
+        'events in which one product accounts for more than 95% of the reads. These findings indicate that '
         'orthology of gene sequence, expression level pattern or alternative splicing repertoire does not guarantee'
         ' orthology at the level of alternative splicing usage, with implications for how mouse models are '
         'interpreted in immunological research. Human-mouse differences were less frequent in '
@@ -467,10 +467,10 @@ EDITS = {
         ' test, P = 0.61; high confidence: 10.4% vs 8.6%, P = 0.20; Table S6).',
     72: 'As stated above, most within-species comparisons displayed a similar or inconclusive splicing ratio, but '
         'an equivalent use ratio between human and mouse could be demonstrated with high confidence for 308 events '
-        'in 282 genes, most of which are events in which one isoform accounts for more than 95% of the reads. The '
+        'in 282 genes, most of which are events in which one product accounts for more than 95% of the reads. The '
         'genes carrying the alternative splicing events with an equivalent ratio were enriched for translation '
         'related mechanisms, mostly due to ribosomal proteins. An example of an alternative splicing event with a '
-        'low but similar use of the minor isoform in both species is exon 7 skipping in the serine/arginine-rich '
+        'low but similar use of the minor product in both species is exon 7 skipping in the serine/arginine-rich '
         'splicing factor SRSF7 (Figure 5), which removes 12 amino acids from the C-terminal arginine/serine-rich '
         '(RS) domain, and is equivalent also in fibroblasts. Genes encoding core RNA-processing and splicing '
         'machinery are generally among the most evolutionarily constrained genes in mammals, in terms of sequence '
@@ -479,7 +479,7 @@ EDITS = {
         'those in immune and inflammatory response, which show greater divergence in both sequence and expression '
         'across mammals (53). It is possible that those genes are also under stronger purifying selection for '
         'splice ratio, which would predict splicing ratio conservation in all tissues and cell types. However, this'
-        ' hypothesis remains to be tested, as the equivalent events are mostly dominated by one isoform and are in '
+        ' hypothesis remains to be tested, as the equivalent events are mostly dominated by one product and are in '
         'highly expressed genes, for which equivalence is easier to demonstrate, although the enrichment remained '
         'after adjusting for coverage.',
     73: 'To test if the human-mouse conservation level of splicing ratio is similar for non-immune cells, we '
@@ -502,7 +502,7 @@ EDITS = {
         'comparisons are supportive rather than definitive evidence for cell type specificity.',
     74: 'Out of the events equivalent in each immune cell type, 86-88% were equivalent also in fibroblasts, and 92%'
         ' of the events equivalent with high confidence were equivalent also in fibroblasts (Figure 6B). Thus, '
-        'there is a set of core genes that contain alternative splicing events, mostly dominated by one isoform, '
+        'there is a set of core genes that contain alternative splicing events, mostly dominated by one product, '
         'whose splicing ratio is similar in human and mouse immune cells and fibroblasts and is enriched for core '
         'cellular processes: 70 events that are equivalent with high confidence in all five immune cell types are '
         'also equivalent in fibroblasts, for example in RPL11, RPL23, RPS5, DDX5, EEF1A1, HNRNPK and RBM39.',
@@ -653,7 +653,7 @@ EDITS = {
          '0.1. B. Pearson correlation of junction PSI between the two datasets of each pair, on the same events as '
          'in A; each dot is one dataset pair. C. Percentage of the comparable classifications (each event in each '
          'immune cell type) that are differentially spliced or equivalent between human and mouse by the '
-         'classification from all five datasets (Figure 1C), by the usage of the minor isoform (the PSI of the less '
+         'classification from all five datasets (Figure 1C), by the usage of the minor product (the PSI of the less '
          'used isoform, averaged over the five datasets), with high confidence (solid) and with high or low '
          'confidence (dashed). D. Density of the PSI of the comparable junctions in NK cells (hexagonal bins; darker, '
          'more junctions) for one human-human (H1 vs H2), mouse-mouse (M1 vs M2) and human-mouse (H2 vs M1) '

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 All numbers quoted in the revised manuscript (Ensembl 116, id50 unless stated), written to
-ensembl116/revision_6ds/manuscript_numbers.md, plus the new Table 1 (table1.tsv).
+ensembl116/revision_6ds/HN7/manuscript_numbers.md, plus the new Table 1 (table1.tsv).
 """
 import numpy as np
 import pandas as pd
@@ -78,7 +78,7 @@ for n in ('high', 'high_low'):
           f'in >1 {int((cnt > 1).sum())}, in all 5 {int((cnt == 5).sum())}:',
           ', '.join(sorted(sub[sub['cluster'].isin(cnt[cnt == 5].index)]['symbol'].unique())))
         p('   unique to one cell type by cell:', sub[sub['cluster'].isin(cnt[cnt == 1].index)].groupby('cell').size().to_dict())
-tab.to_csv(B + 'revision_6ds/table1.tsv', sep='\t', index=False)
+tab.to_csv(B + 'revision_6ds/HN7/table1.tsv', sep='\t', index=False)
 
 # comparison type summaries
 s = pd.read_csv(ED + 'effects/comparison_type_summary.tsv', sep='\t')
@@ -123,5 +123,5 @@ for n in ('high', 'high_low'):
         f = pd.Series(cl).map(fmap)
         f = f[f.notna() & (f != 'not_testable')]
         p(f'{n} {sname} -> fibro', len(f), (f.value_counts(normalize=True) * 100).round(1).to_dict())
-open(B + 'revision_6ds/manuscript_numbers.md', 'w').write('\n'.join(out) + '\n')
+open(B + 'revision_6ds/HN7/manuscript_numbers.md', 'w').write('\n'.join(out) + '\n')
 print('\n'.join(out))

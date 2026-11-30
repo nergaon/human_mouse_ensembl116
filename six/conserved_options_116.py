@@ -20,7 +20,7 @@ LeafCutter p.adjust, max|dPSI| = largest |difference of the group mean PSI| over
   DS = p.adjust <= 0.05 and max|dPSI| >= 0.1;
   conserved options = max|dPSI| <= 0.05 or <= 0.1, with the LeafCutter P (not adjusted) > 0.05 or > 0.1, or without it;
   equivalent (90% CI within +-0.1) for reference.
-Output: ensembl116/revision_6ds/conserved_options.xlsx (+ tsv)
+Output: ensembl116/revision_6ds/HN7/conserved_options.xlsx (+ tsv)
 """
 import itertools
 import os
@@ -34,9 +34,10 @@ from statsmodels.stats.multitest import multipletests
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'separation'))
 import build_supp_tables_116 as bst  # noqa: E402
 
+import pairwise_p_116 as pw  # noqa: E402
 B = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/'
 E = B + 'events/id50_6ds/'
-OUT = B + 'revision_6ds/'
+OUT = B + 'revision_6ds/HN7/'
 CELLS = ['CD4T', 'CD8T', 'NveB', 'NK', 'Mono']
 HUMAN, MOUSE = ['H1', 'H2', 'H3'], ['M1', 'M2', 'M3']
 DATASETS = HUMAN + MOUSE
@@ -73,7 +74,10 @@ def cell_classes(counts, design, clu_all, cell):
         win = pd.concat([(means[a] - means[b]).abs() for a, b in pairs if (a in g1) == (b in g1)], axis=1).max(axis=1)
         btw = pd.concat([(means[a] - means[b]).abs() for a, b in pairs if (a in g1) != (b in g1)], axis=1).min(axis=1)
         sep = ((gap >= GAP) & (RATIO * win < btw)).groupby(clu).any()
-        t['split ' + ' '.join(g1) + ' vs ' + ' '.join(g2)] = sep & (t['anova_padj'] <= FDR)
+        # single-pair LeafCutter P <= 0.05 in every pair across the two groups that tested the event (2026-11-29)
+        cross = [(a, b) for a, b in pairs if (a in g1) != (b in g1)]
+        sig = pw.all_tested_significant('id50_6ds_anova', cell, t.index, cross)
+        t['split ' + ' '.join(g1) + ' vs ' + ' '.join(g2)] = sep & (t['anova_padj'] <= FDR) & sig
     t['DS'] = t['split H1 H2 H3 vs M1 M2 M3']
     t = t[t['anova_p'].notna()]   # events not tested by the LeafCutter ANOVA are not testable
     t['cell'] = cell

@@ -11,9 +11,14 @@ ANOVA: LeafCutter Dirichlet-multinomial model of all junctions of the event, six
   ratio test (leafcutter_anova6_116.R -> events/<variant>_anova/leafcutter_anova6/<cell>.tsv); P adjust =
   Benjamini-Hochberg over the testable events of the cell type; events that the LeafCutter ANOVA did not test
   (LeafCutter filters) are not testable. 'junction' = the junction with the largest range of dataset PSIs (reported, not tested).
-Splicing conserved ('conserved'): ANOVA P (not adjusted) > 0.1 and, in every junction, the dataset PSIs within a range
-  of at most 0.05.
-Differentially spliced ('divergent'): ANOVA adjusted P <= 0.05 and, in at least one junction, gap >= 0.1 and
+Splicing conserved ('conserved'; user, 2026-11-30): equivalence test (TOST, alpha = 0.05) in every junction: the 90%
+  confidence interval of dPSI = mean of the three human dataset PSIs - mean of the three mouse dataset PSIs (Welch t,
+  the datasets as replicates, n = 3 + 3) lies within -0.05 to +0.05 ('tost_bound' = the largest |CI bound| over the
+  junctions <= 0.05). No ANOVA condition. SC_RULE=range (env) = the rule before 2026-11-30 (ANOVA P > 0.1 and dataset
+  PSI range <= 0.05 in every junction).
+Differentially spliced ('divergent'): ANOVA adjusted P <= 0.05, LeafCutter P (not adjusted) <= 0.05 in every
+  human-mouse dataset pair in which the event could be tested (single-pair LeafCutter, pairwise_p_116.py; user,
+  2026-11-29; applied when the variant has the single-pair runs), and, in at least one junction, gap >= 0.1 and
   1.5 x the largest within-species |dPSI| < the smallest human-mouse |dPSI| (gap = |mean of the human dataset PSIs -
   mean of the mouse dataset PSIs|; |dPSI| between dataset PSIs: 3 human-human, 3 mouse-mouse, 9 human-mouse pairs).
 All other testable events: 'inconclusive'.
@@ -28,11 +33,12 @@ import sys
 
 import numpy as np
 import pandas as pd
-from scipy.stats import f_oneway, mannwhitneyu
+from scipy.stats import f_oneway, mannwhitneyu, t as t_dist
 from statsmodels.stats.multitest import multipletests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import classify_events_116 as ce  # noqa: E402
+import pairwise_p_116 as pw  # noqa: E402
 
 BASE = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/'
 CELLS = ['CD4T', 'CD8T', 'NveB', 'NK', 'Mono']
@@ -40,6 +46,7 @@ HUMAN, MOUSE = ['H1', 'H2', 'H3'], ['M1', 'M2', 'M3']
 DATASETS = HUMAN + MOUSE
 MIN_READS, MIN_SAMPLES = 20, 2
 FDR, RANGE, RATIO, MIN_GAP, CONS_P = 0.05, 0.05, 1.5, 0.1, 0.1
+EQ_MARGIN, EQ_LEVEL = 0.05, 0.90   # TOST: 90% CI within +-0.05
 PAIRS = list(itertools.combinations(DATASETS, 2))
 HM_PAIRS = [p for p in PAIRS if p[0][0] != p[1][0]]
 WITHIN_PAIRS = [p for p in PAIRS if p[0][0] == p[1][0]]
@@ -48,6 +55,7 @@ LINKS = ['AS_clusters_value.txt', 'AS_clusters_value_confounders.txt', 'junction
 
 
 LC_P = {}   # cell -> {cluster: LeafCutter P} (filled in main)
+VARIANT = [None]
 
 
 def lc_pvalues(variant, cell):
@@ -74,6 +82,12 @@ def classify_cell(counts, design, clu_all, cell):
     wmax = pd.concat([(means[a] - means[b]).abs() for a, b in WITHIN_PAIRS], axis=1).max(axis=1)
     bmin = pd.concat([(means[a] - means[b]).abs() for a, b in HM_PAIRS], axis=1).min(axis=1)
     jsep = (gap >= MIN_GAP) & (RATIO * wmax < bmin)
+    # equivalence (TOST): 90% Welch CI of mean(human datasets) - mean(mouse datasets), datasets as replicates
+    d = means[HUMAN].mean(axis=1) - means[MOUSE].mean(axis=1)
+    vh, vm = means[HUMAN].var(axis=1, ddof=1) / len(HUMAN), means[MOUSE].var(axis=1, ddof=1) / len(MOUSE)
+    se = np.sqrt(vh + vm)
+    df = ((vh + vm) ** 2 / (vh ** 2 / (len(HUMAN) - 1) + vm ** 2 / (len(MOUSE) - 1))).fillna(4).clip(lower=2)
+    tost_bound = (d.abs() + t_dist.ppf(1 - (1 - EQ_LEVEL) / 2, df) * se).groupby(clu).max()
     # junction reported for the species difference: a separating junction with the largest gap, else the largest gap
     score = gap + jsep.astype(float) * 10
     ds_junction = score.groupby(clu).idxmax()
@@ -84,15 +98,22 @@ def classify_cell(counts, design, clu_all, cell):
         k = ds_junction[c]
         rows.append({'cell': cell, 'cluster': c, 'junction': j, 'n_junctions': int((clu == c).sum()),
                      **{f'PSI_{d}': round(mu[d], 4) for d in DATASETS},
-                     'max_range': max_range[c], 'anova_p': p_anova,
+                     'max_range': max_range[c], 'tost_bound': tost_bound[c], 'anova_p': p_anova,
                      'species_junction': k, 'gap': gap[k], 'max_within_dpsi': wmax[k], 'min_HM_dpsi': bmin[k],
                      'separated': bool(jsep[k])})
     t = pd.DataFrame(rows)
     ok = t['anova_p'].notna()
     t['anova_p_adjust'] = np.nan
     t.loc[ok, 'anova_p_adjust'] = multipletests(t.loc[ok, 'anova_p'], method='fdr_bh')[1]
-    t['unchanged'] = (t['anova_p'] > CONS_P) & (t['max_range'] <= RANGE)
-    t['DS'] = (t['anova_p_adjust'] <= FDR) & t['separated']
+    if os.environ.get('SC_RULE') == 'range':   # the rule before 2026-11-30
+        t['unchanged'] = (t['anova_p'] > CONS_P) & (t['max_range'] <= RANGE)
+    else:
+        t['unchanged'] = t['tost_bound'] <= EQ_MARGIN
+    t['pairs_significant'] = True
+    if pw.available(VARIANT[0]):
+        t['pairs_significant'] = pw.all_tested_significant(VARIANT[0], cell, t['cluster'], HM_PAIRS).to_numpy()
+        t['pairs_failing'] = pw.n_failing(VARIANT[0], cell, t['cluster'], HM_PAIRS).to_numpy()
+    t['DS'] = (t['anova_p_adjust'] <= FDR) & t['separated'] & t['pairs_significant']
     t['status'] = np.select([t['DS'], t['unchanged']], ['divergent', 'conserved'], 'inconclusive')
     t.loc[t['anova_p'].isna(), 'status'] = 'not testable'   # not tested by the LeafCutter ANOVA: untested, not inconclusive
     return t
@@ -100,6 +121,11 @@ def classify_cell(counts, design, clu_all, cell):
 
 def main():
     variant = sys.argv[1]
+    VARIANT[0] = variant
+    if os.environ.get('PAIRWISE') == '0':   # the rule before 2026-11-29 (for the backup / comparison)
+        pw.available = lambda v: False
+    if not pw.available(variant):
+        print('no single-pair LeafCutter runs for', variant, '- the pairwise requirement is not applied')
     new = BASE + f'events/{variant}_anova/'
     os.makedirs(new + 'classification', exist_ok=True)
     os.makedirs(new + 'revision', exist_ok=True)
@@ -130,7 +156,8 @@ def main():
                               on='cluster', how='left')
         status['DS_within_species'] = False
     status = status.merge(tests[['cell', 'cluster', 'status', 'junction', 'anova_p', 'anova_p_adjust',
-                                 'species_junction', 'gap', 'max_within_dpsi', 'min_HM_dpsi', 'max_range']],
+                                 'species_junction', 'gap', 'max_within_dpsi', 'min_HM_dpsi', 'max_range',
+                                 'tost_bound']],
                           on=['cell', 'cluster'], how='left')
     status['status'] = status['status'].fillna('not testable')
     for col in ('status_confidence', 'status_high', 'status_high_low'):

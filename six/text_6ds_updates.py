@@ -16,7 +16,7 @@ UPDATES6 = {
         'between human and mouse fibroblasts.'),
     9: ('Of the 2,480-2,955 alternative splicing events that were comparable in each immune cell type, 2.8-4.9% were '
         'splicing conserved, that is, the use ratio did not differ between the six datasets (ANOVA P > 0.1) and'
-        ' varied by at most 0.05 across them; almost all of them (99%) are events in which one alternative splicing '
+        ' varied by at most 0.05 across them; almost all of them (98%) are events in which one alternative splicing '
         'outcome accounted for more than 95% of the reads. In 5.3-7.7% of the events, the mean use ratio differed '
         'between the human and the mouse datasets by at least 0.1, and every difference between a human and a mouse '
         'dataset was more than 1.5 times as large as every difference between two datasets of the same species. The '
@@ -24,7 +24,7 @@ UPDATES6 = {
         'Of the 473 events that were differentially spliced in at least one immune cell type and comparable in '
         'fibroblasts, 45% were also differentially spliced between human and mouse fibroblasts.'),
     10: ('Our results show that, among comparable orthologous alternative splicing events, a conserved use ratio between '
-        'human and mouse immune cells can be demonstrated mostly for events dominated by one isoform, that for a few '
+        'human and mouse immune cells can be demonstrated mostly for events dominated by one product, that for a few '
         'percent of the events the use ratio differs between species more than between datasets of the same species, '
         'and that these robust differences are frequently shared with fibroblasts. For most events, the differences '
         'between datasets of the same species are too large to determine whether the use ratio is conserved. By '
@@ -39,7 +39,7 @@ UPDATES6 = {
         'orthology map, and applying differential splicing analysis of those events to sorted immune cell populations '
         'profiled in three independent datasets per species. There are 6,753 orthologous alternative splicing events in'
         ' which both alternatives are expressed in human and mouse immune cells. Out of the events that could be tested'
-        ' in each cell type, 3-5% were splicing conserved, mostly events in which one isoform accounts for more than '
+        ' in each cell type, 3-5% were splicing conserved, mostly events in which one product accounts for more than '
         '95% of the reads, whereas for 5-8% the use ratio differed between species by at least 0.1 and by more than '
         'every difference between datasets of the same species.'),
     29: ('To distinguish between splicing differences between species and apparent splicing differences due to '
@@ -85,10 +85,9 @@ UPDATES6 = {
         'group is the mean PSI over its samples with at least this minimal coverage. Differential splicing is measured in terms of the '
         'change in PSI between conditions, ΔPSI. Max(|ΔPSI|) was defined as the maximal abs(ΔPSI) value in each '
         'comparison, in each LeafCutter cluster. The'
-        ' usage of the minor isoform of an event was defined as the PSI of the less used junction, averaged over the '
-        'human and mouse datasets (Table S6). For skipped exons, it is the smaller of the PSI of the skipping junction '
-        'and the mean PSI of the two inclusion junctions, divided by their sum; for complex events, it is one minus the '
-        'PSI of the most used junction.'),
+        ' usage of the minor product of an event was defined as the PSI of the less used junction, averaged over '
+        'the three human datasets (Table S6). For skipped exons, it is the smaller of the PSI of the skipping junction '
+        'and one minus it. Complex events were not included in this analysis.'),
     40: '2.5\tClassification of Human-Mouse Alternative Splicing Events',
     41: ('Based on the differential splicing analysis, in each comparison of two datasets, each alternative '
         'splicing event that was comparable was classified (Figure S1C) as differentially spliced: LeafCutter p.adjust ≤ '
@@ -225,7 +224,7 @@ UPDATES6 = {
         ' cell type (compared with 541 at 50% identity), and in each cell type 5.2-7.8%, 5.0-7.7% and 5.3-7.9% of the '
         'comparable events, compared with 5.3-7.7% (Table S6); with events with well-supported splice-site '
         'correspondence, 4.6-6.5% of the comparable events were differentially spliced (Table S6).'),
-    61: ('3.4     Splicing conservation is found mostly in events dominated by one isoform'),
+    61: ('3.4     Splicing conservation is found mostly in events dominated by one product'),
     62: ('There are 267 alternative splicing events that are splicing conserved between human and mouse in at least one '
         'cell type (Table S11). Out of those, 51, 28, 24, 19 and 18 events are splicing conserved only in monocytes, '
         'CD4 T cells, CD8 T cells, B cells and NK cells, respectively. Two alternative splicing events, both '
@@ -233,14 +232,14 @@ UPDATES6 = {
         'others are splicing conserved in two to four cell types, for example in the ribosomal protein genes RPS3A and '
         'RPS5 and in genes of the translation machinery (EEF1A1, EIF4B, EIF6) and of RNA processing (RALY, SRSF11) '
         '(Figures 2G, H). No event was splicing conserved in one immune cell type and differentially spliced in '
-        'another (Figure S7). Splicing conserved events are dominated by one isoform '
-        '– the junction with the lower number of reads accounted for less than 5% of the reads in 99% of the 473 '
-        'splicing conserved classifications (each event counted in each cell type in which it was splicing conserved), '
-        'which are 4% of all 13,425 comparable classifications. Conversely, of the 7,262 comparable classifications in '
-        'which the minor isoform accounted for at least 5%, only 0.1% were splicing conserved, and 11.8% were '
-        'differentially spliced, compared with 1.1% of the classifications in which the minor isoform accounted for '
-        'less than 5% (Figure 3C, Table S6). Thus, while species differences are found mostly among events in which '
-        'both isoforms are used, splicing conservation was found almost only where one isoform dominates. The '
+        'another (Figure S7). Splicing conserved events are dominated by one product '
+        '– among skipped exons and two-junction events (complex events excluded), the minor product accounted for less '
+        'than 5% of the reads in 98% of the 455 splicing conserved classifications (each event counted in each cell '
+        'type in which it was splicing conserved), which are 4% of the 10,203 comparable classifications of these '
+        'events. Conversely, of the 3,645 comparable classifications in which the minor product accounted for at least '
+        '5%, only 0.2% were splicing conserved, and 10.5% were differentially spliced, compared with 2.7% of the '
+        'classifications in which the minor product accounted for less than 5% (Figure 3C, Table S6). Thus, while species differences are found mostly among events in which '
+        'both products are used, splicing conservation was found almost only where one product dominates. The '
         "alternative 3' splice site of exon 7 of EIF4B, encoding the translation initiation factor eIF4B (Figure 5), is"
         ' a typical splicing conserved event: the downstream acceptor, two nucleotides from the major one, is used in '
         'at most 4% of the JSRs of the event in every dataset of both species (less than 1% in most), and the event is '
@@ -281,12 +280,12 @@ UPDATES6 = {
     69: ('Here, we performed a systematic comparison of alternative splicing usage between human and mouse across five '
         'immune cell types, each profiled in three human and three mouse RNA-seq datasets. We identified 6,753 '
         'orthologous alternative splicing events that are expressed in immune cells; in each cell type, 2.8-4.9% of the'
-        ' comparable events were splicing conserved, mostly events in which one isoform accounts for more than 95% of the'
+        ' comparable events were splicing conserved, mostly events in which one product accounts for more than 95% of the'
         ' reads, 5.3-7.7% were differentially spliced between species by at least 0.1 and by more than every difference'
         ' between datasets of the same species, and the remaining 88-92% were inconclusive. Thus, even when a gene and '
         'its exons are orthologous and the junctions of an alternative splicing event are expressed in both species, '
         'that is, when the gene sequence, its expression and its alternative splicing repertoire are conserved, '
-        'splicing conservation could rarely be demonstrated for events in which both isoforms are used, and for some '
+        'splicing conservation could rarely be demonstrated for events in which both products are used, and for some '
         'events the use ratio differs between species more than between datasets of the same species, with implications'
         ' for how mouse models are interpreted in immunological research. The robust differences in immune cells were '
         'often present also in fibroblasts.'),
@@ -305,8 +304,8 @@ UPDATES6 = {
         'each cell type were inconclusive, so that the fraction of differentially spliced events (5-8%) reflects the '
         'stringency of the classification rather than the fraction of events whose use ratio differs between species. '
         'Among the classified events, differentially spliced events were 1.3-2.8 times as frequent as splicing conserved '
-        'events (Table 1), and among the events in which the minor isoform accounts for at least 5% of the '
-        'reads, almost all classified events were differentially spliced (11.8% vs 0.1% splicing conserved). The '
+        'events (Table 1), and among the events in which the minor product accounts for at least 5% of the '
+        'reads, almost all classified events were differentially spliced (10.5% vs 0.2% splicing conserved). The '
         'consistency of the results with stricter definitions of exon orthology and with events with well-supported '
         'splice-site correspondence (Table S6) argues that the species difference is not an artifact of the orthology '
         'assignment.'),
@@ -325,7 +324,7 @@ UPDATES6 = {
         "differentially spliced between species than events with more distant splice sites (alternative 3' splice "
         "sites: 5.8% vs 4.1%, Fisher's exact test, P = 0.13; alternative 5' splice sites: 6.8% vs 6.7%, P = 1.0)."),
     72: ('Splicing conservation between human and mouse could be demonstrated for 267 events in 250 genes, almost all of'
-        ' which are events in which one isoform accounts for more than 95% of the reads. The genes carrying the '
+        ' which are events in which one product accounts for more than 95% of the reads. The genes carrying the '
         'splicing conserved events were enriched for translation, ribosome biogenesis and RNA metabolism, partly due to'
         " ribosomal proteins. An example is the alternative 3' splice site of exon 7 of the translation initiation "
         'factor EIF4B (Figure 5), in which the minor acceptor is used in at most 4% of the reads in every dataset of '
@@ -336,7 +335,7 @@ UPDATES6 = {
         'response, which show greater divergence in both sequence and expression across mammals (53). It is possible '
         'that those genes are also under stronger purifying selection for splice ratio, which would predict splicing '
         'ratio conservation in all tissues and cell types. However, this hypothesis remains to be tested, as the '
-        'splicing conserved events are mostly dominated by one isoform, for which a similar use ratio is easier to '
+        'splicing conserved events are mostly dominated by one product, for which a similar use ratio is easier to '
         'demonstrate.'),
     73: ('To test if indeed the human-mouse conserved splicing ratio in the immune system is also conserved in other '
         'cell types, we compared immune cell types to fibroblasts, a purified non-immune cell type. Out of the events '
@@ -481,7 +480,8 @@ UPDATES6 = {
         'correlation of junction PSI between the two datasets of each pair, on the same events as in A; each dot is one'
         ' dataset pair. C. Percentage of the comparable classifications (each event in each immune cell type) that are '
         'differentially spliced or splicing conserved between human and mouse (Figure 1B), by the usage of the minor '
-        'isoform (the PSI of the less used isoform, averaged over the datasets). D. Density of the PSI of the comparable '
+        'product (the PSI of the less used junction, or for skipped exons the smaller of the PSI of the skipping junction '
+        'and one minus it, averaged over the human datasets; skipped exons and two-junction events). D. Density of the PSI of the comparable '
         'junctions in NK cells (hexagonal bins; darker, more junctions) for one human-human (H1 vs H2), mouse-mouse (M2'
         ' vs M3) and human-mouse (H2 vs M1) comparison; line, identity; r, Pearson correlation coefficient. A, B, D: '
         'blue, human-human; orange, human-mouse; green, mouse-mouse.'),

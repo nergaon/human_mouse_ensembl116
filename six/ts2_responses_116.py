@@ -32,7 +32,7 @@ R = [
  ('3.3: coverage effect "explain to me"', 'The coverage analysis was removed from the manuscript.'),
  ('3.3: SRSF7 "remove if no figure; specify in how many cell types"', 'Number of cell types given for each example (RPL22L1 3, PUF60 3, USP16 1); the 10 events DS in all five cell types are listed. SRSF7 is mentioned only in the Discussion (its A5SS is DS in four cell types).'),
  ('3.3: "Correct?" (single cell type) / "Both high and low?" (enrichment)', 'Rewritten with the new numbers (46% not comparable, 54% inconclusive, no event splicing conserved). Only the pooled DS-only gene list was tested for enrichment (no confidence levels now); the added sentence about shared/each cell type lists was removed because those were not tested.'),
- ('3.4: gene examples "Which are what?" / different number / complicated / fraction of all comparable / "Where was this shown?" / "Correct?"', 'Functional groups given; one consistent count (473 splicing conserved classifications, 4% of 13,425 comparable); text simplified; Figure 3C/Table S6 cited for the minor-isoform result; "JSRs of the event" confirmed. A better visualization than Figure 3C is still open.'),
+ ('3.4: gene examples "Which are what?" / different number / complicated / fraction of all comparable / "Where was this shown?" / "Correct?"', 'Functional groups given; one consistent count (473 splicing conserved classifications, 4% of 13,425 comparable); text simplified; Figure 3C/Table S6 cited for the minor-product result; "JSRs of the event" confirmed. A better visualization than Figure 3C is still open.'),
  ('3.4: "How was the adjustment done?" / "Pooling is per type?"', 'The coverage adjustment was removed. Pooling is per gene over all events and cell types; 41 genes with both classes are in neither list.'),
  ('3.5: move dataset details to methods; "Correct?"', 'Details are in Methods 2.2; removed from Results. Yes, in immune cells.'),
  ('Discussion: "How?" (orthology does not guarantee...)', 'Sentence rewritten to explain.'),
@@ -45,7 +45,7 @@ R = [
  ('Figure 3: x-axis every 5-10%; colorbar; supp figure of all comparisons', 'Not done yet.'),
  ('Figure 6: numbers very different; comparable %?', 'Legend now explains that the number above each bar is the denominator (events comparable in fibroblasts and the cell type).'),
  ('"Supplementary figure legends???"', 'They are in Supplementary_Material.docx.'),
- ('Figure 5 (SRSF7 exon 7)', 'SRSF7 exon 7 skipping is splicing conserved only in NK cells, so Figure 5 is now the alternative 3\' splice site of EIF4B exon 7 (minor isoform <1% in both species; splicing conserved in four immune cell types, inconclusive in B cells, and in fibroblasts), a typical splicing conserved event.'),
+ ('Figure 5 (SRSF7 exon 7)', 'SRSF7 exon 7 skipping is splicing conserved only in NK cells, so Figure 5 is now the alternative 3\' splice site of EIF4B exon 7 (minor product <1% in both species; splicing conserved in four immune cell types, inconclusive in B cells, and in fibroblasts), a typical splicing conserved event.'),
 ]
 
 

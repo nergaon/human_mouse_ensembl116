@@ -15,8 +15,8 @@ set -u
 BASE=/gpfs0/tals/projects/Analysis/human_mouse_exons
 E=$BASE/ensembl116
 S=$BASE/scripts/ensembl116
-PY=/gpfs0/tals/projects/software/anaconda3/envs/spyder-env/bin/python
 VPY=$S/.venv/bin/python
+PY=$VPY   # spyder-env no longer exists (2026-11-29)
 STATUS=$E/logs/rerun_lcanova6.status
 : > $STATUS
 step() { local name=$1; shift; echo "$(date '+%F %T') start $name" >> $STATUS

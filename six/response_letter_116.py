@@ -65,11 +65,11 @@ LETTER = [
     'statements were removed or marked as hypotheses, and the novelty of the approach is positioned relative to '
     'previous work.'),
     ('With these changes, the results are stated more cautiously. Of the 2,480-2,955 events comparable in each cell '
-    'type, 2.8-4.9% are splicing conserved, mostly events dominated by one isoform; 5.3-7.7% (541 events in at '
+    'type, 2.8-4.9% are splicing conserved, mostly events dominated by one product; 5.3-7.7% (541 events in at '
     'least one cell type) differ between species by at least 0.1 and more than every difference between datasets of'
     ' the same species; and for the other 88-92%, the differences between datasets of the same species are too '
-    'large to conclude. Among the events in which both isoforms are used, differential splicing was found about 120 '
-    'times as often as splicing conservation (11.8% vs 0.1%). A point-by-point response follows. Changes are marked'
+    'large to conclude. Among the events in which both products are used, differential splicing was found about 50 '
+    'times as often as splicing conservation (10.5% vs 0.2%). A point-by-point response follows. Changes are marked'
     ' in the tracked-changes version of the manuscript.'),
     ('Sincerely,'),
     ('Hadas Ner-Gaon, Naama Nudelman and Tal Shay'),
@@ -175,8 +175,8 @@ R2 = [
     'significant (P > 0.1) and the PSI of every junction varies by at most 0.05 across all six datasets (2.8-4.9% '
     'of the comparable events per cell type). Events that are neither differentially spliced nor splicing conserved '
     'are reported as inconclusive (88-92%). Splicing conservation is found mostly for events dominated by one '
-    'isoform: in 99% of the splicing conserved classifications the minor isoform accounts for <5% of the reads, '
-    'whereas only 0.1% of the classifications with a minor isoform of at least 5% are splicing conserved (11.8% are'
+    'product: in 98% of the splicing conserved classifications the minor product accounts for <5% of the reads, '
+    'whereas only 0.2% of the classifications with a minor product of at least 5% are splicing conserved (10.5% are'
     ' differentially spliced; Figure 3C). We revised Results 3.4 and the Discussion accordingly.'),
     ('We repeated the entire analysis, from the orthology map to the classification, with orthologous exons defined '
     'by at least 70% or 80% identity, and by reciprocal best matches only (Tables S1, S6). The principal '
@@ -231,7 +231,7 @@ R2 = [
     ('We agree that expression level affects which events can be classified: an event is comparable only if its '
     'junctions are covered by enough reads, and we now restrict the conclusions to sufficiently expressed and '
     'comparable events (Abstract, Discussion). In addition, splicing conserved events are almost all dominated by one'
-    ' isoform (the minor isoform accounts for <5% of the reads in 99% of the splicing conserved classifications), '
+    ' product (the minor product accounts for <5% of the reads in 98% of the splicing conserved classifications), '
     'for which a similar use ratio is easier to demonstrate, and we state this explicitly as a reason for caution '
     'in interpreting the enrichment of translation-related genes among the splicing conserved events (Results 3.4, '
     'Discussion).'),
@@ -252,7 +252,7 @@ R4 = [
     'species difference; and inconclusive otherwise. All downstream analyses were repeated with the revised '
     'classification: the class frequencies (Figure 2, Table 1, Table S9), the cell type sharing (Figure 2F-H), the '
     'enrichment (Table S11) and the fibroblast comparison (Figure 6). Splicing conservation was shown mostly for '
-    'events dominated by one isoform (the minor isoform accounts for <5% of the reads in 99% of the splicing '
+    'events dominated by one product (the minor product accounts for <5% of the reads in 98% of the splicing '
     'conserved classifications; Figure 3C, Results 3.4).'),
     ('Thank you. Table S2 now lists every sample with its accessions, biological source, sorting markers, cell '
     'state, treatment condition, donor or mouse identity, sex, age, strain, library type, read length and mapping '
@@ -447,8 +447,8 @@ RESPONSES = [(rev, [(c, r) for (c, _), r in zip(items, {"Reviewer 1": R1, "Revie
          'varies by at most 0.1 (low confidence) or 0.05 (high confidence) across all three human and both mouse '
          'datasets, so that the use ratio is shown to be similar in every dataset of both species (12.8-17.2% and '
          '5.9-8.0% of the comparable events per cell type). Equivalence is demonstrated mostly for events dominated '
-         'by one isoform: in 96% of the high-confidence equivalent classifications the minor isoform accounts for '
-         '<5% of the reads, whereas only 0.3% of the classifications with a minor isoform of at least 5% are '
+         'by one product: in 96% of the high-confidence equivalent classifications the minor product accounts for '
+         '<5% of the reads, whereas only 0.3% of the classifications with a minor product of at least 5% are '
          'equivalent with high confidence (Figure 3C). We revised Results 3.4 and the Discussion accordingly, and we report results for '
          'margins of ±0.025 and ±0.05 as well (Table S9, S6).'),
         ('4. The definition of orthologous exons requires stronger validation and sensitivity analysis. ... The '
@@ -536,7 +536,7 @@ RESPONSES = [(rev, [(c, r) for (c, _), r in zip(items, {"Reviewer 1": R1, "Revie
          'adjusting for coverage (for example rRNA processing, adjusted odds ratio 3.13, P = 0.004; ribonucleoprotein complex biogenesis, '
          '1.93, P = 0.009; oxidative phosphorylation, 2.85, P = 0.001; Table S12). We also show that equivalent '
          'events are mostly '
-         'events dominated by one isoform (the minor isoform accounts for <5% of the reads), and discuss that equivalence is easier to demonstrate for such events '
+         'events dominated by one product (the minor product accounts for <5% of the reads), and discuss that equivalence is easier to demonstrate for such events '
          '(Results 3.4, Discussion).'),
         ('Minor 6. Several grammatical and typographical issues remain throughout the manuscript ... formatting '
          'artifacts in the reported percentages and several spelling errors in the figure legends.',
@@ -561,7 +561,7 @@ RESPONSES = [(rev, [(c, r) for (c, _), r in zip(items, {"Reviewer 1": R1, "Revie
          'were repeated with the revised classification: the differentially spliced and equivalent events and '
          'their confidence levels (Figure 2, Table 1, Table S10), the cell type sharing (Figure 2F-H), the '
          'enrichment (Table S12) and the fibroblast comparison (Figure 6). Equivalence was shown mostly for events '
-         'dominated by one isoform (the minor isoform accounts for <5% of the reads in 96% of the high-confidence '
+         'dominated by one product (the minor product accounts for <5% of the reads in 96% of the high-confidence '
          'equivalent classifications; Figure 3C, Results 3.4).'),
         ('2. Comparability of cell populations across datasets. ... Please provide a sample-level metadata table '
          'specifying the actual samples included, their biological sources, sorting criteria, cell states, '

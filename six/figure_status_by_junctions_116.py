@@ -3,7 +3,7 @@
 Figure S3 (and Figure 2E, CD4 T cells): human-mouse status of the events by their number of junctions. One panel per cell type;
 x = number of junctions of the event (2, 3, 4, 5, 6, >= 7), each bar = 100% of the events with that number of
 junctions (their number above the bar), stacked by status (differentially spliced, splicing conserved, inconclusive, not comparable; Figure 1B).
-Output: revision_6ds/figures/Figure_S3.pdf / .tif and the numbers (all five cell types) as Figure_S3_Figure_2E.tsv
+Output: revision_6ds/HN7/figures/work/Figure_S3.pdf / .tif and the numbers (all five cell types) as Figure_S3_Figure_2E.tsv
 """
 import matplotlib.pyplot as plt
 import numpy as np

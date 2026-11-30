@@ -7,7 +7,7 @@ max|dPSI|). Events differentially spliced in the control (LeafCutter p.adjust <=
 highlighted.
 Usage: figure_tissue_scatter_116.py [events root]   (default ensembl116/events; the backup
        ensembl116/pre_liftover_20261118/events can be given)
-Output: revision_6ds/figures/Figure_tissue_controls_scatter.pdf / .tif and .tsv (the plotted values)
+Output: revision_6ds/HN7/figures/work/Figure_tissue_controls_scatter.pdf / .tif and .tsv (the plotted values)
 """
 import sys
 

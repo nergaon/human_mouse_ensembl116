@@ -6,7 +6,7 @@ For each immune cell type, the events classified as species-divergent or as cons
 from the human-mouse pairs only) are shown with their max|dPSI| in each of the 15 comparisons (3 human-human,
 3 mouse-mouse, 9 human-mouse) in which they are comparable, so that the within-species differences of these events
 can be compared with their human-mouse differences.
-Figure S4. Output: revision_6ds/figures/Figure_S4.pdf/.tif and events/id50_6ds_anova/revision/classified_dpsi_by_comparison.tsv
+Figure S4. Output: revision_6ds/HN7/figures/work/Figure_S4.pdf/.tif and events/id50_6ds_anova/revision/classified_dpsi_by_comparison.tsv
 """
 import matplotlib
 matplotlib.use('Agg')

@@ -8,7 +8,7 @@ so every comparison is measured on the same events.
   left   event max|dPSI| (largest |dPSI| of the junctions of the event); dotted line: DS threshold 0.1
   right  largest |bound| of the 90% CI of dPSI over the junctions of the event; an event is equivalent at margin m
          when this value is < m. Lines at 0.05 and 0.1; numbers above each box: % of events < 0.05 / < 0.1
-Removed from the article (2026-11-08). Output: revision_6ds/figures/unused_dpsi_ci.pdf/.tif and events/id50_6ds_anova/revision/dpsi_ci_by_comparison.tsv
+Removed from the article (2026-11-08). Output: revision_6ds/HN7/figures/work/unused_dpsi_ci.pdf/.tif and events/id50_6ds_anova/revision/dpsi_ci_by_comparison.tsv
 """
 import matplotlib
 matplotlib.use('Agg')

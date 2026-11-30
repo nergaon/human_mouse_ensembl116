@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Figure S7: co-occurrence of the human-mouse classes of an event across the immune cell types.
+Figure S6: co-occurrence of the human-mouse classes of an event across the immune cell types.
 Rows = (class, cell type) for differentially spliced (DS) and splicing conserved (SC) x the five immune cell types;
 columns = (class, cell type) for DS, SC, inconclusive and not comparable (NC) x the five immune cell types; value =
 number of events with the row class in the row cell type and the column class in the column cell type (diagonal of
 the DS and SC blocks: number of events with that class in that cell type).
 Every cell shows its number.
-Output: revision_6ds/figures/Figure_S7.pdf / .tif and .tsv
+Output: revision_6ds/HN7/figures/work/Figure_S6.pdf / .tif and .tsv
 """
 import matplotlib
 import matplotlib.pyplot as plt
@@ -29,7 +29,7 @@ def main():
               zip(keys, [s for _, s in CLASSES for _ in CELLS])]
     m.index = m.columns = labels
     m = m.iloc[:ROW_CLASSES * len(CELLS)]
-    m.to_csv(OUT + 'Figure_S7.tsv', sep='\t')
+    m.to_csv(OUT + 'Figure_S6.tsv', sep='\t')
     fig, ax = plt.subplots(figsize=(7.2, 3.6))
     top = int(m.values.max())
     ax.imshow(m.values, cmap='Greys', vmin=0, vmax=top, interpolation='none')
@@ -62,8 +62,8 @@ def main():
     cb = fig.colorbar(sm, ax=ax, fraction=0.02, pad=0.015)
     cb.set_label('events', fontsize=6.5)
     cb.ax.tick_params(labelsize=6)
-    fig.text(0.02, -0.02, 'Figure S7', fontsize=8)
-    save(fig, 'Figure_S7')
+    fig.text(0.02, -0.02, 'Figure S6', fontsize=8)
+    save(fig, 'Figure_S6')
     ds_sc = m.loc[[l for l in m.index if l.startswith('DS')], [l for l in labels if l.startswith('SC')]]
     print('DS x SC (events DS in the row cell type and SC in the column cell type):')
     print(ds_sc.to_string())

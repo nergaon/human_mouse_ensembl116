@@ -2,11 +2,11 @@
 """
 Minor-isoform usage of each event x cell type and the classification stratified by it.
 
-usage = PSI of the less used isoform, averaged over the human and mouse groups of the nine
-human-mouse comparisons:
-  SE       exclusion = skip / (skip + mean(two inclusion junctions)); usage = min(incl, excl)
+usage = PSI of the less used isoform in the human group, averaged over the nine human-mouse comparisons
+(i.e. over H1, H2 and H3):
+  SE       min(PSI of the skipping junction, 1 - PSI of the skipping junction)
   A3/A5SS, AFE/ALE  smaller of the two junction fractions
-  complex  1 - largest junction fraction
+  complex  not included (NaN)
 Usage: minor_usage_116.py <variant>  -> events/<variant>/revision/minor_usage*.tsv
 """
 import sys
@@ -16,25 +16,29 @@ import pandas as pd
 
 BASE = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/events/'
 CROSS = [f'H{h}_M{m}' for h in (1, 2, 3) for m in (1, 2, 3)]
+# bins of minor-isoform usage (fraction): <1%, 1-5%, then 5% wide up to 50% (Figure 3C, Table S6)
+# equal 5% bins, [0, 5], (5, 10], ..., (45, 50] (PI, 2026-11-29: bins of equal size)
+BINS = [-0.001] + [k / 100 for k in range(5, 55, 5)]
+BIN_LABELS = ['0-5'] + [f'{k - 5}-{k}' for k in range(10, 55, 5)]
 
 
 def usage(group, etype, junctions):
     p = group.set_index('intron')
     vals = []
-    for col in ('psi1', 'psi2'):
+    for col in ('psi1',):   # human group only (psi1 = H1/H2/H3; user, 2026-11-24)
         x = p[col]
         if x.isna().all():
             continue
         if etype == 'SE':
             ends = {i: tuple(map(int, i.split(':')[1:3])) for i in x.index}
             skip = max(ends, key=lambda i: ends[i][1] - ends[i][0])
-            incl = x.drop(skip).mean()
-            excl = x[skip] / (x[skip] + incl) if (x[skip] + incl) > 0 else np.nan
-            vals.append(min(excl, 1 - excl))
+            # PSI of the skipping junction (of all three junctions) or one minus it, whichever is smaller (user,
+            # 2026-11-24; before: skipping vs the mean of the two inclusion junctions)
+            vals.append(min(x[skip], 1 - x[skip]))
         elif etype in ('A3SS', 'A5SS', 'AFE', 'ALE'):
             vals.append(x.min())
-        else:
-            vals.append(1 - x.max())
+        else:   # complex events are not included (user, 2026-11-24)
+            return np.nan
     return np.nanmean(vals) if vals else np.nan
 
 
@@ -49,8 +53,8 @@ def main():
     s = s.join(u, on=['cell', 'cluster'])
     s.to_csv(BASE + f'{v}/revision/minor_usage_by_event.tsv', sep='\t', index=False)
     t = s[s['status_high'] != 'not testable'].copy()
-    t['usage_bin'] = pd.cut(t['minor_usage'], [-0.001, 0.01, 0.05, 0.1, 0.2, 0.5],
-                            labels=['<1%', '1-5%', '5-10%', '10-20%', '20-50%'])
+    t = t[t['minor_usage'].notna()]   # skipped exons and two-junction events (complex events excluded)
+    t['usage_bin'] = pd.cut(t['minor_usage'], BINS, labels=[f'{b}%' for b in BIN_LABELS])
     out = []
     for col in ('status_high', 'status_high_low'):
         n = pd.crosstab(t['usage_bin'], t[col])

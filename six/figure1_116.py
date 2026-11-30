@@ -3,7 +3,7 @@
 Figure 1 of the revision. Panel A (orthologous exons / junctions schematic) is taken unchanged from
 the submitted figure (generate_figure1_A4_v6.py output); panels B (datasets and comparisons) and
 C (classification) are redrawn for the revised design, in the same style.
-Usage: figure1_116.py <submitted figure 1 PDF>   -> revision_6ds/figures/Figure_1.pdf / .tif
+Usage: figure1_116.py <submitted figure 1 PDF>   -> revision_6ds/HN7/figures/work/Figure_1.pdf / .tif
 """
 import subprocess
 import sys
@@ -17,7 +17,7 @@ from matplotlib.patches import FancyArrowPatch, Polygon
 from PIL import Image
 
 matplotlib.rcParams.update({'font.family': 'Liberation Sans', 'pdf.fonttype': 42})
-OUT = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_6ds/figures/'
+OUT = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_6ds/HN7/figures/work/'
 BLUE, ORANGE, GREEN = '#2c5f8e', '#e8762c', '#6abf69'
 INK = '#333333'
 HUMAN_FC, HUMAN_EC, MOUSE_FC, MOUSE_EC = '#dbe7f3', '#2c5f8e', '#fbe3d2', '#b4541a'

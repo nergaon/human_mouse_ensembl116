@@ -72,7 +72,7 @@ UPDATES = {
         'orthologous alternative splicing events in which both alternatives are expressed in human and mouse immune '
         'cells. Out of the events that could be tested in each cell type, the use ratio differed between species, by '
         'at least twice the difference between datasets of the same species, in about a fifth of the cases, whereas '
-        'an unchanged use ratio was found mostly for events in which one isoform accounts for more than 95% of the '
+        'an unchanged use ratio was found mostly for events in which one product accounts for more than 95% of the '
         'reads.',
 
     # ------------------------------------------------------------ methods 2.1
@@ -326,19 +326,19 @@ UPDATES = {
         'Testability and classification depended on coverage: events with higher coverage were more likely to be '
         'comparable and to be classified as unchanged, and less likely to be classified as differentially spliced, and '
         'events with more junctions were less likely to be classified as unchanged (Table S7).',
-    61: '3.4\tAn unchanged use ratio is found mostly in events dominated by one isoform',
+    61: '3.4\tAn unchanged use ratio is found mostly in events dominated by one product',
     62: 'There are 552 alternative splicing events with an unchanged use ratio in human and mouse in at least one '
         'cell type (Table S11). Out of those, 72, 63, 53, 48 and 43 events are unchanged only in monocytes, CD8 T '
         'cells, B cells, NK cells and CD4 T cells, respectively. There are 36 alternative splicing events that are '
         'unchanged across the five immune cell types, 8 of them in 8 ribosomal protein genes, and others in genes of '
         'the translation machinery (EEF1A1, RACK1) and of RNA splicing (RBM39, SRSF7, PRPF40A, SNRPG) (Figures 2G, H). '
-        'Most unchanged events are dominated by one isoform – the junction with the lower number of reads accounted '
+        'Most unchanged events are dominated by one product – the junction with the lower number of reads accounted '
         'for less than 5% of the reads in 87% of the 1,113 unchanged classifications (each event counted in each cell '
         'type in which it was unchanged), which are 12% of all 9,528 comparable classifications. Conversely, of the '
-        '4,967 comparable classifications in which the minor isoform accounted for at least 5%, only 2.9% were '
+        '4,967 comparable classifications in which the minor product accounted for at least 5%, only 2.9% were '
         'unchanged, and 29.3% were differentially spliced, compared with 7.3% of the classifications in which the '
         'minor isoform accounted for less than 5% (Figure 3C, Table S6). Thus, while species differences are found '
-        'mostly among events in which both isoforms are used, an unchanged use ratio was found mostly where one isoform '
+        'mostly among events in which both products are used, an unchanged use ratio was found mostly where one isoform '
         'dominates. Exon 7 skipping in SRSF7 (Figure 5) is an example of an event with a low but similar use of the '
         'minor isoform in both species: the skipping isoform accounts for about 9-15% of the JSRs of the event in most '
         'datasets, and the event is unchanged in B cells and NK cells and inconclusive in the other immune cell '
@@ -379,7 +379,7 @@ UPDATES = {
         'immune cell types, each profiled in three human and two mouse RNA-seq datasets. We identified 4,570 '
         'orthologous alternative splicing events that are expressed in immune cells; in each cell type, 18.8-21.1% of '
         'the comparable events were differentially spliced between species, and only 10.1-12.5% displayed an unchanged '
-        'use ratio, mostly events in which one isoform accounts for more than 95% of the reads. Thus, even when a gene '
+        'use ratio, mostly events in which one product accounts for more than 95% of the reads. Thus, even when a gene '
         'and its exons are orthologous and the junctions of an alternative splicing event are expressed in both '
         'species, that is, when the gene sequence, its expression and its alternative splicing repertoire are '
         'conserved, the use ratio of the event often differs between human and mouse, with implications for how mouse '
@@ -421,7 +421,7 @@ UPDATES = {
         '(alternative 3\' splice sites: 16.3% vs 17.9%, Fisher\'s exact test, P = 0.50; alternative 5\' splice sites: '
         '29.3% vs 22.9%, P = 0.23; Table S6).',
     72: 'An unchanged use ratio between human and mouse could be demonstrated for 552 events in 485 genes, most of '
-        'which are events in which one isoform accounts for more than 95% of the reads. The genes carrying the '
+        'which are events in which one product accounts for more than 95% of the reads. The genes carrying the '
         'alternative splicing events with an unchanged ratio were enriched for translation related mechanisms, mostly '
         'due to ribosomal proteins. An example of an alternative splicing event with a low but similar use of the minor '
         'isoform in both species is exon 7 skipping in the serine/arginine-rich splicing factor SRSF7 (Figure 5), which '
@@ -433,7 +433,7 @@ UPDATES = {
         'response, which show greater divergence in both sequence and expression across mammals (53). It is possible '
         'that those genes are also under stronger purifying selection for splice ratio, which would predict splicing '
         'ratio conservation in all tissues and cell types. However, this hypothesis remains to be tested, as the '
-        'unchanged events are mostly dominated by one isoform and are in highly expressed genes, for which a similar use '
+        'unchanged events are mostly dominated by one product and are in highly expressed genes, for which a similar use '
         'ratio is easier to demonstrate, although some of the enrichment remained after adjusting for coverage.',
     73: 'To test if indeed the human-mouse conserved splicing ratio in the immune system is also conserved in other '
         'cell types, we compared immune cell types to fibroblasts, a purified non-immune cell type. Out of the events '

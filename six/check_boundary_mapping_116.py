@@ -22,7 +22,7 @@ B = '/gpfs0/tals/projects/Analysis/human_mouse_exons/'
 ED = B + 'ensembl116/events/id50_6ds_anova/'
 RAW = {
     'human': [B + f'{s}/leafcutter_0.2.9/{s}_JSR_junction_counts_no_strand.tsv'
-              for s in ('GSE60424', 'GSE115736', 'GSE118165')],
+              for s in ('GSE60424', 'GSE115736', 'GSE107011')],
     'mouse': [B + f'{s}/leafcutter_0.2.9/{s}_JSR_junction_counts_no_strand.tsv'
               for s in ('GSE287527', 'GSE313371', 'GSE261448', 'GSE184496', 'PRJNA797236')] +
              [B + f'ensembl116/m3/{s}/leafcutter_0.2.9/{s}_JSR_junction_counts_no_strand.tsv'

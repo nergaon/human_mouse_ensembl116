@@ -14,7 +14,7 @@ Main data figures of the revision (Ensembl 116, id50).
              D high / high+low confidence fractions by minor-isoform usage
   Figure 6   fibroblasts: A-D fibroblast status of immune species-divergent / conserved events (high or low
              confidence) and immune class of fibroblast DS / equivalent events (per cell type)
-Output: ensembl116/revision_6ds/figures/Figure_<n>.pdf / .tif
+Output: ensembl116/revision_6ds/HN7/figures/work/Figure_<n>.pdf / .tif
 """
 import itertools
 import os
@@ -30,7 +30,7 @@ from scipy import stats
 matplotlib.rcParams.update({'font.family': 'Liberation Sans', 'font.size': 7, 'pdf.fonttype': 42,
                             'axes.spines.top': False, 'axes.spines.right': False})
 ED = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/events/id50_6ds_anova/'
-OUT = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_6ds/figures/'
+OUT = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_6ds/HN7/figures/work/'
 CELLS = ['CD4T', 'CD8T', 'NveB', 'NK', 'Mono']
 CELL_LABEL = {'CD4T': 'T4', 'CD8T': 'T8', 'NveB': 'B', 'NK': 'NK', 'Mono': 'Mo', 'Fibro': 'Fb'}
 STATUS_COLORS = {'DS': '#74c476', 'equivalent': '#9ecae1', 'inconclusive': '#d9d9d9'}
@@ -138,14 +138,15 @@ def upset(fig, spec, status, col, cls, color, title):
     ax1.set_ylabel('Events')
     ax1.set_title(title, fontsize=8)
     for yi, c in enumerate(CELLS):
-        member = [c in k for k in combo.index]
-        ax2.scatter(x, [yi] * len(x), s=10, c=[color if m else '#e0e0e0' for m in member], zorder=2)
+        member = np.array([c in k for k in combo.index])   # only the member dots (no grey dots, user 2026-11-30)
+        ax2.scatter(x[member], [yi] * int(member.sum()), s=10, c=color, zorder=2)
     for xi, k in enumerate(combo.index):
         ys = [CELLS.index(c) for c in k]
         ax2.plot([xi, xi], [min(ys), max(ys)], color=color, lw=1, zorder=1)
     ax2.set_yticks(range(len(CELLS)))
     ax2.set_yticklabels([CELL_LABEL[c] for c in CELLS])
     ax2.set_xlim(-0.6, len(combo) - 0.4)
+    ax2.set_ylim(-0.5, len(CELLS) - 0.5)
     ax2.set_xticks([])
     ax2.invert_yaxis()
     for s in ax2.spines.values():
@@ -208,7 +209,8 @@ def heatmap(ax, status, col, fib, cells=(4, 5), only=None, genes=False, rows_out
         ax.set_yticks([])   # long heatmaps: gene symbols not readable
     ax.tick_params(axis='y', length=1 if not genes else 0, width=0.3)
     ax.set_xticks(range(m.shape[1]))
-    ax.set_xticklabels([CELL_LABEL[c] for c in m.columns], rotation=45, ha='left')
+    ax.set_xticklabels([CELL_LABEL[c] for c in m.columns], rotation=45, ha='left',
+                       fontsize=4.5 if genes else None)   # Figure 2H: smaller cell type labels
     ax.xaxis.tick_top()
     ax.axvline(len(CELLS) - 0.5, color='white', lw=3)
     ax.set_xlim(-0.5, m.shape[1] - 0.5)
@@ -224,7 +226,7 @@ def figure2(ev, status, definition, name, cells, split=False):
     fib_status = fib.set_index('cluster')[STATUS]
     fig = plt.figure(figsize=(7.2, 9.8))
     if split:   # narrower A-F, G split into differentially spliced and splicing conserved events with gene names
-        gs = fig.add_gridspec(4, 6, width_ratios=[0.8, 0.8, 1.0, 0.12, 0.6, 0.6], height_ratios=[1, 1, 1.05, 1.05],
+        gs = fig.add_gridspec(4, 6, width_ratios=[0.8, 0.8, 1.0, 0.12, 0.85, 0.85], height_ratios=[1, 1, 1.05, 1.05],
                               hspace=0.6, wspace=0.85)
     else:
         gs = fig.add_gridspec(4, 4, width_ratios=[1, 1, 1.25, 1.1], height_ratios=[1, 1, 1.05, 1.05], hspace=0.6,
@@ -274,7 +276,7 @@ def figure2(ev, status, definition, name, cells, split=False):
             ax.set_title(f'{title}\n(n = {nk})', fontsize=6.5, pad=22)
             n += nk
             if k == 0:
-                label(ax, 'H', x=-1.9, y=1.035)
+                label(ax, 'H', x=-0.85, y=1.035)
         # the genes of Figure 2H and their status in each cell type, in the plotted order (top to bottom)
         with pd.ExcelWriter(OUT + f'{name}H_genes.xlsx', engine='openpyxl') as xw:
             for title, t in tables.items():
@@ -348,17 +350,18 @@ def figure3(ev, jun, usage):
     label(ax, 'B', x=-0.12)
 
     ax = fig.add_subplot(row[1])
-    u = usage[usage['status_high'] != 'not testable'].copy()
-    u['bin'] = pd.cut(u['minor_usage'], [-0.001, 0.01, 0.05, 0.1, 0.2, 0.5],
-                      labels=['<1', '1-5', '5-10', '10-20', '20-50'])
+    from minor_usage_116 import BINS, BIN_LABELS   # complex events have no minor usage (not included)
+    u = usage[(usage['status_high'] != 'not testable') & usage['minor_usage'].notna()].copy()
+    u['bin'] = pd.cut(u['minor_usage'], BINS, labels=BIN_LABELS)
+    nb = len(BIN_LABELS)
     for col, ls, lab in (('status_high', '-', ''),):
         div = u.groupby('bin', observed=False)[col].apply(lambda s: 100 * (s == 'divergent').mean())
         con = u.groupby('bin', observed=False)[col].apply(lambda s: 100 * (s == 'conserved').mean())
-        ax.plot(range(5), div.values, ls, color=HC_COLORS['divergent'], marker='o', ms=3, label='Differentially spliced')
-        ax.plot(range(5), con.values, ls, color=HC_COLORS['conserved'], marker='o', ms=3, label='Splicing conserved')
-    ax.set_xticks(range(5))
-    ax.set_xticklabels(['<1', '1-5', '5-10', '10-20', '20-50'])
-    ax.set_xlabel('minor isoform usage (%)')
+        ax.plot(range(nb), div.values, ls, color=HC_COLORS['divergent'], marker='o', ms=3, label='Differentially spliced')
+        ax.plot(range(nb), con.values, ls, color=HC_COLORS['conserved'], marker='o', ms=3, label='Splicing conserved')
+    ax.set_xticks(range(nb))
+    ax.set_xticklabels(BIN_LABELS, rotation=45, ha='right', fontsize=5.5)
+    ax.set_xlabel('minor product usage (%)')
     ax.set_ylabel('% of comparable classifications\n(event x cell type)')
     ax.legend(fontsize=5, frameon=False, ncol=2, loc='lower center', bbox_to_anchor=(0.5, 1.0))
     label(ax, 'C', x=-0.25, y=1.2)
@@ -383,7 +386,7 @@ def figure3(ev, jun, usage):
 
 
 # ------------------------------------------------------------------ Figure 6
-def figure6(ev, status):
+def figure6(ev, status, name='Figure_6'):
     fib = ev[ev['comparison'] == 'FH_FM'].set_index('cluster')[STATUS]
     cls = status[status['status_high_low'] != 'not testable']
     fig = plt.figure(figsize=(7.2, 3.0))
@@ -430,8 +433,8 @@ def figure6(ev, status):
     fig.legend([Patch(color=c) for c in HC_COLORS.values()],
                ['Immune: differentially spliced', 'Immune: splicing conserved', 'Immune: inconclusive'],
                loc='upper center', ncol=3, frameon=False, fontsize=6, bbox_to_anchor=(0.5, 1.05))
-    fig.text(0.02, -0.06, 'Figure 6', fontsize=8)
-    save(fig, 'Figure_6')
+    fig.text(0.02, -0.06, name.split('/')[-1].replace('_', ' '), fontsize=8)
+    save(fig, name)
 
 
 def main():

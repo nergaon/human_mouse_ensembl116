@@ -12,7 +12,7 @@ Supplementary tables (Excel) for the revised manuscript, from the Ensembl 116 / 
   Table_S6 sensitivity analyses (orthology cutoff, dPSI cutoff, common events, splice-site
             correspondence)
   Table_S7 coverage bias model
-Output: ensembl116/revision_6ds/supplementary/
+Output: ensembl116/revision_6ds/HN7/supplementary/
 """
 import itertools
 import os
@@ -27,9 +27,9 @@ import pandas as pd
 BASE = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/'
 V = 'id50_6ds'
 ED = BASE + f'events/{V}_anova/'
-OUT = BASE + 'revision_6ds/supplementary/'
+OUT = BASE + 'revision_6ds/HN7/supplementary/'
 CELLS = ['CD4T', 'CD8T', 'NveB', 'NK', 'Mono']
-DATASETS = {'H1': 'GSE60424', 'H2': 'GSE115736', 'H3': 'GSE118165', 'M1': 'GSE287527 / GSE215775 / GSE313371 / GSE261448',
+DATASETS = {'H1': 'GSE60424', 'H2': 'GSE115736', 'H3': 'GSE107011', 'M1': 'GSE287527 / GSE215775 / GSE313371 / GSE261448',
             'M2': 'GSE307667 / GSE184496 / GSE263132 / GSE236819 / GSE254202',
             'M3': 'GSE231772 / GSE134322 / GSE284441 / GSE180053 / PRJNA797236', 'FH': 'E-MTAB-5919 human',
             'FM': 'E-MTAB-5919 mouse'}
@@ -235,7 +235,7 @@ def table_s7():
           'Differentially spliced: LeafCutter p.adjust <= 0.05 and max|dPSI| >= 0.1; splicing conserved: LeafCutter P '
           '(not adjusted) > 0.1 and max|dPSI| <= 0.05; inconclusive: other comparable events; comparable = enough covered '
           'samples. '
-          'Human-mouse pairs (Figure 2C) are a step before the classification of the events from all six datasets '
+          'Human-mouse pairs (Figure S9C) are a step before the classification of the events from all six datasets '
           '(Table 1).',
           {'comparisons': s.round(2)})
 
@@ -268,10 +268,13 @@ def table_s9(status, desc, ann):
     wide = wide[[c for c in CELLS if c in wide.columns]].replace({'divergent': 'DS', 'conserved': 'splicing conserved', 'not testable': 'not comparable'})
     info = status.drop_duplicates('cluster').set_index('cluster')[['symbol', 'ensembl', 'event_type']]
     # boundaries whose orthologous partner was chosen arbitrarily among tied candidates (Methods 2.1; PI, 2026-11-24)
-    from tied_boundaries_116 import tied_boundaries
-    tied = set(tied_boundaries('id50')['position_h'])
+    # with the liftOver check of each tied pair (PI, 2026-11-29: tie-assigned boundaries must be clearly marked)
+    from tied_boundaries_116 import tie_liftover
+    tl = tie_liftover('id50')
+    tied = dict(zip(tl['position_h'], tl['liftover']))
     a = ann.set_index('cluster')
-    info['tie'] = [', '.join(sorted({f"{a.at[c, 'chrom']}:{p}" for j in a.at[c, 'junctions'].split(';')
+    info['tie'] = [', '.join(sorted({f"{a.at[c, 'chrom']}:{p} (liftOver: {tied[a.at[c, 'chrom'] + ':' + p]})"
+                                     for j in a.at[c, 'junctions'].split(';')
                                      for p in j.split('-') if f"{a.at[c, 'chrom']}:{p}" in tied}))
                    if c in a.index else '' for c in info.index]
     t = info.join(wide)
@@ -300,7 +303,9 @@ def table_s9(status, desc, ann):
           'the six within-species dataset pairs and the smallest over the nine human-mouse pairs. Fibroblasts: single '
           'comparison (DS / splicing conserved / inconclusive, as in Table S9). Boundary with arbitrarily chosen '
           'partner: human boundaries of the event whose orthologous partner was tied with other candidates on all '
-          'criteria and was chosen as the first in genomic coordinate order (Methods 2.1).',
+          'criteria and was chosen as the first in genomic coordinate order (Methods 2.1), with the liftOver check of the '
+          'pair: confirmed, the human boundary lifted to mm39 lands within 2 nt of the chosen mouse partner; not confirmed, '
+          'it lands elsewhere; no liftOver, it cannot be lifted.',
           {'events': t})
 
 
@@ -356,8 +361,7 @@ def table_s11():
     ss = pd.read_csv(ED + 'revision/splice_site_subset_summary.tsv', sep='\t')
     sheets['splice_site_subset'] = ss.rename(columns={'testable': 'comparable'})[['subset', 'cell', 'comparable', 'pct_high_divergent', 'pct_high_conserved']] \
         .rename(columns={'pct_high_divergent': 'pct_DS', 'pct_high_conserved': 'pct_splicing_conserved'})
-    mu = pd.read_csv(ED + 'revision/minor_usage_summary.tsv', sep='\t')
-    sheets['minor_isoform_usage'] = mu[mu['definition'] == 'high'].drop(columns='definition')
+    # minor product usage: removed from the manuscript (user, 2026-11-30)
     sh = pd.read_csv(ED + 'revision/small_shift_test.tsv', sep='\t')
     sheets['small_shift_A3SS_A5SS'] = sh[sh['definition'] == 'high'].drop(columns='definition') \
         .rename(columns=lambda c: c.replace('_divergent', '_DS'))
@@ -368,17 +372,16 @@ def table_s11():
                  'event_x_other_cell_type': 'event_x_other_cell_type', 'category': 'status_in_other_cell_types'})
     # the classification of every split of the six datasets into two groups of three (the human-mouse split and the
     # nine splits that mix the species): DSA option 1 (dsa_analysis_116.py, events/id50_6ds)
-    sp = pd.read_csv(BASE + 'revision_6ds/conserved_options_DS_split_calibration.tsv', sep='\t')
+    sp = pd.read_csv(BASE + 'revision_6ds/HN7/conserved_options_DS_split_calibration.tsv', sep='\t')
     sheets['species_vs_mixed_splits'] = sp.rename(columns={'split': 'split (DS events per cell type)'})
     sheets = {k: relabel(v) for k, v in sheets.items()}
     write('Table_S6', 'Supplementary Table S6: Sensitivity analyses',
-          'orthology_cutoff: the human-mouse classification (DS, splicing conserved, inconclusive; Methods 2.5) with orthologous '
+          'orthology_cutoff: the human-mouse classification (DS, splicing conserved, inconclusive; Methods 2.6) with orthologous '
           'exons defined by 50% (main), 70% or 80% identity, or 50% identity and reciprocal best matches. '
           'dPSI_cutoff_within_species: % differentially spliced in single dataset pairs at |dPSI| thresholds 0.05, 0.1, '
           '0.2. common_events(_tests): effect sizes on the events comparable in all 15 dataset pairs of a cell type, and '
           'the paired Wilcoxon test that human-mouse max|dPSI| > within-species. splice_site_subset: the classification '
-          'restricted to events with well-supported splice-site correspondence. minor_isoform_usage: classification by '
-          'the usage of the minor isoform. small_shift_A3SS_A5SS: % DS for alternative splice sites up to 6 nt apart vs '
+          'restricted to events with well-supported splice-site correspondence. small_shift_A3SS_A5SS: % DS for alternative splice sites up to 6 nt apart vs '
           'more distant (Fisher test). single_cell_type_DS: status in the other cell types of the events that are '
           'differentially spliced in only one cell type. species_vs_mixed_splits: the classification steps applied to '
           'each split of the six datasets into two groups of three (ANOVA adjusted P <= 0.05 and, in a junction, gap '

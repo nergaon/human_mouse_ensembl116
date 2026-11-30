@@ -1,13 +1,13 @@
 """
 Supplementary Table S2 (full): one row per sample of the 3 human x 3 mouse dataset design (+ fibroblasts).
 Samples = the 'sample' column of events/id50_6ds/sample_design.tsv (checked at the end).
-H1 GSE60424, H2 GSE115736, H3 GSE118165; M1 GSE287527 (B) / GSE215775 (CD4 T) / GSE313371 (CD8 T) / GSE261448 (NK,
+H1 GSE60424, H2 GSE115736, H3 GSE107011 (sorted PBMC cell types; PBMC samples not used); M1 GSE287527 (B) / GSE215775 (CD4 T) / GSE313371 (CD8 T) / GSE261448 (NK,
 monocytes); M2 GSE307667 / GSE184496 (young) / GSE263132 / GSE236819 / GSE254202; M3 GSE231772 / GSE134322 /
 GSE284441 / GSE180053 / PRJNA797236 (blood); FH/FM E-MTAB-5919. GSE116177 and ENCODE4 naive CD4 T (two replicates per
 cell type) are no longer used in the main analysis and are not in the table.
 Metadata of the new studies: GEO SOFT family files, ENA run reports and NCBI BioSample records cached in metadata/geo_cache/.
-Output: revision_6ds/supplementary/Table_S2.xlsx (moved to full_tables/ by make_tables_b_116.py) and
-revision_6ds/sample_metadata_separation.tsv
+Output: revision_6ds/HN7/supplementary/Table_S2.xlsx (moved to full_tables/ by make_tables_b_116.py) and
+revision_6ds/HN7/sample_metadata_separation.tsv
 """
 import csv, re, os
 from collections import defaultdict
@@ -18,7 +18,7 @@ import build_supp_tables_116 as bst
 
 MD = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/metadata'
 BASE = '/gpfs0/tals/projects/Analysis/human_mouse_exons'
-SEP = f'{BASE}/ensembl116/revision_6ds'  # outputs of this copy (the shared metadata/ files are not changed)
+SEP = f'{BASE}/ensembl116/revision_6ds/HN7'  # outputs of this copy (the shared metadata/ files are not changed)
 GEO = f'{MD}/geo_cache'  # GEO / ENA / ENCODE records downloaded when the table was built
 
 rows = list(csv.reader(open(f'{MD}/sample_metadata_used_datasets.tsv'), delimiter='\t'))
@@ -59,6 +59,9 @@ for l in open(f'{GEO}/ena.tsv'):
     f = l.rstrip('\n').split('\t')
     ena[f[0]] = dict(gsm=f[1], title=f[3], instr=f[4], layout=f[5], reads=int(f[9]), bases=int(f[10]))
 # SRR36402895: ENA shows 0 reads; NCBI SRA runinfo: 19,353,794 spots, 6,115,798,904 bases, avgLength 316 (I1+I2+R1+R2)
+for l in list(open(f'{GEO}/GSE107011_ena_all.tsv'))[1:]:   # ENA run report of PRJNA418779 (GSE107011)
+    f = l.rstrip('\n').split('\t')
+    ena[f[0]] = dict(gsm=f[1], title=f[3], instr=f[4], layout=f[5], reads=int(f[9]), bases=int(f[10]))
 ena['SRR36402895'].update(reads=19353794, bases=19353794 * 300)
 
 M3DIR = f'{BASE}/ensembl116/m3'  # BAMs of the studies added for the 3 x 3 design (except GSE184496, PRJNA797236)
@@ -81,6 +84,23 @@ def hisat(study, s):
 TRIM = ('reads adapter/quality-trimmed with cutadapt before alignment (3\' Nextera CTGTCTCTTATACACATCT + TruSeq AGATCGGAAGAGC, '
         '5\' Smart-seq2 ISPCR AAGCAGTGGTATCAACGCAGAGT; -q 20, -m 30)')
 
+def _soft(study):
+    S, cur = {}, None
+    for l in open(f'{GEO}/{study}.soft', encoding='utf-8'):
+        l = l.rstrip('\n')
+        if l.startswith('^SAMPLE'):
+            cur = l.split('=')[1].strip(); S[cur] = {'title': '', 'ch': {}}
+        elif l.startswith('^'):
+            cur = None
+        elif cur and l.startswith('!Sample_characteristics_ch1 = '):
+            k, _, v = l.split(' = ', 1)[1].partition(': ')
+            S[cur]['ch'][k.strip().lower()] = v.strip()
+    return S
+
+
+G107 = _soft('GSE107011')
+G107CELL = {'CD4T': 'naive CD4+ T cells, resting', 'CD8T': 'naive CD8+ T cells, resting', 'NveB': 'naive B cells, resting',
+            'NK': 'NK cells, resting', 'Mono': 'classical monocytes, resting'}
 G118 = dict(celltype={'CD4T': ('Naive_Teffs', 'naive conventional (effector-lineage, non-Treg) CD4+ T cells'),
                       'CD8T': ('Naive_CD8_T', 'naive CD8+ T cells'),
                       'Mono': ('Monocytes', 'resting blood monocytes (subset not specified in GEO)'),
@@ -95,8 +115,8 @@ M2CELL = {
 }
 
 sheet = list(csv.DictReader(open(f'{MD}/sample_sheet_new_datasets.tsv'), delimiter='\t'))
-keep = [r for r in sheet if r['study'] in ('GSE118165', 'GSE287527', 'GSE261448', 'GSE313371')]
-order = ['GSE118165', 'GSE287527', 'GSE261448', 'GSE313371']
+keep = [r for r in sheet if r['study'] in ('GSE107011', 'GSE287527', 'GSE261448', 'GSE313371') and r['cell'] != 'PBMC']
+order = ['GSE107011', 'GSE287527', 'GSE261448', 'GSE313371']
 keep.sort(key=lambda r: order.index(r['study']))
 
 for r in keep:
@@ -118,21 +138,20 @@ for r in keep:
     rl = e['bases'] / e['reads'] / 2
     row['SRA_total_spots(reads_or_pairs)'] = str(e['reads'])
     row['processed_layout_in_our_pipeline'] = 'paired-end (cutadapt-trimmed)'
-    if st == 'GSE118165':
-        lab, state = G118['celltype'][cell]
-        donor = e['title'].split('-')[0]
-        row['original_celltype_label'] = f'{lab} (lineage: ' + {'CD4T': 'CD4', 'CD8T': 'CD8', 'Mono': 'MYELOID', 'NK': 'NK', 'NveB': 'B'}[cell] + ')'
-        row['sorting_definition_markers'] = 'FACS-sorted; gating markers not given in GEO (see Calderon et al. 2019 Nat Genet, PMID 31570894)'
-        row['tissue_source'] = 'peripheral blood (healthy adult donors; GEO source: primary blood)'
-        row['cell_state'] = state
-        row['treatment_condition'] = 'unstimulated (-U; GEO treatment: no_treament); stimulated (-S) samples of the same donors not used'
+    if st == 'GSE107011':
+        ch = G107[e['gsm']]
+        donor = e['title'].split('_')[0]
+        row['original_celltype_label'] = ch['ch']['cell type']
+        row['sorting_definition_markers'] = 'FACS-sorted from PBMC; gating markers not given in GEO (see Monaco et al. 2019 Cell Rep, PMID 30726743)'
+        row['tissue_source'] = 'PBMC (peripheral blood of healthy adult donors)'
+        row['cell_state'] = G107CELL[cell]
+        row['treatment_condition'] = 'none (healthy donors, freshly sorted)'
         row['donor_or_mouse_id'] = f'donor {donor}'
-        row['sex'] = 'not given in GEO'; row['age'] = 'adult (not given in GEO)'; row['strain_or_ethnicity'] = 'not given in GEO'
-        row['library_type'] = 'polyA RNA; Smart-seq2 with custom Nextera dual-index PCR primers'
-        row['read_length_nt'] = '2x75' if r['runs'] == 'SRR7647808' else f'2x~{rl:.0f} (variable-length reads in SRA; mean)'
-        notes.append('unstimulated (-U) samples only; Smart-seq2 libraries')
-        if cell == 'NveB' and donor == '1010':
-            notes.append('GEO has no unstimulated naive-B sample for donor 1003, so donor 1010 is the 4th naive-B replicate (HiSeq 4000 run, 2x75)')
+        row['sex'] = {'M': 'M', 'F': 'F'}[ch['ch']['gender']]
+        row['age'] = 'adult (not given in GEO)'; row['strain_or_ethnicity'] = 'Singaporean Chinese (GEO series summary)'
+        row['library_type'] = 'polyA RNA; Smart-seq2 (2 ng total RNA, ERCC spike-in), Nextera XT'
+        row['read_length_nt'] = f'2x{rl:.0f}'
+        notes.append('one of 29 sorted PBMC cell types of 4 donors (S4 cohort); the same samples are used for the human sex control (Supplementary Note 2)')
     elif st == 'GSE261448':
         lab, mk, tis, state = M2CELL[st][cell]
         mouse = re.match(r'(\d+)', e['title']).group(1)
@@ -222,7 +241,7 @@ NEW = {  # study-specific curation from the GEO series/sample records (summary, 
         tissue='pooled lymph nodes (axillary, brachial, cervical, inguinal) and spleen',
         state='naive CD4+ T cells, resting',
         treatment='none; young mice only (7-11 weeks); old mice (83-86 weeks) and effector memory CD4 T samples of the same '
-                  'study not used here (the old vs young naive CD4 T comparison is a control analysis, Supplementary Note 1)',
+                  'study not used here (the old vs young naive CD4 T comparison is a control analysis, Supplementary Note 2)',
         strain='C57BL/6', library='polyA mRNA (NEBNext Poly(A) mRNA Magnetic Isolation); NEBNext Ultra II DNA Library Prep',
         donor=lambda t, ch: f"young {ch['sex']} mouse {t.split('#')[-1]}",
         note='young naive CD4 T cells of a study of old vs young and male vs female mice'),
@@ -291,7 +310,7 @@ NEW = {  # study-specific curation from the GEO series/sample records (summary, 
         label='Ly6Chi Monocyte (BioSample cell type)',
         markers='FACS-sorted on an Aria III (3,000-20,000 cells into TRIzol); gating markers not given in the BioSample or SRA records',
         tissue='Peripheral blood (BioSample tissue); spleen Ly6Chi monocytes of the same study not used here (blood vs spleen '
-               'is a control analysis, Supplementary Note 1)',
+               'is a control analysis, Supplementary Note 2)',
         state='classical (Ly6Chi) monocytes, resting',
         treatment='none (no treatment in the BioSample or SRA records)',
         strain='not given (BioSample strain: missing)',

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Figure S8 and Table S13: sex, age and tissue control comparisons vs the human-mouse and within-species
+Figure S7 and Table S13: sex, age and tissue control comparisons vs the human-mouse and within-species
 comparisons of the same cell type, on the same events (confounders_116.py summary).
-Outputs: revision_6ds/figures/Figure_S8.pdf/.tif, revision_6ds/supplementary/Table_S13.xlsx
+Outputs: revision_6ds/HN7/figures/work/Figure_S7.pdf/.tif, revision_6ds/HN7/supplementary/Table_S13.xlsx
 """
 import matplotlib
 matplotlib.use('Agg')
@@ -13,9 +13,10 @@ import pandas as pd
 from build_supp_tables_116 import times_new_roman
 
 B = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/'
-ED = B + 'events/id50_6ds_anova/'
-FIG = B + 'revision_6ds/figures/'
-SUP = B + 'revision_6ds/supplementary/'
+import os
+ED = os.environ.get('ED', B + 'events/id50_6ds_anova/')
+FIG = os.environ.get('FIG', B + 'revision_6ds/HN7/figures/work/')
+SUP = B + 'revision_6ds/HN7/supplementary/'
 matplotlib.rcParams.update({'font.family': 'Liberation Sans', 'font.size': 7, 'pdf.fonttype': 42,
                             'axes.spines.top': False, 'axes.spines.right': False})
 CELL_LABEL = {'CD4T': 'T4', 'CD8T': 'T8', 'NveB': 'B', 'NK': 'NK', 'Mono': 'Mo'}
@@ -56,6 +57,8 @@ def main():
                     row[f'pct_DS_{k}'] = round(r['pct_DS_mean'].iloc[0], 2)
                     row[f'mean_abs_dpsi_{k}'] = round(r['mean_mean_max_abs_dpsi'].iloc[0], 3)
                     row[f'pearson_{k}'] = round(r['pearson_mean'].iloc[0], 3)
+                    row[f'median_abs_dpsi_{k}'] = round(r['median_max_abs_dpsi'].iloc[0], 3)   # median over pairs of the median
+                    row[f'pearson_median_{k}'] = round(r['pearson_median'].iloc[0], 3)
             row['wilcoxon_p_human_mouse_gt_control'] = tests.get((comp, cell))
             rows.append(row)
     t = pd.DataFrame(rows)
@@ -68,67 +71,81 @@ def main():
         ws['A2'] = ('Each control varies one factor within a species (same cell type, laboratory and protocol). '
                     'Comparisons with human-mouse (cross), human-human (HH) and mouse-mouse (MM) dataset pairs use '
                     'the events comparable in the control and in every human-mouse pair of the cell type (common '
-                    'events); mean_abs_dpsi = mean event max|dPSI|; values for HH, MM and cross are means over dataset '
-                    'pairs. DS: p.adjust <= 0.05 and '
+                    'events); mean_abs_dpsi = mean event max|dPSI| (values for HH, MM and cross: means over the dataset '
+                    'pairs); median_abs_dpsi = median event max|dPSI| and pearson_median (HH, MM and cross: medians over '
+                    'the dataset pairs). DS: p.adjust <= 0.05 and '
                     'max|dPSI| >= 0.1. Wilcoxon: paired test that the mean human-mouse max|dPSI| is larger than in '
                     'the control.')
         ws.freeze_panes = 'A4'
     times_new_roman(SUP + f'{T}.xlsx')
     print('wrote', T)
 
-    # ---------- Figure S8
-    # A: dataset pairs as in Table 1 (mean % DS over the pairs, all events comparable in each pair)
+    # ---------- Figure S7 (PI, 2026-11-30: one group of bars per cell type, then the sex / age / tissue controls of that
+    # cell type; medians, not means)
+    # dataset pairs: all events comparable in each pair; value per cell type = median over the pairs of the kind
     ev = pd.read_csv(ED + 'effects/event_effects.tsv', sep='\t')
-    ev = ev[ev['status_m0.1'] != 'not_testable']
+    ev = ev[(ev['status_m0.1'] != 'not_testable') & ~ev['comparison'].str.startswith('matched_') & (ev['comparison'] != 'FH_FM')]
     a, b = ev['comparison'].str[0], ev['comparison'].str.split('_').str[1].str[0]
     ev['kind'] = np.where(a != b, 'cross', np.where(a == 'H', 'HH', 'MM'))
-    ev = ev[~ev['comparison'].str.startswith('matched_') & (ev['comparison'] != 'FH_FM')]
-    table1 = (ev.groupby(['kind', 'cell', 'comparison'])['status_m0.1'].apply(lambda x: 100 * (x == 'DS').mean())
-              .groupby(['kind', 'cell']).mean())
-    main_ctrl = CONTROLS
-    labels, species, data = [], [], {k: [] for k in COLORS}
-    for comp, label, ds in main_ctrl:
-        for cell, g in s[(s['control'] == comp) & (s['kind'] != 'test')].groupby('cell'):
-            labels.append(f"{label.split()[1]}\n{CELL_LABEL[cell]}\n{GROUPS[comp].replace(' vs ', '/').replace('bone marrow', 'BM')}\n{ds}")
-            species.append(label.split()[0])
-            for k in COLORS:
-                r = g[g['kind'] == k]
-                v = (r[['pct_DS_mean', 'mean_mean_max_abs_dpsi', 'pearson_mean']].iloc[0].values.astype(float)
-                     if len(r) else np.full(3, np.nan))
-                if k != 'control':
-                    v[0] = table1.get((k, cell), np.nan)
-                data[k].append(v)
-    fig, axes = plt.subplots(3, 1, figsize=(7.2, 7.6), sharex=True, gridspec_kw={'hspace': 0.15})
-    x = np.arange(len(labels))
-    w = 0.2
-    for j, (ylab, lim) in enumerate([('% differentially spliced', None), ('mean event max |ΔPSI|', None),
-                                     ('Pearson r of junction PSI', (0.75, 1.0))]):
+    jn = pd.read_csv(ED + 'effects/junction_effects.tsv', sep='\t', usecols=['comparison', 'cell', 'cluster', 'psi1', 'psi2', 'testable'])
+    jn = jn[jn['testable'] & jn['comparison'].isin(set(ev['comparison']))]
+    jn = jn.merge(ev[['comparison', 'cell', 'cluster']], on=['comparison', 'cell', 'cluster'])
+    from scipy import stats as st
+    per = ev.groupby(['kind', 'cell', 'comparison']).agg(pct=('status_m0.1', lambda x: 100 * (x == 'DS').mean()),
+                                                          med=('max_abs_dpsi', 'median'))
+    per['r'] = jn.groupby(['cell', 'comparison']).apply(lambda x: st.pearsonr(x['psi1'], x['psi2'])[0]) \
+        .reindex(per.index.droplevel(0)).values
+    base = per.groupby(['kind', 'cell']).median()
+    # controls: the events comparable in the control and in all nine human-mouse pairs of the cell type
+    cs = s[s['kind'] == 'control'].set_index(['control', 'cell'])
+    FACTOR = {'sex': '#7b3294', 'age': '#e7a1d0', 'tissue': '#8c6d31'}
+    PAIRS = {'HH': ('#2a78d6', 'Human-human'), 'MM': ('#1baf7a', 'Mouse-mouse'), 'cross': ('#eb6834', 'Human-mouse')}
+    bars = []   # (cell, label, color, hatch, (pct, median, r))
+    for cell in ['CD4T', 'CD8T', 'NveB', 'NK', 'Mono']:
+        for k, (col, _) in PAIRS.items():
+            v = base.loc[(k, cell)]
+            bars.append((cell, {'HH': 'HH', 'MM': 'MM', 'cross': 'HM'}[k], col, '', (v['pct'], v['med'], v['r'])))
+        for factor in ('sex', 'age', 'tissue'):
+            for comp, label, ds in CONTROLS:
+                sp, fac = label.split()
+                if fac != factor or (comp, cell) not in cs.index:
+                    continue
+                r = cs.loc[(comp, cell)]
+                bars.append((cell, f"{sp[0]} {factor}", FACTOR[factor], '////' if sp == 'Mouse' else '',
+                             (r['pct_DS_median'], r['median_max_abs_dpsi'], r['pearson_median'])))
+    x, xt, gap, pos = [], [], 0.8, 0.0
+    centers = {}
+    for i, bb in enumerate(bars):
+        if i and bb[0] != bars[i - 1][0]:
+            pos += gap
+        x.append(pos); centers.setdefault(bb[0], []).append(pos); pos += 1
+    fig, axes = plt.subplots(3, 1, figsize=(7.2, 6.6), sharex=True, gridspec_kw={'hspace': 0.12})
+    for j, ylab in enumerate(['% differentially spliced', 'median event max |ΔPSI|', 'Pearson r of junction PSI']):
         ax = axes[j]
-        for i, k in enumerate(COLORS):
-            vals = [v[j] for v in data[k]]
-            ax.bar(x + (i - 1.5) * w, vals, width=w, color=COLORS[k], label=LABELS[k])
+        for xi, (cell, lab, col, hatch, v) in zip(x, bars):
+            ax.bar(xi, v[j], width=0.8, color=col, hatch=hatch, edgecolor='white' if hatch else col, linewidth=0)
+            if j == 0 and lab not in ('HH', 'MM', 'HM'):   # control values are close to 0: written above the bar
+                ax.text(xi, v[j] + 0.8, f'{v[j]:.1f}' if v[j] else '0', ha='center', va='bottom', fontsize=5, rotation=90)
         ax.set_ylabel(ylab)
-        if lim:
-            ax.set_ylim(*lim)
+        if j == 2:
+            ax.set_ylim(0.75, 1.0)
         ax.text(-0.08, 1.02, 'ABC'[j], transform=ax.transAxes, fontsize=10, fontweight='bold')
-    from matplotlib.patches import Patch
-    axes[0].legend([Patch(color=COLORS[k]) for k in COLORS],
-                   [LABELS[k] for k in COLORS],
-                   frameon=False, ncol=2, loc='lower center', bbox_to_anchor=(0.5, 1.09), fontsize=6.5)
-    split = species.index('Mouse') - 0.5
-    for ax in axes:
-        ax.axvline(split, color='#9e9e9e', lw=0.8, ls='--')
-    axes[0].text(0.5, 1.0, 'Controls: within one species and one dataset', transform=axes[0].transAxes,
-                 ha='center', va='bottom', fontsize=7, fontweight='bold')
-    for xs, name in ((-0.5 + (split + 0.5) / 2, 'Human'), ((split + len(labels) - 0.5) / 2, 'Mouse')):
-        axes[-1].text(xs, -0.3, name, transform=axes[-1].get_xaxis_transform(), ha='center', va='top',
-                      fontsize=8, fontweight='bold')
     axes[-1].set_xticks(x)
-    axes[-1].set_xticklabels(labels, fontsize=5)
-    fig.text(0.02, 0.0, 'Figure S8', fontsize=8)
-    fig.savefig(FIG + 'Figure_S8.pdf', bbox_inches='tight')
-    fig.savefig(FIG + 'Figure_S8.tif', bbox_inches='tight', dpi=600, pil_kwargs={'compression': 'tiff_lzw'})
-    print('wrote Figure_S8')
+    axes[-1].set_xticklabels([bb[1] for bb in bars], rotation=90, fontsize=6)
+    for cell, xs in centers.items():
+        axes[-1].text(np.mean(xs), -0.42, CELL_LABEL[cell], transform=axes[-1].get_xaxis_transform(), ha='center',
+                      va='top', fontsize=8, fontweight='bold')
+    from matplotlib.patches import Patch
+    handles = [Patch(color=c, label=f'{n} dataset pairs') for c, n in PAIRS.values()] + \
+              [Patch(facecolor=c, label=f'{f.capitalize()} control') for f, c in FACTOR.items()] + \
+              [Patch(facecolor='#bdbdbd', hatch='////', edgecolor='white', label='Mouse control (hatched)')]
+    axes[0].legend(handles=handles, frameon=False, ncol=4, loc='lower center', bbox_to_anchor=(0.5, 1.05), fontsize=6.5)
+    fig.text(0.02, -0.02, 'Figure S7', fontsize=8)
+    fig.savefig(FIG + 'Figure_S7.pdf', bbox_inches='tight')
+    fig.savefig(FIG + 'Figure_S7.tif', bbox_inches='tight', dpi=600, pil_kwargs={'compression': 'tiff_lzw'})
+    pd.DataFrame([dict(cell=b_[0], bar=b_[1], pct_DS=b_[4][0], median_max_abs_dpsi=b_[4][1], pearson=b_[4][2])
+                  for b_ in bars]).to_csv(FIG + 'Figure_S7_values.tsv', sep='\t', index=False)
+    print('wrote Figure_S7')
 
 
 if __name__ == '__main__':

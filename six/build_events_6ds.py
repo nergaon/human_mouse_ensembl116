@@ -3,7 +3,8 @@
 Orthologous alternative splicing events of the 3 human x 3 mouse design (each dataset >= 3 replicates per cell type),
 for one orthology variant, and the LeafCutter design of every dataset pair (id50 only).
 
-Human: H1 GSE60424 (healthy controls), H2 GSE115736, H3 GSE118165 (unstimulated).
+Human: H1 GSE60424 (healthy controls), H2 GSE115736, H3 GSE107011 (Monaco et al. 2019; naive B, naive CD4 T, naive CD8 T,
+NK, classical monocytes; replaced GSE118165 on 2026-11-30: uneven, donor-specific gene-body coverage).
 Mouse (one study per cell type; ensembl116/m3/dataset_plan_3x3.xlsx):
           B           CD4 T               CD8 T      NK         Monocytes
    M1     GSE287527   GSE215775           GSE313371  GSE261448  GSE261448
@@ -30,7 +31,7 @@ E = B + 'ensembl116/'
 S = B + 'scripts/ensembl116/'
 PY = '/gpfs0/tals/projects/software/anaconda3/envs/spyder-env/bin/python'   # networkx
 CELLS = ['NveB', 'CD4T', 'CD8T', 'NK', 'Mono']
-HUMAN = {'H1': 'GSE60424', 'H2': 'GSE115736', 'H3': 'GSE118165'}
+HUMAN = {'H1': 'GSE60424', 'H2': 'GSE115736', 'H3': 'GSE107011'}
 MOUSE = {  # label -> [(study, cell or None = all cells, sample filter)]
     'M1': [('GSE287527', 'NveB', None), ('GSE215775', 'CD4T', None), ('GSE313371', 'CD8T', None),
            ('GSE261448', None, None)],
@@ -48,7 +49,7 @@ H_CELL = {'GSE60424': [(r'^Bcells_HealthyControl', 'NveB'), (r'^CD4_HealthyContr
                        (r'^CD8_HealthyControl', 'CD8T'), (r'^NK_HealthyControl', 'NK'),
                        (r'^Monocytes_HealthyControl', 'Mono')],
           'GSE115736': [(rf'^{c}_\d+_', c) for c in CELLS],
-          'GSE118165': [(rf'^{c}_', c) for c in CELLS]}
+          'GSE107011': [(rf'^{c}_', c) for c in CELLS]}   # PBMC samples have no cell prefix: not used
 
 
 def run(cmd, cwd=None):
@@ -85,7 +86,13 @@ def main():
     os.makedirs(out + 'tables', exist_ok=True)
     args = []
     for lab, st in HUMAN.items():
-        args += ['--table', f'{lab}:human:{junction_table(st, v)}']
+        path = junction_table(st, v)
+        if st == 'GSE107011':   # the five sorted cell types only (the table also has 13 PBMC samples)
+            t = pd.read_csv(path, sep='\t', index_col=0)
+            t = t[[c for c in t.columns if c == 'original_junction_id' or re.match(r'(NveB|CD4T|CD8T|NK|Mono)_', c)]]
+            path = out + f'tables/{st}_orthologs_junctions.tsv'
+            t.to_csv(path, sep='\t')
+        args += ['--table', f'{lab}:human:{path}']
     for lab, items in MOUSE.items():
         for st, cell, filt in items:
             t = pd.read_csv(junction_table(st, v), sep='\t', index_col=0)

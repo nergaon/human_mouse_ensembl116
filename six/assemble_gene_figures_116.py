@@ -5,7 +5,7 @@ from the Ensembl 116 data (gene_panel_116.py), on an A4 page at 300 dpi. New fig
 have panel A drawn from the Ensembl 116 data too (gene_diagram_116.py).
 
 Panel A is everything above the 'B' panel label of the submitted figure (found in the left margin).
-Output: ensembl116/revision_6ds/figures/<Figure>.tif / .pdf
+Output: ensembl116/revision_6ds/HN7/figures/work/<Figure>.tif / .pdf
 """
 import os
 import subprocess
@@ -14,22 +14,16 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 UP = '/gpfs0/tals/users/nergaon/home/.claude/uploads/local_8a84ed4e-ab88-45b4-b7d9-0727a9d85737/'
-FIG = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_6ds/figures/'
+FIG = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_6ds/HN7/figures/work/'
 PANELS = FIG + 'panels/'
 FONT = '/usr/share/fonts/liberation-sans/LiberationSans-Bold.ttf'
 FONT_REG = '/usr/share/fonts/liberation-sans/LiberationSans-Regular.ttf'
 A4 = (2480, 3508)
 
 # new figure name: (source of panel A, new panel B image)
-FIGURES = {
-    'Figure_4': (UP + 'figure_3_v11_USP16.pdf', PANELS + 'USP16_clu_52830.png'),
-    'Figure_S5': ('/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_anova/figures/panels/PUF60_Image_2_fixed.tif', PANELS + 'PUF60_clu_86433.png'),  # mouse coordinates fixed (fix_figS4_panelA_116.py)
-    'Figure_S6': (UP + 'Image_3.TIFF', PANELS + 'RPL22L1_clu_65387.png'),
-    'Figure_S10': (UP + 'Image_6.TIFF', PANELS + 'PTPRC_clu_44935.png'),
-    'Figure_S11': (UP + 'Image_7.TIFF', PANELS + 'CD47_clu_63390.png'),
-    'Figure_S9': (UP + 'Image_8.TIFF', PANELS + 'UCKL1_clu_52620.png'),
-    # removed from the manuscript (2026-11-17), kept as a figure named by its gene
-    'Figure_DOCK8': ('/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_anova/figures/panels/DOCK8_panelA_fixed.png', PANELS + 'DOCK8_clu_91320.png'),
+FIGURES = {   # HN7 numbering (2026-11-30): PUF60 = S5, UCKL1 = S8
+    'Figure_S5': ('/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_anova/figures/panels/PUF60_Image_2_fixed.tif', PANELS + 'PUF60_clu_86639.png'),  # mouse coordinates fixed (fix_figS4_panelA_116.py)
+    'Figure_S8': (UP + 'Image_8.TIFF', PANELS + 'UCKL1_clu_52749.png'),
 }
 
 
@@ -88,11 +82,7 @@ def assemble(name, src, panel_b):
 
 
 # figures with panel A drawn by gene_diagram_116.py (Figure 5 was HNRNPK in the submitted manuscript)
-DRAWN = {
-    'Figure_5': (PANELS + 'EIF4B_clu_12809_A.png', PANELS + 'EIF4B_clu_12809.png'),
-    # MED17 exon 8: human-mouse DS in immune cells, splicing conserved in fibroblasts (user, 2026-11-23)
-    'Figure_7': (PANELS + 'MED17_clu_8987_A.png', PANELS + 'MED17_clu_8987.png'),
-}
+DRAWN = {}   # the main gene figures are assembled by figures_hn2_116.py (HN7)
 # candidate figures, not in the manuscript (FERMT3, removed 2026-11-02, was a boundary-mapping artifact)
 CANDIDATES = {}
 _OLD_CANDIDATES = {
@@ -125,7 +115,8 @@ def assemble_drawn(name, panel_a, panel_b, folder=FIG + 'candidates/', label=Fal
 
 
 # candidate gene figures in the figures folder, named by gene and event type (not in the manuscript; 2026-11-18)
-GENE_CANDIDATES = {
+GENE_CANDIDATES = {}   # earlier candidates use cluster IDs of the GSE118165 event set
+_OLD_GENE_CANDIDATES = {
     'Figure_CIITA_A3SS': (PANELS + 'CIITA_clu_23540_A.png', PANELS + 'CIITA_clu_23540.png'),
     'Figure_CIITA_SE': (PANELS + 'CIITA_clu_23547_A.png', PANELS + 'CIITA_clu_23547.png'),
     # DS in CD8 T cells and splicing conserved in monocytes

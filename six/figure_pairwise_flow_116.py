@@ -3,7 +3,7 @@
 Figure S1 of the revision: the status of an alternative splicing event in a single comparison of two datasets
 (LeafCutter p.adjust, max|ΔPSI| and the 90% CI of ΔPSI), used for the within-species, single human-mouse pair,
 fibroblast and sex / age / tissue comparisons. The human-mouse classification across all six datasets is in
-Figure 1C.  Usage: figure_s11_116.py   -> revision_6ds/figures/Figure_S1.pdf / .tif
+Figure 1C.  Usage: figure_s11_116.py   -> revision_6ds/HN7/figures/work/Figure_S1.pdf / .tif
 """
 import matplotlib
 matplotlib.use('Agg')

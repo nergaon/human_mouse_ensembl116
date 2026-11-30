@@ -54,6 +54,30 @@ def tied_boundaries(variant='id50'):
     return t
 
 
+def tie_liftover(variant='id50'):
+    """liftOver check of the tied pairs (PI, 2026-11-29): the human boundary lifted to mm39 (UCSC hg38ToMm39 chain,
+    as in liftover/liftover_boundaries.py) lands within 2 nt of the chosen mouse partner ('confirmed'), elsewhere
+    ('not confirmed'), or cannot be lifted ('no liftOver'). Output: orthology/tied_boundaries_116_<variant>_liftover.tsv"""
+    out = O.ORTH_DIR + f'tied_boundaries_116_{variant}_liftover.tsv'
+    if os.path.exists(out):
+        return pd.read_csv(out, sep='\t')
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'liftover'))
+    import liftover_boundaries as L
+    t = tied_boundaries(variant)
+    chain = L.Chain(L.CHAIN, set(t['position_h'].str.split(':').str[0]))
+
+    def check(h, m):
+        c, p = h.split(':')
+        x = chain.lift(c, int(p))
+        if x is None:
+            return 'no liftOver'
+        mc, mp = m.split(':')
+        return 'confirmed' if x[0] == mc and abs(x[1] - int(mp)) <= 2 else 'not confirmed'
+    t['liftover'] = [check(h, m) for h, m in zip(t['position_h'], t['position_m'])]
+    t.to_csv(out, sep='\t', index=False)
+    return t
+
+
 if __name__ == '__main__':
     t = tied_boundaries(sys.argv[1] if len(sys.argv) > 1 else 'id50')
     print(len(t), 'tied pairs;', t['tie'].value_counts().to_dict())

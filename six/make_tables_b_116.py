@@ -18,7 +18,7 @@ import table_numbers_116 as tn
 import table_dataset_search_116 as tds
 from excluded_events_116 import excluded_events
 
-SUP = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_6ds/supplementary/'
+SUP = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_6ds/HN7/supplementary/'
 FULL = SUP + 'full_tables/'
 SHORT = ['S1', 'S2', 'S3', 'S6', 'S8', 'S9', 'S11', 'S12', 'S13']   # internal names (published: table_numbers_116)
 CELLS = ['CD4T', 'CD8T', 'NveB', 'NK', 'Mono']
@@ -49,6 +49,16 @@ def main(only=None):
         wb.save(SUP + f'{name}.xlsx')
     bst.write = tagged
 
+    def liftover_check():   # PI, 2026-11-29: the liftOver correction of the boundary pairs in a table
+        t = pd.read_csv('/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/liftover_check/ambiguous_boundaries.tsv', sep='\t')
+        t = t[['symbol', 'position_h', 'position_m', 'type', 'mouse_canonical', 'lifted', 'dist_chosen', 'status',
+               'proposed_m', 'proposed_canonical', 'decision']]
+        return t.rename(columns={'symbol': 'gene', 'position_h': 'human boundary', 'position_m': 'mouse partner',
+                                 'mouse_canonical': 'partner in canonical transcript', 'lifted': 'projected position',
+                                 'dist_chosen': 'distance to partner (nt)', 'status': 'projection',
+                                 'proposed_m': 'proposed mouse site',
+                                 'proposed_canonical': 'proposed site in canonical transcript'})
+
     def s1():
         # S1: orthology counts per definition and exon-rank consistency (Results 3.1)
         s1 = read('S1', 'orthology_map')[['variant', 'definition', 'genes_with_ortholog_exons', 'exons_h',
@@ -61,11 +71,19 @@ def main(only=None):
                    'rank_consistency': 'For the exon boundaries used by the alternative splicing events, in canonical '
                                        'transcripts of both species: % with the same exon rank in human and mouse, and % '
                                        'with a constant rank offset within the gene.',
-                   'excluded_events': 'The 57 alternative splicing events excluded by the splice-site quality control '
-                                      '(Methods 2.3): gene, event type, human junctions and the orthologous mouse '
+                   'excluded_events': f'The {len(excluded_events("id50"))} alternative splicing events excluded by the splice-site quality control '
+                                      '(Methods 2.4): gene, event type, human junctions and the orthologous mouse '
                                       'positions of their ends, the reason (a flagged junction, an unsupported boundary '
-                                      'pair, or both) and the junction reads or boundary alignment behind it.'},
-                  {'orthology': s1, 'rank_consistency': rc, 'excluded_events': excluded_events('id50')})
+                                      'pair, or both) and the junction reads or boundary alignment behind it.',
+                   'liftover_check': 'The 65,919 ambiguous orthologous boundary pairs (Methods 2.1: the human boundary or '
+                                     'its mouse partner has another annotated splice site of the same type within 30 nt): '
+                                     'the human boundary projected onto mm39 (UCSC hg38ToMm39 chain), the status of the '
+                                     'projection (agree, nearest to the chosen partner; disagree, nearest to another '
+                                     'annotated mouse site; far, more than 30 nt from all candidates; no_lift, not '
+                                     'projected), the proposed site, whether it is in the canonical transcript, and the '
+                                     'decision (switch: the partner was replaced by the proposed site; keep).'},
+                  {'orthology': s1, 'rank_consistency': rc, 'excluded_events': excluded_events('id50'),
+                   'liftover_check': liftover_check()})
 
     def s2():
         # S2: one row per sample, the fields named in Methods 2.2
@@ -100,7 +118,6 @@ def main(only=None):
         ce = read('S6', 'common_events')
         ss = read('S6', 'splice_site_subset')
         ss = ss[ss['subset'].isin(['all', 'correspondence'])][['subset', 'cell', 'comparable', 'pct_DS']]
-        mu = read('S6', 'minor_isoform_usage')[['usage_bin', 'DS', 'splicing conserved', 'inconclusive', 'DS %', 'splicing conserved %']]
         sc = read('S6', 'single_cell_type_DS')[['DS_in_one_cell_type', 'status_in_other_cell_types', 'percent']].replace({'not testable': 'not comparable'})
         sp = read('S6', 'species_vs_mixed_splits')
         bst.write('Table_S6', 'Supplementary Table S6: Sensitivity analyses', {
@@ -109,20 +126,17 @@ def main(only=None):
                                 'comparable events and % differentially spliced (DS) per immune cell type, and the number '
                                 'of events DS in at least one cell type.',
             'common_events': 'Events comparable in all 15 dataset pairs of a cell type (common_events): for each pair, '
-                             'the mean max|dPSI| of the events and the Pearson r of the junction PSIs (Figure 3). '
+                             'the mean max|dPSI| of the events and the Pearson r of the junction PSIs (Figure S10). '
                              'kind: HH, human-human; MM, mouse-mouse; cross, human-mouse.',
             'splice_site': 'Comparable events and % differentially spliced per cell type, among all events and among the '
                            'events with well-supported human-mouse splice-site correspondence (Methods).',
-            'minor_isoform': 'Human-mouse classifications (event x cell type) by the usage of the minor isoform (PSI of '
-                             'the less used isoform, averaged over the six datasets): number and % differentially '
-                             'spliced, splicing conserved and inconclusive.',
             'single_cell_type_DS': 'Events differentially spliced in only one immune cell type: their status in the '
                                    'other cell types (% of the event x cell type combinations).',
             'species_vs_mixed_splits': 'Number of differentially spliced events per cell type when the classification '
                                        'is applied to each split of the six datasets into two groups of three: the '
                                        'human-mouse split and the nine splits that mix the species.'},
                   {'orthology_cutoff': orth, 'common_events': ce, 'splice_site': ss,
-                   'minor_isoform': mu, 'single_cell_type_DS': sc,
+                   'single_cell_type_DS': sc,
                    'species_vs_mixed_splits': sp})
 
     def s7():
@@ -181,7 +195,7 @@ def main(only=None):
             if os.path.isdir(lc + pair):
                 sheets[pair] = pair_sheet(lc, pair, jun, counts)
                 notes[pair] = f'Dataset pair {pair.replace("_", " vs ")}, ' + what
-        # the sex, age and tissue control comparisons (Supplementary Note 1, Table S13)
+        # the sex, age and tissue control comparisons (Supplementary Note 2, Table S13)
         import confounder_outputs_116 as co
         cnt_c = pd.read_csv(bst.ED + 'AS_clusters_value_confounders.txt', sep='\t', index_col=0)
         jun_c = pd.read_csv(bst.ED + 'effects_confounders/junction_effects.tsv', sep='\t',
@@ -197,14 +211,14 @@ def main(only=None):
                   notes, sheets)
 
     def s9():
-        # S9: the single-pair results shown in Figure 2A-C
+        # S9: the single-pair results shown in Figure S9
         s9 = read('S9')[['comparison', 'kind', 'cell', 'comparable events', '% differentially spliced',
                          '% splicing conserved']]
         s9['% inconclusive'] = (100 - s9['% differentially spliced'] - s9['% splicing conserved']).round(1)
         bst.write('Table_S9', 'Supplementary Table S9: Single dataset pairs',
                   'Per dataset pair and cell type: comparable events and % differentially spliced (LeafCutter adjusted '
                   'P <= 0.05 and max|dPSI| >= 0.1), splicing conserved (LeafCutter P > 0.1 and max|dPSI| <= 0.05) and inconclusive '
-                  '(Figure 2A-C).',
+                  '(Figure S9).',
                   {'comparisons': s9})
 
     def s11():
@@ -213,9 +227,11 @@ def main(only=None):
         s11 = read('S11')[['Alternative splicing event', 'Gene', 'Type'] + CELLS + ['Fibroblasts (human vs mouse)', tie]]
         bst.write('Table_S11', 'Supplementary Table S11: Classification of each event',
                   'Per immune cell type: differentially spliced (DS), splicing conserved, inconclusive or not comparable (Table S10, '
-                  'Methods 2.5); fibroblasts: single human-mouse pair. Boundary with arbitrarily chosen partner: human '
+                  'Methods 2.6); fibroblasts: single human-mouse pair. Boundary with arbitrarily chosen partner: human '
                   'boundaries of the event whose orthologous partner was tied with other candidates on all criteria and '
-                  'was chosen as the first in genomic coordinate order (Methods 2.1).', {'events': s11})
+                  'was chosen as the first in genomic coordinate order (Methods 2.1), with the liftOver check of the pair '
+                  '(confirmed: the human boundary lifted to mm39 lands within 2 nt of the chosen mouse partner; not '
+                  'confirmed: it lands elsewhere; no liftOver: it cannot be lifted).', {'events': s11})
 
     def s12():
         # S12: the significant terms
@@ -234,23 +250,34 @@ def main(only=None):
                   {'significant_terms': sig})
 
     def s13():
-        # S13: the control results reported in Supplementary Note 1, with the replicates of each group
+        # S13 (published S12): the control results of the supplementary note, in the PI's layout (TS2, 2026-11-30):
+        # groups as columns, medians instead of means
         full = read('S13')
+        NAMES = {'male': 'Male', 'female': 'Female', 'young': 'Young', 'old': 'Old', 'blood': 'Blood',
+                 'spleen': 'Spleen', 'liver': 'Liver', 'bone marrow': 'Bone marrow'}
+        AGES = {'GSE143213': ('23-35 years', '65-78 years'), 'GSE184496': ('7-11 weeks', '83-86 weeks')}
 
-        def reps(row):
-            grp = dict(g.split(': ', 1) for g in row['group_samples'].split('; '))
+        def row(r):
+            grp = dict(g.split(': ', 1) for g in r['group_samples'].split('; '))
             grp = {k.replace('_', ' '): len(v.split(', ')) for k, v in grp.items()}
-            a, b = row['comparison'].split('(')[1].rstrip(')').split(' vs ')
-            return pd.Series({'replicates_group1': grp[a], 'replicates_group2': grp[b]})
-        s13 = pd.concat([full[['comparison', 'dataset', 'cell_type']], full.apply(reps, axis=1),
-                         full[['common_events', 'pct_DS_control', 'mean_abs_dpsi_control', 'mean_abs_dpsi_cross',
-                               'pearson_control', 'pearson_cross']]], axis=1).rename(
-            columns={'common_events': 'comparable_events'})
-        bst.write('Table_S13', 'Supplementary Table S13: Sex, age and tissue controls',
-                  'Per control comparison: replicates in each group (group 1 vs group 2 as in the comparison name), '
-                  'comparable events (comparable in the control and in all nine human-mouse pairs), % differentially '
-                  'spliced in the control, mean max|dPSI| and Pearson r in the control and in the human-mouse pairs '
-                  '(cross; mean over the nine pairs).', {'controls': s13})
+            a, b = r['comparison'].split('(')[1].rstrip(')').split(' vs ')
+            g1, g2 = NAMES[a], NAMES[b]
+            if r['dataset'] in AGES:
+                g1, g2 = f'{g1} ({AGES[r["dataset"]][0]})', f'{g2} ({AGES[r["dataset"]][1]})'
+            return pd.Series({
+                'Dataset': 'ENCODE¹' if r['dataset'] == 'ENCODE' else r['dataset'],
+                'Species': r['comparison'].split()[0], 'Group 1': g1, 'Group 2': g2,
+                'Cell type': {'CD4T': 'CD4 T', 'CD8T': 'CD8 T', 'NveB': 'B', 'NK': 'NK', 'Mono': 'Monocytes'}[r['cell_type']],
+                'Replicates, group 1': grp[a], 'Replicates, group 2': grp[b],
+                'Comparable events': r['common_events'], 'DS in the control (%)': r['pct_DS_control'],
+                'Median max(|ΔPSI|), control': r['median_abs_dpsi_control'],
+                'Median max(|ΔPSI|), human-mouse pairs': r['median_abs_dpsi_cross'],
+                'Pearson r, control': r['pearson_median_control'],
+                'Pearson r, human-mouse pairs': r['pearson_median_cross']})
+        s13 = full.apply(row, axis=1)
+        bst.write('Table_S13', 'Supplementary Table S13: Sex, age and tissue control comparisons',
+                  'Human-mouse pairs: median over the nine pairs. ¹ENCODE ENCSR703ACF, ENCSR788PEE, ENCSR243UCH and '
+                  'ENCSR092BBW.', {'controls': s13})
 
     steps = {'S1': s1, 'S2': s2, 'S3': s3, 'S6': s6, 'S8': s8, 'S9': s9, 'S11': s11, 'S12': s12, 'S13': s13}
     for n, step in steps.items():

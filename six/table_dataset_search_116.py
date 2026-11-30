@@ -9,7 +9,7 @@ ensembl116/metadata/confounder_comparisons_candidates.tsv (control comparisons),
 and ensembl116/m3/dataset_plan_3x3.xlsx (per-cell-type search for the mouse datasets of the 3 human x 3 mouse design),
 Table S2 (datasets used), and the ENA, GEO and ENCODE records.
 
-Output: revision_6ds/supplementary/Table_S3.xlsx
+Output: revision_6ds/HN7/supplementary/Table_S3.xlsx
 """
 import re
 
@@ -34,15 +34,17 @@ ROWS = [
      'Yes: H1', '', 'No', 'All donors female, aged 22-32 years; one tissue.'),
     (H, 'GSE115736 (H2)', 'Choi et al. 2019; Haemopedia human', 'B, CD4 T, CD8 T, NK, monocytes',
      'Peripheral blood', '5 donors', 'Single, 1x100', '16-22M', 'Yes: H2', '', 'No', NOGROUPS),
-    (H, 'GSE118165 (H3)', 'Calderon et al. 2019; sorted blood cell types, resting and stimulated',
-     'Naive B, naive CD4 T, naive CD8 T, mature NK, monocytes', 'Peripheral blood', '4 donors',
-     'Paired, 2x75-2x100', '8-71M pairs', 'Yes: H3 (unstimulated samples only)', '', 'No', NOGROUPS),
+    (H, 'GSE107011 (H3)', 'Monaco et al. 2019; 29 sorted PBMC cell types', 'Naive B, naive CD4 T, naive CD8 T, NK, '
+     'classical monocytes', 'PBMC', '4 donors (2 male, 2 female)', 'Paired, 2x50', '12-22M pairs',
+     'Yes: H3 (the five sorted cell types; PBMC samples not used)', '', 'Yes: human sex (2 male vs 2 female donors, five cell types)', ''),
     (H, 'E-MTAB-5919 (FH)', 'Human and mouse dermal fibroblasts', 'Fibroblasts', 'Dermis', '6 donors',
      'Paired, 2x125', '25-36M pairs', 'Yes: fibroblast comparison (FH)', '', 'No',
      'All donors female, aged 40-49 years; one tissue.'),
-    (H, 'GSE107011', 'Monaco et al. 2019; 29 sorted PBMC cell types', 'Naive B, naive CD4 T, naive CD8 T, NK, '
-     'classical monocytes', 'PBMC', '4 donors (2 male, 2 female)', 'Paired, 2x50', '12-24M pairs', 'No',
-     'Used as the sex control (Supplementary Note 1); three human datasets per cell type were sufficient.', 'Yes: human sex (2 male vs 2 female donors, five cell types)', ''),
+    (H, 'GSE118165', 'Calderon et al. 2019; sorted blood cell types, resting and stimulated',
+     'Naive B, naive CD4 T, naive CD8 T, mature NK, monocytes', 'Peripheral blood', '4 donors',
+     'Paired, 2x75-2x100', '8-71M pairs', 'No',
+     'Uneven read coverage along transcripts that differed between samples and donors; junction PSI varied '
+     'between replicates far more than in the other human datasets.', 'No', NOGROUPS),
     (H, 'GSE143213', 'Sorted blood naive CD4 T cells (PMID 32041953)', 'Naive CD4 T', 'Peripheral blood',
      '4-5 per age group', 'Paired, 2x50', '-', 'No', 'Profiles only one of the five cell types.',
      'Yes: human age (young, 23-35 years, vs old, 65-78 years)', ''),
@@ -67,7 +69,7 @@ ROWS = [
      'donors not matched.', 'No', 'Sex and age not given; one or two replicates per cell type.'),
     (H, 'GSE64655', 'Hoek et al. 2015; influenza vaccination time course', 'B, total T (not CD4/CD8), NK, monocytes',
      'Peripheral blood', '2 donors (day 0)', 'Paired, 2x50', '19-32M pairs', 'No',
-     'Two donors only; T cells not separated into CD4 and CD8; short reads; other time points post-vaccination.',
+     'Two donors only; T cells not separated into CD4 and CD8; other time points post-vaccination.',
      'No', SAME),
     (H, 'GSE149050', 'Andreoletti et al. 2021; SLE vs healthy controls', 'T, B, NK and other PBMC-sorted cells',
      'PBMC', '~12 healthy controls', 'Single, 1x50', '~16M', 'No', 'Single-end 50 nt reads, shallow.', 'No', SAME),
@@ -174,7 +176,7 @@ ROWS = [
      'No', 'Short reads (2x25-2x38).', 'No', SAME),
     (M, 'GSE116348', 'miR-155 in four immune cell types (wild-type samples)', 'B, CD4 T, dendritic cells, '
      'macrophages', 'Spleen, lymph nodes', '3', 'Paired, 2x50', '22-30M', 'No',
-     'All cells activated in vitro (LPS + IL-4, CD3/CD28); short reads; no CD8 T, NK or monocytes.', 'No', SAME),
+     'All cells activated in vitro (LPS + IL-4, CD3/CD28); no CD8 T, NK or monocytes.', 'No', SAME),
     (M, 'GSE184841', 'Multiple immune cell types (ILC2 study)', 'CD4 T, CD8 T, B, NK', 'Not given', '2',
      'Single, 1x51', '~15M', 'No', 'Single-end 51 nt reads, shallow; no monocytes.', 'No', SAME),
     (M, 'GSE60101', 'Lara-Astiaso et al. 2014; 16 hematopoietic cell types', 'B, CD4 T, CD8 T, NK, monocytes',
@@ -287,7 +289,7 @@ def main():
             '19 October 2026. Main analysis: datasets of '
             'sorted or purified immune cells of the five cell types (B, CD4 T, CD8 T, NK cells, monocytes) from unstimulated '
             'cells of healthy donors or unmanipulated or control mice, with at least three biological replicates per '
-            'cell type, reads of at least 75 nucleotides and public raw reads. The human datasets (H1, H2, H3) profile '
+            'cell type, reads longer than 49 nucleotides and public raw reads. The human datasets (H1, H2, H3) profile '
             'all five cell types; no mouse dataset met these criteria for all five cell types, so the mouse datasets '
             'were additionally searched per cell type (19 October 2026; purified cells of one cell type, at least three replicates of '
             'untreated or control mice), and M1, M2 and M3 were each assembled from one dataset per cell type. '
