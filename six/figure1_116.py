@@ -92,7 +92,7 @@ def dataset_pairs_panel(ax, label='B'):
     hx, mx = 0.30, 0.74
     hy = [0.955, 0.905, 0.855]
     my = [0.955, 0.905, 0.855]
-    for y, (lab, acc) in zip(hy, [('Human H1', 'GSE60424'), ('Human H2', 'GSE115736'), ('Human H3', 'GSE118165')]):
+    for y, (lab, acc) in zip(hy, [('Human H1', 'GSE60424'), ('Human H2', 'GSE115736'), ('Human H3', 'GSE107011')]):
         ax.text(hx, y + 0.008, lab, fontsize=9, fontweight='bold', ha='right', va='center')
         ax.text(hx, y - 0.012, acc, fontsize=8, ha='right', va='center')
     for y, lab in zip(my, ['Mouse M1', 'Mouse M2', 'Mouse M3']):
@@ -138,7 +138,7 @@ def main():
     ax.text(0.03, 0.985, 'B', fontsize=12, fontweight='bold', va='top')
     ax.text(0.5, 0.975, 'Each immune cell type: three human and three mouse datasets (at least three samples each)',
             fontsize=9, ha='center', style='italic')
-    for x, lab, acc in [(0.10, 'H1', 'GSE60424'), (0.20, 'H2', 'GSE115736'), (0.30, 'H3', 'GSE118165')]:
+    for x, lab, acc in [(0.10, 'H1', 'GSE60424'), (0.20, 'H2', 'GSE115736'), (0.30, 'H3', 'GSE107011')]:
         tag(ax, x, 0.926, lab, 'H', fs=9.5)
         ax.text(x, 0.903, acc, fontsize=7, ha='center', va='top')
     ax.text(0.20, 0.950, 'Human (all five cell types)', fontsize=9, fontweight='bold', ha='center', color=HUMAN_EC)

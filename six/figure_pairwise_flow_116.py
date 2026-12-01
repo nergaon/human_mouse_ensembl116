@@ -17,13 +17,13 @@ H_TOP = 0.25 * 0.805 * A4_H   # panel A at the same scale as in the submitted Fi
 H = H_LOW + H_TOP + 0.1
 
 COMPARISONS = [
-    ('Human-human', '3 dataset pairs (H1-H2, H1-H3, H2-H3), five immune cell types', 'Figure 2A, Table 1'),
-    ('Mouse-mouse', '3 dataset pairs (M1-M2, M1-M3, M2-M3), five immune cell types', 'Figure 2B, Table 1'),
-    ('Fibroblasts', 'human vs mouse dermal fibroblasts (E-MTAB-5919)', 'Table 1, Figure 6'),
-    ('Sex', 'male vs female (human, five cell types; mouse B cells)', 'Figure S8, Table S13'),
-    ('Age', 'young vs old (human and mouse naive CD4 T cells)', 'Figure S8, Table S13'),
+    ('Human-human', '3 dataset pairs (H1-H2, H1-H3, H2-H3), five immune cell types', 'Table 1, Figure S9, Table S8'),
+    ('Mouse-mouse', '3 dataset pairs (M1-M2, M1-M3, M2-M3), five immune cell types', 'Table 1, Figure S9, Table S8'),
+    ('Fibroblasts', 'human vs mouse dermal fibroblasts (E-MTAB-5919)', 'Table 1, Figure 4'),
+    ('Sex', 'male vs female (human, five cell types; mouse B cells)', 'Figure S7, Table S12'),
+    ('Age', 'young vs old (human and mouse naive CD4 T cells)', 'Figure S7, Table S12'),
     ('Tissue', 'human NK blood vs spleen; mouse NK spleen vs liver;\nmouse monocytes bone marrow vs blood and blood vs spleen',
-     'Figure S8, Table S13'),
+     'Figure S7, Table S12'),
 ]
 
 
@@ -49,7 +49,7 @@ def main():
         ax.text(0.95, y, where, fontsize=8, va='center', ha='right', color='#555555')
         y -= 0.05 if '\n' not in what else 0.065
     ax.text(0.5, y + 0.005, 'The human-mouse classification of each event across all six datasets is shown in '
-            'Figure 1B, C.', fontsize=7.5, ha='center', color='#555555')
+            'Figure 1C.', fontsize=7.5, ha='center', color='#555555')
     ax.plot([0.06, 0.94], [y - 0.02, y - 0.02], color='#bdbdbd', lw=0.8)
     # ---------------- panel B: decision process (same layout as the submitted Figure 1C)
     t = y - 0.045

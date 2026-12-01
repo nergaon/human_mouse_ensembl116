@@ -443,7 +443,7 @@ def figure_s12(ev):
             ax.set_ylabel('')
     entries = [(Patch(facecolor=STATUS_COLORS[s], linewidth=0), FM.STATUS_LABEL[s]) for s in STATUS_COLORS]
     fig.legend(*zip(*entries), fontsize=6.5, frameon=False, loc='upper center', ncol=3, bbox_to_anchor=(0.5, 1.07))
-    fig.text(0.02, -0.04, 'Figure S12', fontsize=8)
+    fig.text(0.02, -0.04, 'Figure S9', fontsize=8)
     save(fig, 'Figure_S9')    # HN7 numbering (S6, S10, S11 dropped, 2026-11-30)
 
 
@@ -516,7 +516,7 @@ def figure_s13(ev):
     cb = fig.colorbar(hb, cax=fig.add_subplot(sgs[3]))
     cb.set_label('junctions per bin', fontsize=6)
     cb.ax.tick_params(labelsize=5.5)
-    fig.text(0.02, 0.0, 'Figure S13', fontsize=8)
+    fig.text(0.02, 0.0, 'Figure S10', fontsize=8)
     save(fig, 'Figure_S10')
 
 
