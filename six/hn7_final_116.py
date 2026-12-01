@@ -380,6 +380,8 @@ REPLIES_NEW = {
         'and to the orthology variants. With the current datasets (H3 is now GSE107011, which has more consistent replicates), 696 classifications '
         '(380 events; 118-157 per cell type) are differentially spliced. All the numbers, figures and tables are '
         'updated.',
+    15: 'Rephrased: in both cases with the two alternative splice sites as the boundaries of two overlapping exons. '
+        'This separates them from alternative first and last exons, where the sites are on different exons.',
     22: 'Moved to Supplementary Note 1.',
     24: 'No. Among the comparable classifications of skipped exons and alternative 3\'/5\' splice sites, 874 of the '
         '8,736 with well-supported correspondence are splicing conserved and 376 DS; of the other 1,272, 181 and 57. '
