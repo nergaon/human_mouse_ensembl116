@@ -118,6 +118,7 @@ def assemble_drawn(name, panel_a, panel_b, folder=FIG + 'candidates/', label=Fal
 GENE_CANDIDATES = {   # HN7 event set (2026-12-02): AFEs DS in one cell type and splicing conserved in another (Results)
     'Figure_ARHGAP45': (PANELS + 'ARHGAP45_clu_35927_A.png', PANELS + 'ARHGAP45_clu_35927.png'),   # DS Mo, SC T4
     'Figure_ATF7IP': (PANELS + 'ATF7IP_clu_11444_A.png', PANELS + 'ATF7IP_clu_11444.png'),   # DS T8 and NK, SC B
+    'Figure_ADAR': (PANELS + 'ADAR_clu_42971_A.png', PANELS + 'ADAR_clu_42971.png'),   # A5SS exon 7, DS in all five
 }   # earlier candidates (below) use cluster IDs of the GSE118165 event set
 _OLD_GENE_CANDIDATES = {
     'Figure_CIITA_A3SS': (PANELS + 'CIITA_clu_23540_A.png', PANELS + 'CIITA_clu_23540.png'),

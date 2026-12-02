@@ -23,4 +23,7 @@ $PY gene_panel_116.py clu_35927 $P/ARHGAP45_clu_35927 --title ARHGAP45 --colors 
 $PY gene_diagram_116.py clu_11444 $P/ATF7IP_clu_11444_A --colors "$C2" --below 1 --direction --key-left
 $PY gene_panel_116.py clu_11444 $P/ATF7IP_clu_11444 --title ATF7IP --colors "$C2" --no-legend
 $PY figure_s5_genes_116.py
+# candidate figure (figures/work/candidates): ADAR exon 7 alternative 5' splice site, DS in all five immune cell types
+$PY gene_diagram_116.py clu_42971 $P/ADAR_clu_42971_A --colors "$C2" --below 1 --direction --key-left
+$PY gene_panel_116.py clu_42971 $P/ADAR_clu_42971 --title ADAR --colors "$C2" --no-legend
 $PY assemble_gene_figures_116.py
