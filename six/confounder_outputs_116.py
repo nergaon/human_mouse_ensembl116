@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Figure S7 and Table S13: sex, age and tissue control comparisons vs the human-mouse and within-species
+Figure S6 (Figure S7 before 2026-12-02) and Table S13: sex, age and tissue control comparisons vs the human-mouse and within-species
 comparisons of the same cell type, on the same events (confounders_116.py summary).
-Outputs: revision_6ds/HN7/figures/work/Figure_S7.pdf/.tif, revision_6ds/HN7/supplementary/Table_S13.xlsx
+Outputs: revision_6ds/HN7/figures/work/Figure_S6.pdf/.tif, revision_6ds/HN7/supplementary/Table_S13.xlsx
 """
 import matplotlib
 matplotlib.use('Agg')
@@ -140,12 +140,12 @@ def main():
               [Patch(facecolor=c, label=f'{f.capitalize()} control') for f, c in FACTOR.items()] + \
               [Patch(facecolor='#bdbdbd', hatch='////', edgecolor='white', label='Mouse control (hatched)')]
     axes[0].legend(handles=handles, frameon=False, ncol=4, loc='lower center', bbox_to_anchor=(0.5, 1.05), fontsize=6.5)
-    fig.text(0.02, -0.02, 'Figure S7', fontsize=8)
-    fig.savefig(FIG + 'Figure_S7.pdf', bbox_inches='tight')
-    fig.savefig(FIG + 'Figure_S7.tif', bbox_inches='tight', dpi=600, pil_kwargs={'compression': 'tiff_lzw'})
+    fig.text(0.02, -0.02, 'Figure S6', fontsize=8)
+    fig.savefig(FIG + 'Figure_S6.pdf', bbox_inches='tight')
+    fig.savefig(FIG + 'Figure_S6.tif', bbox_inches='tight', dpi=600, pil_kwargs={'compression': 'tiff_lzw'})
     pd.DataFrame([dict(cell=b_[0], bar=b_[1], pct_DS=b_[4][0], median_max_abs_dpsi=b_[4][1], pearson=b_[4][2])
-                  for b_ in bars]).to_csv(FIG + 'Figure_S7_values.tsv', sep='\t', index=False)
-    print('wrote Figure_S7')
+                  for b_ in bars]).to_csv(FIG + 'Figure_S6_values.tsv', sep='\t', index=False)
+    print('wrote Figure_S6')
 
 
 if __name__ == '__main__':

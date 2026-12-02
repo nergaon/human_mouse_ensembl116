@@ -90,7 +90,7 @@ def layout(exons):
     return out, x - INTRON
 
 
-def draw_track(ax, y, exons, juncs, colors, name, coords=None, below=()):
+def draw_track(ax, y, exons, juncs, colors, name, coords=None, below=(), direction=False, key_left=False):
     blocks, width = layout(exons)
     xpos = {}
     for _, _, items in blocks:
@@ -98,6 +98,11 @@ def draw_track(ax, y, exons, juncs, colors, name, coords=None, below=()):
             xpos.setdefault(ex[0], xa)
             xpos.setdefault(ex[1], xd)
     ax.plot([0, width], [y, y], color='#555555', lw=0.8, zorder=0)
+    if direction:   # transcription direction: the track is drawn 5' (left) to 3' (right)
+        ax.annotate('', xy=(width + 0.55, y), xytext=(width, y),
+                    arrowprops=dict(arrowstyle='-|>', color='#555555', lw=0.8, mutation_scale=7), zorder=0)
+        ax.text(-0.12, y + 0.22, "5'", ha='right', va='bottom', fontsize=6.5, color='#555555')
+        ax.text(width + 0.12, y + 0.22, "3'", ha='left', va='bottom', fontsize=6.5, color='#555555')
     for x0, w, items in blocks:
         items = sorted(items, key=lambda i: i[2] - i[1], reverse=True)
         for k, (ex, xa, xd) in enumerate(items):
@@ -124,10 +129,15 @@ def draw_track(ax, y, exons, juncs, colors, name, coords=None, below=()):
     ax.text(-0.4, y, name, ha='right', va='center', fontsize=9, fontweight='bold')
     if coords:   # (header, [junction labels]) at the right of the track, as in Figure 4
         header, labels = coords
-        x = coords_x = max(width, 0) + 0.8
+        x = coords_x = max(width, 0) + (1.25 if direction else 0.8)
         ax.text(x, y + 0.55, header, ha='left', va='center', fontsize=8, fontweight='bold')
         for k, (lab, c) in enumerate(zip(labels, colors)):
             yy = y + 0.25 - 0.32 * k
+            if key_left:   # colour key before the label
+                k_ = ax.text(x, yy, '\u25A0', ha='left', va='center', fontsize=9, color=c)
+                ax.annotate(lab, xy=(1, 0.5), xycoords=k_, xytext=(3, 0), textcoords='offset points',
+                            ha='left', va='center', fontsize=7.5)
+                continue
             t = ax.text(x, yy, lab, ha='left', va='center', fontsize=7.5)
             # colour key just after the label (placed relative to the text, so long coordinates do not overlap it)
             ax.annotate('\u25A0', xy=(1, 0.5), xycoords=t, xytext=(4, 0), textcoords='offset points',
@@ -135,7 +145,7 @@ def draw_track(ax, y, exons, juncs, colors, name, coords=None, below=()):
     return width
 
 
-def plot(cluster, out, colors, title, coords=True, mouse_symbol=None, below=()):
+def plot(cluster, out, colors, title, coords=True, mouse_symbol=None, below=(), direction=False, key_left=False):
     pts = pd.read_csv(B + 'orthology/unique_points_116_id50.txt', sep='\t', index_col=0)
     h2m = dict(zip(pts['position_h'], pts['position_m']))
     jh = junctions(cluster)
@@ -156,8 +166,10 @@ def plot(cluster, out, colors, title, coords=True, mouse_symbol=None, below=()):
         ends = {p for j in jj for p in j}
         ex, _ = species_exons(pairs, sp, ends)
         name = f'Human {symbol}' if sp == 'h' else f'Mouse {mouse_symbol or symbol.capitalize()}'   # as in Figure 4
-        widths.append(draw_track(ax, y, ex, jj, colors, name, lab if coords else None, below))
-    ax.set_xlim(-1.6, max(widths) + (2.9 if coords else 0.5))
+        if direction and coords:   # strand of the gene in the coordinate header
+            lab = (lab[0] + (' (− strand)' if species_exons(pairs, sp, ends)[1] else ' (+ strand)'), lab[1])
+        widths.append(draw_track(ax, y, ex, jj, colors, name, lab if coords else None, below, direction, key_left))
+    ax.set_xlim(-1.6, max(widths) + (2.9 if coords else 0.5) + (0.45 if direction else 0))
     ax.set_ylim(-0.95 - (0.55 if below else 0), yh + 1.3)
     ax.axis('off')
     if title:
@@ -175,10 +187,12 @@ def main():
     ap.add_argument('--title')
     ap.add_argument('--no-coords', action='store_true', help='omit the junction coordinates')
     ap.add_argument('--mouse-gene', help='mouse gene symbol (default: human symbol capitalised)')
+    ap.add_argument('--direction', action='store_true', help="5'/3' ends, arrow and strand (transcription direction)")
+    ap.add_argument('--key-left', action='store_true', help='colour key before the junction coordinates')
     ap.add_argument('--below', default='', help='junctions (0-based, genomic order) drawn below the exons, e.g. 0')
     a = ap.parse_args()
     plot(a.cluster, a.out_prefix, a.colors.split(','), a.title, coords=not a.no_coords, mouse_symbol=a.mouse_gene,
-         below=tuple(int(i) for i in a.below.split(',') if i != ''))
+         below=tuple(int(i) for i in a.below.split(',') if i != ''), direction=a.direction, key_left=a.key_left)
 
 
 if __name__ == '__main__':

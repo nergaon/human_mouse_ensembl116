@@ -11,10 +11,16 @@ C2='#2c5f8e,#a8c8e8'
 C3='#2c5f8e,#a8c8e8,#e08a3c'
 $PY gene_diagram_116.py clu_82088 $P/SRRT_clu_82088_A --colors "$C2" --below 1
 $PY gene_panel_116.py clu_82088 $P/SRRT_clu_82088 --title SRRT --colors "$C2" --no-legend
-$PY gene_diagram_116.py clu_87292 $P/CCAR2_clu_87292_A --colors "$C2" --below 1
+$PY gene_diagram_116.py clu_87292 $P/CCAR2_clu_87292_A --colors "$C2" --below 1 --direction --key-left   # Figure 3D (user, 2026-12-02)
 $PY gene_panel_116.py clu_87292 $P/CCAR2_clu_87292 --title CCAR2 --colors "$C2" --no-legend
 $PY gene_diagram_116.py clu_9023 $P/MED17_clu_9023_A --colors "$C3"
 $PY gene_panel_116.py clu_9023 $P/MED17_clu_9023 --title MED17 --colors "$C3" --no-legend
 $PY gene_panel_116.py clu_86639 $P/PUF60_clu_86639 --title PUF60
 $PY gene_panel_116.py clu_52749 $P/UCKL1_clu_52749 --title UCKL1
+# Figure S5 (figure_s5_genes_116.py): ARHGAP45 and ATF7IP, DS in one cell type and SC in another
+$PY gene_diagram_116.py clu_35927 $P/ARHGAP45_clu_35927_A --colors "$C2" --below 1 --direction --key-left
+$PY gene_panel_116.py clu_35927 $P/ARHGAP45_clu_35927 --title ARHGAP45 --colors "$C2" --no-legend
+$PY gene_diagram_116.py clu_11444 $P/ATF7IP_clu_11444_A --colors "$C2" --below 1 --direction --key-left
+$PY gene_panel_116.py clu_11444 $P/ATF7IP_clu_11444 --title ATF7IP --colors "$C2" --no-legend
+$PY figure_s5_genes_116.py
 $PY assemble_gene_figures_116.py

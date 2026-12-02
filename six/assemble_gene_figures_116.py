@@ -21,9 +21,9 @@ FONT_REG = '/usr/share/fonts/liberation-sans/LiberationSans-Regular.ttf'
 A4 = (2480, 3508)
 
 # new figure name: (source of panel A, new panel B image)
-FIGURES = {   # HN7 numbering (2026-11-30): PUF60 = S5, UCKL1 = S8
-    'Figure_S5': ('/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_anova/figures/panels/PUF60_Image_2_fixed.tif', PANELS + 'PUF60_clu_86639.png'),  # mouse coordinates fixed (fix_figS4_panelA_116.py)
-    'Figure_S8': (UP + 'Image_8.TIFF', PANELS + 'UCKL1_clu_52749.png'),
+FIGURES = {   # numbering by citation order (2026-12-02): PUF60 = S8, UCKL1 = S7
+    'Figure_S8': ('/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_anova/figures/panels/PUF60_Image_2_fixed.tif', PANELS + 'PUF60_clu_86639.png'),  # mouse coordinates fixed (fix_figS4_panelA_116.py)
+    'Figure_S7': (UP + 'Image_8.TIFF', PANELS + 'UCKL1_clu_52749.png'),
 }
 
 
@@ -115,7 +115,10 @@ def assemble_drawn(name, panel_a, panel_b, folder=FIG + 'candidates/', label=Fal
 
 
 # candidate gene figures in the figures folder, named by gene and event type (not in the manuscript; 2026-11-18)
-GENE_CANDIDATES = {}   # earlier candidates use cluster IDs of the GSE118165 event set
+GENE_CANDIDATES = {   # HN7 event set (2026-12-02): AFEs DS in one cell type and splicing conserved in another (Results)
+    'Figure_ARHGAP45': (PANELS + 'ARHGAP45_clu_35927_A.png', PANELS + 'ARHGAP45_clu_35927.png'),   # DS Mo, SC T4
+    'Figure_ATF7IP': (PANELS + 'ATF7IP_clu_11444_A.png', PANELS + 'ATF7IP_clu_11444.png'),   # DS T8 and NK, SC B
+}   # earlier candidates (below) use cluster IDs of the GSE118165 event set
 _OLD_GENE_CANDIDATES = {
     'Figure_CIITA_A3SS': (PANELS + 'CIITA_clu_23540_A.png', PANELS + 'CIITA_clu_23540.png'),
     'Figure_CIITA_SE': (PANELS + 'CIITA_clu_23547_A.png', PANELS + 'CIITA_clu_23547.png'),
@@ -132,7 +135,7 @@ _OLD_GENE_CANDIDATES = {
 
 def main():
     for name, (a, b) in GENE_CANDIDATES.items():
-        assemble_drawn(name, a, b, folder=FIG, label=True)
+        assemble_drawn(name, a, b, folder=FIG + 'candidates/', label=True)
     for name, (a, b) in CANDIDATES.items():
         assemble_drawn(name, a, b)
     for name, (a, b) in DRAWN.items():

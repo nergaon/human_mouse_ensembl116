@@ -20,10 +20,10 @@ COMPARISONS = [
     ('Human-human', '3 dataset pairs (H1-H2, H1-H3, H2-H3), five immune cell types', 'Table 1, Figure S9, Table S8'),
     ('Mouse-mouse', '3 dataset pairs (M1-M2, M1-M3, M2-M3), five immune cell types', 'Table 1, Figure S9, Table S8'),
     ('Fibroblasts', 'human vs mouse dermal fibroblasts (E-MTAB-5919)', 'Table 1, Figure 4'),
-    ('Sex', 'male vs female (human, five cell types; mouse B cells)', 'Figure S7, Table S12'),
-    ('Age', 'young vs old (human and mouse naive CD4 T cells)', 'Figure S7, Table S12'),
+    ('Sex', 'male vs female (human, five cell types; mouse B cells)', 'Figure S6, Table S12'),
+    ('Age', 'young vs old (human and mouse naive CD4 T cells)', 'Figure S6, Table S12'),
     ('Tissue', 'human NK blood vs spleen; mouse NK spleen vs liver;\nmouse monocytes bone marrow vs blood and blood vs spleen',
-     'Figure S7, Table S12'),
+     'Figure S6, Table S12'),
 ]
 
 

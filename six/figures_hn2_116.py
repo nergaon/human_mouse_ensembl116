@@ -217,17 +217,29 @@ def minor_usage_panels(ax_pct, ax_n):
 def class_figure(ev, status, cls, name):
     fib = ev[ev['comparison'] == 'FH_FM'].set_index('cluster')[STATUS]
     conserved = cls == 'conserved'
-    fig = plt.figure(figsize=(7.2, 10.2))
-    heights = [1, 1.15, 2.1] if conserved else [1, 1.15, 2.6]   # no minor product usage panels (user, 2026-11-30)
-    widths = [2.55, 0.27, 0.62, 0.42]
-    gs = fig.add_gridspec(len(heights), len(widths), width_ratios=widths, height_ratios=heights, hspace=0.55,
+    fig = plt.figure(figsize=(7.2, 8.6 if conserved else 10.2))
+    heights = [1, 1.15, 2.5] if conserved else [1, 1.15, 2.6]   # no minor product usage panels (user, 2026-11-30)
+    # Figure 3: no heatmaps (D, E removed, user 2026-12-02); the panels use the full width
+    widths = [1] if conserved else [2.55, 0.27, 0.62, 0.42]
+    gs = fig.add_gridspec(len(heights), len(widths), width_ratios=widths, height_ratios=heights,
+                          hspace=0.4 if conserved else 0.55,
                           wspace=0.04)
-    row = gs[0, 0].subgridspec(1, 2, width_ratios=[1, 1.15], wspace=0.55)
+    row = gs[0, 0].subgridspec(1, 3 if conserved else 2, width_ratios=[1, 1.15, 0.5] if conserved else [1, 1.15],
+                               wspace=0.55)
     ax = fig.add_subplot(row[0]); class_bars(ax, status, fib, cls, counts=True); label(ax, 'A', x=-0.3)
     ax = fig.add_subplot(row[1]); junction_bars(ax, status, cls); label(ax, 'B', x=-0.42)
     a1 = upset(fig, gs[1, 0], status, 'status_high', cls, HC_COLORS[cls], NAME[cls])
     label(a1, 'C', x=-0.08)
-    hm = fig.add_subplot(gs[:-1, 2] if conserved else gs[:, 2])
+    if conserved:
+        a = crop_white(Image.open(PANELS + 'CCAR2_clu_87292_A.png').convert('RGB'))
+        b = crop_white(Image.open(PANELS + 'CCAR2_clu_87292.png').convert('RGB'))
+        sub = gs[2, 0].subgridspec(2, 1, height_ratios=[0.8, 1], hspace=0.08)
+        image_ax(fig, sub[0], a, 'D')
+        image_ax(fig, sub[1], b, 'E')
+        fig.text(0.02, 0.06, name.replace('_', ' '), fontsize=8)
+        save(fig, name)
+        return None
+    hm = fig.add_subplot(gs[:, 2])
     rows = []
     # SC: all five cell types (221 events are SC in >= 3, too many to label; user, 2026-11-30); DS: >= 3
     span = (5, 5) if conserved else (3, 5)
@@ -239,7 +251,7 @@ def class_figure(ev, status, cls, name):
     fig.text(pos.x0 - 0.075, pos.y1 + 0.03, 'D', fontsize=10, fontweight='bold', va='bottom')
     if True:
         import figure1_116 as F1
-        hd = fig.add_subplot(gs[:-1, 3] if conserved else gs[:, 3])
+        hd = fig.add_subplot(gs[:, 3])
         hd.set_title('ΔPSI', fontsize=6, pad=20)
         w = event_dpsi(status, rows[0]['Event'].tolist(), cls)
         w.to_csv(OUT + f'{name}E_dpsi.tsv'.replace('_', '_', 1), sep='\t', float_format='%.3f')
@@ -529,8 +541,8 @@ def figure_s3():
     fig.legend([Patch(facecolor=COLORS[s], edgecolor='#9a9a9a' if s == 'not testable' else 'none') for s in ORDER[::-1]],
                [NAMES[s] for s in ORDER[::-1]], loc='center left', bbox_to_anchor=(0.91, 0.5), frameon=False,
                fontsize=6)
-    fig.text(0.02, -0.06, 'Figure S3', fontsize=8)
-    save(fig, 'Figure_S3')
+    fig.text(0.02, -0.06, 'Figure S2', fontsize=8)   # renumbered by citation order (user, 2026-12-02)
+    save(fig, 'Figure_S2')
 
 
 def main():
@@ -540,7 +552,7 @@ def main():
     ev, status = load()
     figure1()
     print('Figure 2D events:', class_figure(ev, status, 'divergent', 'Figure_2'))
-    print('Figure 3D events:', class_figure(ev, status, 'conserved', 'Figure_3'))
+    class_figure(ev, status, 'conserved', 'Figure_3')
     FM.figure6(ev, status, name=SUB + 'Figure_4')
     import assemble_gene_figures_116 as AG
     AG.assemble_drawn('Figure_5', PANELS + 'MED17_clu_9023_A.png', PANELS + 'MED17_clu_9023.png', folder=OUT,

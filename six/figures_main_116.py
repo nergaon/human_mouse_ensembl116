@@ -447,8 +447,8 @@ def main():
     usage = pd.read_csv(ED + 'revision/minor_usage_by_event.tsv', sep='\t')
     n = figure2(ev, status, 'high', 'Figure_2', (3, 5), split=True)
     print('Figure 2H events:', n)
-    n = figure2(ev, status, 'high_low', 'Figure_S2', (2, 2))
-    print('Figure S2G events:', n)
+    n = figure2(ev, status, 'high_low', 'Figure_S3', (2, 2))   # was S2 (renumbered by citation order, 2026-12-02)
+    print('Figure S3G events:', n)
     figure3(ev, jun, usage)
     figure6(ev, status)
 

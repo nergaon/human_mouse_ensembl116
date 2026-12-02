@@ -10,7 +10,7 @@ of the page. The new label starts at the left margin (2 cm), with its baseline a
 
   python six/relabel_figures_116.py                 # Figures S1-S10 -> Supplementary_figures_HN7.pdf
   python six/relabel_figures_116.py --main          # also Figures 1-5 -> Main_figures_HN7.pdf
-Rerunning is harmless (the new label is found and replaced by the same label).
+Pages that already have the new label are skipped; relabel only freshly fitted pages.
 """
 import os
 import shutil
@@ -80,6 +80,11 @@ def find_label(pdf, tmp):
 
 def relabel(name, label):
     pdf = FIG + name + '.pdf'
+    # not rerunnable: a second pass covers only the new label and can uncover parts of the original one, so a page
+    # that already has the Liberation Serif label is skipped (2026-12-02)
+    if FONT in subprocess.run(['pdffonts', pdf], capture_output=True, text=True).stdout:
+        print(f'{name}: already relabelled, skipped')
+        return
     with tempfile.TemporaryDirectory() as tmp:
         box = find_label(pdf, tmp)
         if box is None:
