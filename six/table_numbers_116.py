@@ -1,10 +1,14 @@
-"""Supplementary table numbers of the six-dataset version: the coverage table (internal S7) was removed, so internal
-Tables S8-S13 are published as S7-S12. Internal names are kept in the scripts; renum() converts text and file names
+"""Supplementary table numbers of the six-dataset version: the coverage table (internal S7) was removed, and the
+others are numbered by first citation in the HN9 manuscript (OLD2NEW). Internal names are kept in the scripts; renum() converts text and file names
 when they are written."""
 import re
 
-OLD2NEW = {n: n for n in range(1, 7)}
-OLD2NEW.update({n: n - 1 for n in range(8, 14)})
+# HN9 (user, 2026-12-02): numbered by first citation in the manuscript. Internal -> published:
+# S1-S5 unchanged; S8 (orthologous junctions) -> S6; S10 (human-mouse classification) -> S7; S11 (classification
+# of each event) -> S8; S6 (sensitivity analyses) -> S9; S12 (enrichment) -> S10; S13 (sex, age, tissue) -> S11;
+# S9 (single dataset pairs, cited only in the supplement) -> S12
+OLD2NEW = {n: n for n in range(1, 6)}
+OLD2NEW.update({6: 9, 8: 6, 9: 12, 10: 7, 11: 8, 12: 10, 13: 11})
 REMOVED = {7}
 
 
