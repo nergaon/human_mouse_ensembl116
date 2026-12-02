@@ -136,11 +136,18 @@ def event_dpsi(status, ev_order, cls='divergent'):
     return w
 
 
-def dpsi_heatmap(ax, cax, w, F1):
+def dpsi_heatmap(ax, cax, w, F1, absolute=False):
+    """absolute: |dPSI| on a one-hue sequential scale, 0 to 0.6 (Figure 2E, user 2026-12-02); otherwise the signed
+    dPSI on the mouse-human diverging scale."""
     from matplotlib.colors import LinearSegmentedColormap
-    cmap = LinearSegmentedColormap.from_list('hm', [F1.MOUSE_EC, '#f7f7f7', F1.HUMAN_EC])
+    if absolute:
+        cmap = LinearSegmentedColormap.from_list('abs', ['#f2f0f7', '#9e9ac8', '#54278f', '#2d0a4e'])
+        vmin, vmax = 0, 0.6
+    else:
+        cmap = LinearSegmentedColormap.from_list('hm', [F1.MOUSE_EC, '#f7f7f7', F1.HUMAN_EC])
+        vmin, vmax = -0.6, 0.6
     cmap.set_bad(NOT_TESTABLE)
-    im = ax.imshow(np.ma.masked_invalid(w.values.astype(float)), aspect='auto', cmap=cmap, vmin=-0.6, vmax=0.6,
+    im = ax.imshow(np.ma.masked_invalid(w.values.astype(float)), aspect='auto', cmap=cmap, vmin=vmin, vmax=vmax,
                    interpolation='none')
     ax.set_yticks([])
     ax.set_xticks(range(w.shape[1]))
@@ -150,9 +157,13 @@ def dpsi_heatmap(ax, cax, w, F1):
     ax.axvline(len(CELLS) - 0.5, color='white', lw=3)
     for sp in ax.spines.values():
         sp.set_visible(False)
-    cb = plt.colorbar(im, cax=cax, orientation='horizontal', ticks=[-0.6, 0, 0.6])
+    cb = plt.colorbar(im, cax=cax, orientation='horizontal', ticks=[0, 0.3, 0.6] if absolute else [-0.6, 0, 0.6])
     cb.ax.tick_params(labelsize=4.5, length=1.5, width=0.3, pad=1)
     cb.outline.set_linewidth(0.3)
+    if absolute:
+        cb.ax.set_xticklabels(['0', '0.3', '≥0.6'])
+        cax.set_title('|ΔPSI|', fontsize=5, pad=2)
+        return
     cax.set_title('ΔPSI (human − mouse)', fontsize=5, pad=2)
     cax.text(-0.1, -3.0, '← mouse', transform=cax.transAxes, fontsize=4.5, color=F1.MOUSE_EC, ha='left', va='top')
     cax.text(1.1, -3.0, 'human →', transform=cax.transAxes, fontsize=4.5, color=F1.HUMAN_EC, ha='right', va='top')
@@ -252,12 +263,12 @@ def class_figure(ev, status, cls, name):
     if True:
         import figure1_116 as F1
         hd = fig.add_subplot(gs[:, 3])
-        hd.set_title('ΔPSI', fontsize=6, pad=20)
-        w = event_dpsi(status, rows[0]['Event'].tolist(), cls)
+        hd.set_title('|ΔPSI|', fontsize=6, pad=20)
+        w = event_dpsi(status, rows[0]['Event'].tolist(), cls).abs()   # |dPSI| (user, 2026-12-02)
         w.to_csv(OUT + f'{name}E_dpsi.tsv'.replace('_', '_', 1), sep='\t', float_format='%.3f')
         p2 = hd.get_position()
         cax = fig.add_axes([p2.x0 + 0.1 * p2.width, p2.y0 - 0.022, 0.8 * p2.width, 0.006])
-        dpsi_heatmap(hd, cax, w, F1)
+        dpsi_heatmap(hd, cax, w, F1, absolute=True)
         hd.set_ylim(hm.get_ylim())
         fig.text(p2.x0 - 0.004, pos.y1 + 0.03, 'E', fontsize=10, fontweight='bold', va='bottom')
     if conserved:
@@ -346,48 +357,52 @@ def figure1():
     from PIL import ImageDraw
     ImageDraw.Draw(page).rectangle([0, 0, int(page.size[0] * 0.05), int(page.size[1] * 0.045)], fill='white')  # old letter A
     panel_a = page.crop((int(page.size[0] * 0.03), int(page.size[1] * 0.012), page.size[0], int(page.size[1] * 0.195)))
-    W, H = F1.W, 8.6
+    # one box A with the orthology diagram and the datasets (B merged into A; user, 2026-12-02), classification = B
+    W, H = F1.W, 6.6
     fig = plt.figure(figsize=(W, H))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.axis('off')
-    boxes = {'A': (0.700, 0.985, 'Orthologous exons, splicing junctions and alternative splicing events'),
-             'B': (0.455, 0.655, 'Datasets'),
-             'C': (0.035, 0.425, 'Human-mouse classification of each event in each immune cell type')}
+    yin = lambda inch: inch / H                       # inches from the bottom -> figure fraction
+    yb = lambda old: yin((old - 0.472) * 8.6 + 3.43)   # datasets block: old layout (8.6 in) -> new
+    yc = lambda old: yin((old - 0.09) * 8.6 + 0.2)    # classification: old layout -> new
+    boxes = {'A': (yin(3.25), yin(6.5), 'Ortholog alternative splicing events'),
+             'B': (yc(0.095), yc(0.425), 'Human-mouse classification of each event in each immune cell type')}
     for k, (y0, y1, title) in boxes.items():
         ax.add_patch(FancyBboxPatch((0.04, y0), 0.92, y1 - y0, boxstyle='round,pad=0,rounding_size=0.025',
                                     fc='white', ec='#8c8c8c', lw=1.0))
         ax.text(0.015, y1, k, fontsize=13, fontweight='bold', va='top')
-        ax.text(0.065, y1 - 0.012, title, fontsize=10, va='top')
-    for ya, yb in ((0.700, 0.655), (0.455, 0.425)):
-        ax.add_patch(FancyArrowPatch((0.5, ya - 0.002), (0.5, yb + 0.002), arrowstyle='-|>', mutation_scale=12,
-                                     color='#8c8c8c', lw=1.2))
-    # A: the orthology diagram
-    axA = fig.add_axes([0.12, 0.705, 0.76, 0.245])
+        ax.text(0.065, y1 - yin(0.1), title, fontsize=10, va='top')
+    ax.add_patch(FancyArrowPatch((0.5, yin(3.25) - 0.002), (0.5, yc(0.425) + 0.002), arrowstyle='-|>',
+                                 mutation_scale=12, color='#8c8c8c', lw=1.2))
+    # the orthology diagram (white margins trimmed)
+    panel_a = crop_white(panel_a, pad=4)
+    axA = fig.add_axes([0.12, yin(4.84), 0.76, yin(1.42)])
     axA.imshow(panel_a)
     axA.axis('off')
-    # B: datasets
-    ax.text(0.22, 0.612, 'Human', fontsize=10, fontweight='bold', ha='center', color=F1.HUMAN_EC)
-    ax.text(0.70, 0.612, 'Mouse (one study per cell type)', fontsize=10, fontweight='bold', ha='center',
+    # datasets
+    ax.plot([0.07, 0.93], [yin(4.76), yin(4.76)], color='#d0d0d0', lw=0.6)
+    ax.text(0.22, yb(0.612), 'Human', fontsize=10, fontweight='bold', ha='center', color=F1.HUMAN_EC)
+    ax.text(0.70, yb(0.612), 'Mouse (one study per cell type)', fontsize=10, fontweight='bold', ha='center',
             color=F1.MOUSE_EC)
     for x, lab, acc in [(0.11, 'H1', 'GSE60424'), (0.22, 'H2', 'GSE115736'), (0.33, 'H3', 'GSE107011')]:
-        F1.tag(ax, x, 0.580, lab, 'H', fs=9.5)
-        ax.text(x, 0.560, acc, fontsize=7.5, ha='center', va='top')
-    ax.text(0.22, 0.535, 'each with T4, T8, B, NK and Mo', fontsize=7.5, ha='center', va='top', color='#555555')
+        F1.tag(ax, x, yb(0.580), lab, 'H', fs=9.5)
+        ax.text(x, yb(0.560), acc, fontsize=7.5, ha='center', va='top')
+    ax.text(0.22, yb(0.535), 'each with T4, T8, B, NK and Mo', fontsize=7.5, ha='center', va='top', color='#555555')
     mouse = {'B': ('GSE287527', 'GSE307667', 'GSE231772'), 'T4': ('GSE215775', 'GSE184496', 'GSE134322'),
              'T8': ('GSE313371', 'GSE263132', 'GSE284441'), 'NK': ('GSE261448', 'GSE236819', 'GSE180053'),
              'Mo': ('GSE261448', 'GSE254202', 'PRJNA797236')}
     xs = [0.62, 0.74, 0.86]
     for x, lab in zip(xs, ['M1', 'M2', 'M3']):
-        F1.tag(ax, x, 0.580, lab, 'M', fs=9.5)
+        F1.tag(ax, x, yb(0.580), lab, 'M', fs=9.5)
     for i, (cell, accs) in enumerate(mouse.items()):
-        y = 0.556 - 0.0135 * i
+        y = yb(0.556 - 0.0135 * i)
         ax.text(0.555, y, cell, fontsize=7.5, ha='right', va='center', fontweight='bold')
         for x, acc in zip(xs, accs):
             ax.text(x, y, acc, fontsize=7.5, ha='center', va='center')
-    ax.plot([0.07, 0.93], [0.488, 0.488], color='#d0d0d0', lw=0.6)
-    ax.text(0.5, 0.472, 'Fb: human and mouse dermal fibroblasts of the same study (E-MTAB-5919)', fontsize=8.5,
+    ax.plot([0.07, 0.93], [yb(0.488), yb(0.488)], color='#d0d0d0', lw=0.6)
+    ax.text(0.5, yb(0.472), 'Fb: human and mouse dermal fibroblasts of the same study (E-MTAB-5919)', fontsize=8.5,
             ha='center', va='center')
     # C: two examples (one skipped exon, two isoforms) and the criteria
     rng = np.random.default_rng(3)
@@ -404,7 +419,7 @@ def figure1():
              ['90% confidence interval of',
               'mean human − mean mouse PSI',
               'within ±0.05 in every junction'], '#2171b5')):
-        sub = fig.add_axes([x0, 0.215, 0.35, 0.135])
+        sub = fig.add_axes([x0, yc(0.215), 0.35, yc(0.35) - yc(0.215)])
         x, ticks = 0, []
         for k, d in enumerate(order):
             if k == 3:
@@ -432,10 +447,8 @@ def figure1():
         sub.text(0.77, 1.03, 'Human', transform=sub.transAxes, ha='center', va='bottom', fontsize=8,
                  color=F1.HUMAN_EC, fontweight='bold')
         for i, line in enumerate(crit):
-            ax.text(x0 + 0.175, 0.178 - 0.020 * i, line, fontsize=8, ha='center', va='top')
-    ax.text(0.5, 0.062, 'All other comparable events: inconclusive', fontsize=8.5, ha='center', style='italic',
-            color='#555555')
-    ax.text(0.015, 0.008, 'Figure 1', fontsize=10, fontweight='bold')
+            ax.text(x0 + 0.175, yc(0.178 - 0.020 * i), line, fontsize=8, ha='center', va='top')
+    ax.text(0.015, yin(0.02), 'Figure 1', fontsize=10, fontweight='bold')
     fig.savefig(OUT + 'Figure_1.pdf')
     fig.savefig(OUT + 'Figure_1.tif', dpi=300, pil_kwargs={'compression': 'tiff_lzw'})
     plt.close(fig)

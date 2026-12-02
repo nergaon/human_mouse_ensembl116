@@ -9,9 +9,9 @@ PY=../.venv/bin/python
 mkdir -p $P
 C2='#2c5f8e,#a8c8e8'
 C3='#2c5f8e,#a8c8e8,#e08a3c'
-$PY gene_diagram_116.py clu_82088 $P/SRRT_clu_82088_A --colors "$C2" --below 1
+$PY gene_diagram_116.py clu_82088 $P/SRRT_clu_82088_A --colors "$C2" --below 1 --direction --key-left --zoom 0.6   # Figure 2F
 $PY gene_panel_116.py clu_82088 $P/SRRT_clu_82088 --title SRRT --colors "$C2" --no-legend
-$PY gene_diagram_116.py clu_87292 $P/CCAR2_clu_87292_A --colors "$C2" --below 1 --direction --key-left   # Figure 3D (user, 2026-12-02)
+$PY gene_diagram_116.py clu_87292 $P/CCAR2_clu_87292_A --colors "$C2" --below 1 --direction --key-left --zoom 0.6   # Figure 3D (user, 2026-12-02)
 $PY gene_panel_116.py clu_87292 $P/CCAR2_clu_87292 --title CCAR2 --colors "$C2" --no-legend
 $PY gene_diagram_116.py clu_9023 $P/MED17_clu_9023_A --colors "$C3"
 $PY gene_panel_116.py clu_9023 $P/MED17_clu_9023 --title MED17 --colors "$C3" --no-legend

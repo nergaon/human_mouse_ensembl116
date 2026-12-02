@@ -23,6 +23,7 @@ NT = 0.012          # display units per nucleotide
 INTRON = 2.2        # display width of every intron
 MIN_EXON = 0.6
 HB = 0.45          # height of an arc drawn below the exons
+MIN_ALT = 0.0      # minimum display width of the offset between alternative sites (--zoom; 0 = to scale)
 
 
 def coord(p):
@@ -71,7 +72,7 @@ def layout(exons):
         side = 0 if shared_donor else 1          # the alternative site: acceptor (0) or donor (1)
         if len(bl) > 1:
             # offset of each alternative site from the canonical one, in genomic nucleotides
-            off = {o: abs(o[side] - main[side]) * NT for o in bl}
+            off = {o: (max(abs(o[side] - main[side]) * NT, MIN_ALT) if o[side] != main[side] else 0) for o in bl}
             longer = {o: abs(o[side] - main[1 - side]) > abs(main[side] - main[1 - side]) for o in bl}
             ext = max(off[o] for o in bl if longer[o]) if any(longer.values()) else 0
             w = core + ext
@@ -113,7 +114,7 @@ def draw_track(ax, y, exons, juncs, colors, name, coords=None, below=(), directi
         lab = [f'{main[2]} ({main[3]} nt)']
         if len(items) > 1:
             d = max(abs(i[0][0] - main[0]) or abs(i[0][1] - main[1]) for i in items)
-            lab.append(f'alternative sites {d} nt apart')
+            lab.append(f'alternative sites {d} nt apart' + (' (enlarged)' if MIN_ALT and d * NT < MIN_ALT else ''))
         ax.text(x0 + w / 2, y - 0.3 - (HB + 0.1 if below else 0), '\n'.join(lab), ha='center', va='top', fontsize=6.5,
                 linespacing=1.2)
     for k, ((s, e), c) in enumerate(zip(juncs, colors)):
@@ -189,8 +190,12 @@ def main():
     ap.add_argument('--mouse-gene', help='mouse gene symbol (default: human symbol capitalised)')
     ap.add_argument('--direction', action='store_true', help="5'/3' ends, arrow and strand (transcription direction)")
     ap.add_argument('--key-left', action='store_true', help='colour key before the junction coordinates')
+    ap.add_argument('--zoom', type=float, default=0.0,
+                    help='minimum display width of the offset between alternative splice sites (e.g. 0.6)')
     ap.add_argument('--below', default='', help='junctions (0-based, genomic order) drawn below the exons, e.g. 0')
     a = ap.parse_args()
+    global MIN_ALT
+    MIN_ALT = a.zoom
     plot(a.cluster, a.out_prefix, a.colors.split(','), a.title, coords=not a.no_coords, mouse_symbol=a.mouse_gene,
          below=tuple(int(i) for i in a.below.split(',') if i != ''), direction=a.direction, key_left=a.key_left)
 

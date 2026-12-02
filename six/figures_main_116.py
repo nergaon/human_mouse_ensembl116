@@ -135,7 +135,7 @@ def upset(fig, spec, status, col, cls, color, title):
         ax1.text(xi, v, str(v), ha='center', va='bottom', fontsize=5)
     ax1.set_xlim(-0.6, len(combo) - 0.4)
     ax1.set_xticks([])
-    ax1.set_ylabel('Events')
+    ax1.set_ylabel('Number of events')
     ax1.set_title(title, fontsize=8)
     for yi, c in enumerate(CELLS):
         member = np.array([c in k for k in combo.index])   # only the member dots (no grey dots, user 2026-11-30)

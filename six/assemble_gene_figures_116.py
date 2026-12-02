@@ -21,9 +21,9 @@ FONT_REG = '/usr/share/fonts/liberation-sans/LiberationSans-Regular.ttf'
 A4 = (2480, 3508)
 
 # new figure name: (source of panel A, new panel B image)
-FIGURES = {   # numbering by citation order (2026-12-02): PUF60 = S8, UCKL1 = S7
-    'Figure_S8': ('/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_anova/figures/panels/PUF60_Image_2_fixed.tif', PANELS + 'PUF60_clu_86639.png'),  # mouse coordinates fixed (fix_figS4_panelA_116.py)
-    'Figure_S7': (UP + 'Image_8.TIFF', PANELS + 'UCKL1_clu_52749.png'),
+FIGURES = {   # numbering by citation order in HN9 (2026-12-02): PUF60 = S7, UCKL1 = S8
+    'Figure_S7': ('/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_anova/figures/panels/PUF60_Image_2_fixed.tif', PANELS + 'PUF60_clu_86639.png'),  # mouse coordinates fixed (fix_figS4_panelA_116.py)
+    'Figure_S8': (UP + 'Image_8.TIFF', PANELS + 'UCKL1_clu_52749.png'),
 }
 
 

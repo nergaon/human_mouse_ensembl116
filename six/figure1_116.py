@@ -114,7 +114,7 @@ def dataset_pairs_panel(ax, label='B'):
     ax.text(mx, 0.778, 'E-MTAB-5919', fontsize=8, ha='left', va='center')
     arrow(ax, (hx + 0.02, 0.79), (mx - 0.02, 0.79))
     ax.text((hx + mx) / 2, 0.772, 'iv', fontsize=9, style='italic', ha='center')
-    ax.text(0.5, 0.745, 'i: human-mouse pairs (9; effect sizes only)   ii: human-human pairs (3)   iii: mouse-mouse pairs (3)   '
+    ax.text(0.5, 0.745, 'i: human-mouse pairs (9)   ii: human-human pairs (3)   iii: mouse-mouse pairs (3)   '
             'iv: fibroblasts', fontsize=7.5, ha='center', color='#555555')
 
 
