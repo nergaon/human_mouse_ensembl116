@@ -107,7 +107,7 @@ def relabel(name, label):
 
 
 def main():
-    supp = [f'Figure_S{i}' for i in range(1, 11)]
+    supp = [f'Figure_S{i}' for i in range(1, 10)]   # S1-S9 (HN9)
     for n in supp:
         relabel(n, n.replace('_', ' '))
     subprocess.run(['pdfunite'] + [FIG + n + '.pdf' for n in supp] + [FIG + 'Supplementary_figures_HN7.pdf'], check=True)

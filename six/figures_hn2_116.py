@@ -541,8 +541,8 @@ def figure_s13(ev):
     cb = fig.colorbar(hb, cax=fig.add_subplot(sgs[3]))
     cb.set_label('junctions per bin', fontsize=6)
     cb.ax.tick_params(labelsize=5.5)
-    fig.text(0.02, 0.0, 'Figure S10', fontsize=8)
-    save(fig, 'Figure_S10')
+    fig.text(0.02, 0.0, 'Figure S9', fontsize=8)   # S10 until S9 (single pairs) was removed (user, 2026-12-02)
+    save(fig, 'Figure_S9')
 
 
 def figure_s3():
@@ -571,7 +571,7 @@ def main():
     AG.assemble_drawn('Figure_5', PANELS + 'MED17_clu_9023_A.png', PANELS + 'MED17_clu_9023.png', folder=OUT,
                       label=True)
     figure_s3()
-    figure_s12(ev)
+    # figure_s12(ev): the single dataset pairs figure was removed (user, 2026-12-02)
     figure_s13(ev)
     for f in ('tmp_src.png',):
         if os.path.exists(OUT + f):
