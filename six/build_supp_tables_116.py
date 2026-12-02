@@ -423,18 +423,39 @@ def table_s11():
         ['subset', 'cell', 'comparable', 'DS', 'splicing conserved']]
     # minor product usage: removed from the manuscript (user, 2026-11-30)
     from scipy.stats import fisher_exact
-    sh = pd.read_csv(ED + 'revision/small_shift_test.tsv', sep='\t')
-    sh = sh[sh['definition'] == 'high'].copy()
-    rows = []
-    for _, r in sh.iterrows():
-        ns, nl = int(r['small_shift_event_cells']), int(r['larger_shift_event_cells'])
-        ds = int(round(r['pct_divergent_small'] * ns / 100))
-        dl = int(round(r['pct_divergent_larger'] * nl / 100))
-        odds, p = fisher_exact([[ds, ns - ds], [dl, nl - dl]])
-        rows.append({'event type': r['event_type'], 'sites up to 6 nt apart: comparable': ns, 'sites up to 6 nt apart: DS': ds,
-                     'sites more than 6 nt apart: comparable': nl, 'sites more than 6 nt apart: DS': dl,
-                     'odds ratio': round(odds, 2), 'Fisher P': float(f'{p:.2g}')})
+    # A3SS / A5SS by the distance between the two alternative sites (event x cell type combinations in which the event
+    # is comparable): sites up to 6 nt vs more than 6 nt apart, and 3 nt apart (NAGNAG acceptors for A3SS) vs all
+    # other distances (user, 2026-12-02); counts per distance in a second sheet
+    st = pd.read_csv(ED + 'classification/event_status_by_cell.tsv', sep='\t')
+    an = pd.read_csv(ED + 'classification/events_annotation.tsv', sep='\t').set_index('cluster')
+
+    def shift_nt(r):
+        (s1, e1), (s2, e2) = [tuple(map(int, j.split('-'))) for j in r['junctions'].split(';')]
+        return abs(e1 - e2) if s1 == s2 else abs(s1 - s2)
+    an = an[an['event_type'].isin(['A3SS', 'A5SS'])]
+    an['shift_nt'] = an.apply(shift_nt, axis=1)
+    cm = st[st['status_high'] != 'not testable'].join(an[['event_type', 'shift_nt']], on='cluster', rsuffix='_a',
+                                                       how='inner')
+    cm['DS'] = cm['status_high'] == 'divergent'
+    rows, dist = [], []
+    for et in ('A3SS', 'A5SS'):
+        x = cm[cm['event_type_a'] == et] if 'event_type_a' in cm else cm[cm['event_type'] == et]
+        for lab1, lab2, m in (('up to 6 nt apart', 'more than 6 nt apart', x['shift_nt'] <= 6),
+                              ('3 nt apart' + (' (NAGNAG)' if et == 'A3SS' else ''), 'other distances',
+                               x['shift_nt'] == 3)):
+            n1, d1, n2, d2 = int(m.sum()), int(x.loc[m, 'DS'].sum()), int((~m).sum()), int(x.loc[~m, 'DS'].sum())
+            odds, p = fisher_exact([[d1, n1 - d1], [d2, n2 - d2]])
+            rows.append({'event type': et, 'sites': lab1, 'sites: comparable': n1, 'sites: DS': d1,
+                         'compared with': lab2, 'compared with: comparable': n2, 'compared with: DS': d2,
+                         'odds ratio': round(odds, 2), 'Fisher P': float(f'{p:.2g}')})
+        x = x.assign(dist=x['shift_nt'].map(lambda d: str(int(d)) if d <= 6 else '> 6'))
+        for d, g in x.groupby('dist', sort=False):
+            dist.append({'event type': et, 'distance between the sites (nt)': d, 'events': g['cluster'].nunique(),
+                         'comparable classifications': len(g), 'DS classifications': int(g['DS'].sum())})
     sheets['small_shift_A3SS_A5SS'] = pd.DataFrame(rows)
+    dd = pd.DataFrame(dist)
+    dd['_o'] = dd['distance between the sites (nt)'].map(lambda d: 99 if d == '> 6' else int(d))
+    sheets['A3SS_A5SS_by_distance'] = dd.sort_values(['event type', '_o']).drop(columns='_o')
     b = pd.read_csv(ED + 'revision/single_cell_type_divergent_breakdown.tsv', sep='\t')
     b = b[(b['definition'] == 'high') & (b['measure'] == 'high-confidence status in other cell types')]
     sheets['single_cell_type_DS'] = pd.DataFrame({
@@ -470,10 +491,14 @@ def table_s11():
                               'well-supported splice-site correspondence (identical distance between the alternative '
                               'splice sites, A3SS/A5SS, or identical skipped-exon length, SE, in human and mouse): '
                               'number of comparable, DS and splicing conserved events per immune cell type.',
-        'small_shift_A3SS_A5SS': 'Alternative 3\' (A3SS) and 5\' (A5SS) splice site events with the two splice sites '
-                                 'up to 6 nt apart vs more than 6 nt apart: number of comparable and DS event x cell '
-                                 'type combinations (each event counted in each cell type in which it is comparable), '
-                                 'odds ratio and Fisher\'s exact test P.',
+        'small_shift_A3SS_A5SS': 'Alternative 3\' (A3SS) and 5\' (A5SS) splice site events by the distance between the '
+                                 'two alternative splice sites: sites up to 6 nt apart vs more than 6 nt apart, and '
+                                 'sites 3 nt apart (for A3SS, NAGNAG acceptors) vs all other distances. Comparable and '
+                                 'DS: number of event x cell type combinations (each event counted in each immune cell '
+                                 'type in which it is comparable) in each group; odds ratio and Fisher\'s exact test P.',
+        'A3SS_A5SS_by_distance': 'Alternative 3\' (A3SS) and 5\' (A5SS) splice site events by the distance between the '
+                                 'two alternative splice sites (nt): number of events, of comparable event x cell type '
+                                 'combinations and of differentially spliced (DS) ones.',
         'single_cell_type_DS': 'Events differentially spliced in only one immune cell type: their status in each of '
                                'the other four cell types (number and % of the event x other cell type combinations).',
         'species_vs_mixed_splits': 'Number of differentially spliced events per cell type when the DS rule (' + ds_rule
