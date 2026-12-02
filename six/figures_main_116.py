@@ -389,8 +389,8 @@ def figure3(ev, jun, usage):
 def figure6(ev, status, name='Figure_6'):
     fib = ev[ev['comparison'] == 'FH_FM'].set_index('cluster')[STATUS]
     cls = status[status['status_high_low'] != 'not testable']
-    fig = plt.figure(figsize=(7.2, 3.0))
-    gs = fig.add_gridspec(1, 4, wspace=0.6)
+    fig = plt.figure(figsize=(8.8, 3.1))
+    gs = fig.add_gridspec(1, 5, wspace=0.55, width_ratios=[1, 1, 1, 1, 1.4])
 
     def bars(ax, rows, ns, colors, title, letter):
         df = pd.DataFrame(rows).reindex(columns=list(colors)).fillna(0)
@@ -399,11 +399,11 @@ def figure6(ev, status, name='Figure_6'):
             ax.bar(df.index, df[s_], bottom=bottom, color=c, width=0.75, edgecolor='white', linewidth=0.5)
             bottom += df[s_].values
         for x, n in enumerate(ns):
-            ax.text(x, 101, str(n), ha='center', va='bottom', fontsize=5)
+            ax.text(x, 101, f'{n:,}', ha='center', va='bottom', fontsize=4.5)
         ax.set_ylim(0, 108)
-        ax.set_title(title, fontsize=7)
+        ax.set_title(title, fontsize=6.5)
         ax.set_ylabel('%')
-        label(ax, letter, x=-0.35)
+        label(ax, letter, x=-0.4)
 
     def immune_to_fib(ax, klass, title, letter):  # status in fibroblasts of the events of an immune class
         rows, ns = [], []
@@ -423,10 +423,25 @@ def figure6(ev, status, name='Figure_6'):
             rows.append(c.value_counts(normalize=True).rename(CELL_LABEL[cell]) * 100)
         bars(ax, rows, ns, HC_COLORS, title, letter)
 
-    immune_to_fib(fig.add_subplot(gs[0, 0]), 'divergent', 'Immune DS:\nstatus in fibroblasts', 'A')
-    immune_to_fib(fig.add_subplot(gs[0, 1]), 'conserved', 'Immune splicing conserved:\nstatus in fibroblasts', 'B')
-    fib_to_immune(fig.add_subplot(gs[0, 2]), 'DS', 'Fibroblast DS:\nclass in immune cells', 'C')
-    fib_to_immune(fig.add_subplot(gs[0, 3]), 'equivalent', 'Fibroblast splicing conserved:\nclass in immune cells', 'D')
+    immune_to_fib(fig.add_subplot(gs[0, 0]), 'divergent', 'Immune DS:\nstatus in\nfibroblasts', 'A')
+    immune_to_fib(fig.add_subplot(gs[0, 1]), 'conserved', 'Immune splicing\nconserved: status\nin fibroblasts', 'B')
+    fib_to_immune(fig.add_subplot(gs[0, 2]), 'DS', 'Fibroblast DS:\nclass in\nimmune cells', 'C')
+    fib_to_immune(fig.add_subplot(gs[0, 3]), 'equivalent', 'Fibroblast splicing\nconserved: class\nin immune cells', 'D')
+
+    # E: status in fibroblasts by the number of immune cell types in which the event is DS (events comparable in
+    # fibroblasts and in at least one immune cell type; user, 2026-12-02)
+    t = status[status['status_high'] != 'not testable']
+    nds = (t['status_high'] == 'divergent').groupby(t['cluster']).sum()
+    f = nds.index.to_series().map(fib)
+    ok = f.notna() & (f != 'not_testable')
+    rows, ns = [], []
+    for k in range(6):
+        x = f[ok & (nds == k)]
+        ns.append(len(x))
+        rows.append(x.value_counts(normalize=True).rename(str(k)) * 100)
+    ax = fig.add_subplot(gs[0, 4])
+    bars(ax, rows, ns, STATUS_COLORS, 'Status in fibroblasts\nby number of immune\ncell types DS', 'E')
+    ax.set_xlabel('Immune cell types in which\nthe event is DS', fontsize=6)
 
     fig.legend([Patch(color=c) for c in STATUS_COLORS.values()], [f'Fibroblasts: {v}' for v in STATUS_LABEL.values()],
                loc='upper center', ncol=3, frameon=False, fontsize=6, bbox_to_anchor=(0.5, 1.12))
