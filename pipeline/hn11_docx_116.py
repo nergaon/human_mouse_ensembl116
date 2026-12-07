@@ -95,6 +95,8 @@ TEXT = [
     ('(32 of the 34 events differentially spliced in four or five immune cell types', '(31 of the 33 events differentially spliced in four or five immune cell types'),
     ('not differentially spliced in any immune cell type; Table S10)', 'not differentially spliced in any immune cell type; Table S8)'),
     # Discussion
+    ('not only between their immune systems, as previously shown for tissues [ref].',
+     'not only between their immune systems, as previously shown for tissues (69, 70).'),
     ('We identified 6,344 orthologous alternative splicing events that are expressed in immune cells. In each cell type, 118-157 events',
      'We identified 6,368 orthologous alternative splicing events that are expressed in immune cells. In each cell type, 117-155 events'),
     ('Accordingly, 22-45% and 5-39% of the comparable events', 'Accordingly, 22-45% and 5-40% of the comparable events'),
@@ -102,10 +104,29 @@ TEXT = [
      'at most 6-16 differentially spliced events per cell type, compared with 117-155 for the human-mouse split, an estimated false discovery rate of less than 10% (Table S9)'),
     ('(55 of 429 vs 24 of 1,270 comparable classifications', '(55 of 434 vs 26 of 1,275 comparable classifications'),
     ('(9 of 155 vs 31 of 540, P = 1.0)', '(9 of 155 vs 31 of 536, P = 1.0)'),
+    # NAGNAG = tandem acceptors 3 nt apart; 6-nt shifts are not NAGNAG (5 of 51 events have a middle AG) (user, 2026-12-07)
+    ("AG dinucleotides that are separated by one or four nucleotide, like in SRRT, may serve as alternative 3' splice "
+     "sites that are 3 or 6 nucleotides apart, respectively. Those cases are termed NAGNAG events",
+     "AG dinucleotides that are separated by one nucleotide, like in SRRT, may serve as alternative 3' splice "
+     "sites that are three nucleotides apart. Those cases are termed NAGNAG acceptors"),
+    ('selection between NAGNAG acceptors differs between human and mouse..',
+     'selection between NAGNAG acceptors differs between human and mouse.'),
     ('Splicing conservation between human and mouse could be demonstrated for 435 events in 388 genes.',
      'Splicing conservation between human and mouse could be demonstrated for 436 events in 388 genes.'),
     ('exon 5 skipping in PUF60 (Figure S5)', 'exon 5 skipping in PUF60 (Figure S6)'),
     ('only 6,344 alternative splicing events were covered', 'only 6,368 alternative splicing events were covered'),
+    # SRSF7 example replaced by ADGRE5, a domain change (user, 2026-12-07; DOMAS + Pfam/UniProt; exon PSI by dataset)
+    ("For example, SRSF7 carries four orthologous alternative splicing events – a skipped exon, an alternative 3' splice "
+     "site and two complex events; one complex event is differentially spliced in all five immune cell types and in "
+     "fibroblasts.",
+     "For example, ADGRE5 (CD97), an adhesion receptor of leukocytes that binds CD55 (71), carries two comparable "
+     "orthologous skipped exons. One is inconclusive in all five immune cell types, whereas the other, which encodes an "
+     "entire EGF-like domain (EGF-like domain 4 in human and 3 in mouse), is differentially spliced in four immune cell "
+     "types: it is included in 6-22% of the ADGRE5 transcripts in the human datasets and in 24-74% in the mouse "
+     "datasets. The EGF-like domains determine the ligand binding of CD97: isoforms with fewer EGF-like domains bind "
+     "CD55 with higher affinity (72), and only the largest human isoform, which includes EGF-like domain 4, binds "
+     "chondroitin sulfate (73). The species difference in the use of this exon may therefore affect the ligand binding "
+     "of CD97 on immune cells.", True),
     ('Of the 2,436 genes that contain one of the 3,844 comparable alternative splicing events, 926 genes carry',
      'Of the 2,447 genes that contain one of the 3,865 comparable alternative splicing events, 931 genes carry'),
     # Limitations
@@ -187,6 +208,18 @@ NEW_REFS = [
     'doi: 10.1016/j.immuni.2025.02.012.',
     '(68) Liu Z, Wang H, Li Z, Dress RJ, Zhu Y, Zhang S, et al. Dendritic cell type 3 arises from Ly6C+ monocyte-dendritic '
     'cell progenitors. Immunity (2023) 56:1761–1777.e6. doi: 10.1016/j.immuni.2023.07.001.',
+    '(69) Barbosa-Morais NL, Irimia M, Pan Q, Xiong HY, Gueroussov S, Lee LJ, et al. The evolutionary landscape of '
+    'alternative splicing in vertebrate species. Science (2012) 338:1587–1593. doi: 10.1126/science.1230612.',
+    '(70) Merkin J, Russell C, Chen P, Burge CB. Evolutionary dynamics of gene and isoform regulation in mammalian '
+    'tissues. Science (2012) 338:1593–1599. doi: 10.1126/science.1228186.',
+    '(71) Hamann J, Vogel B, van Schijndel GM, van Lier RA. The seven-span transmembrane receptor CD97 has a cellular '
+    'ligand (CD55, DAF). J Exp Med (1996) 184:1185–1189. doi: 10.1084/jem.184.3.1185.',
+    '(72) Hamann J, Stortelers C, Kiss-Toth E, Vogel B, Eichler W, van Lier RA. Characterization of the CD55 (DAF)-binding '
+    'site on the seven-span transmembrane receptor CD97. Eur J Immunol (1998) 28:1701–1707. '
+    'doi: 10.1002/(SICI)1521-4141(199805)28:05<1701::AID-IMMU1701>3.0.CO;2-2.',
+    '(73) Kwakkenbos MJ, Pouwels W, Matmati M, Stacey M, Lin HH, Gordon S, et al. Expression of the largest CD97 and EMR2 '
+    'isoforms on leukocytes facilitates a specific interaction with chondroitin sulfate on B cells. J Leukoc Biol (2005) '
+    '77:112–119. doi: 10.1189/jlb.0704402.',
 ]
 
 # ---------------------------------------------------------------- references renumbered by first citation (user, 2026-12-07)
