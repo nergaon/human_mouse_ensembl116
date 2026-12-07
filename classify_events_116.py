@@ -2,10 +2,15 @@
 """
 Event annotation and human-mouse classification with confidence levels (revision).
 
-Per AS event (LeafCutter cluster): gene, event type (skipped exon / alternative 3' or 5' splice
-site / complex), human and orthologous mouse coordinates, and whether the splice-site
-correspondence is well supported (A3/A5: identical distance between the alternative sites in
+Per AS event (LeafCutter cluster): gene, event type, human and orthologous mouse coordinates, and whether the
+splice-site correspondence is well supported (A3/A5: identical distance between the alternative sites in
 both species; skipped exon: identical exon length).
+Event types (human Ensembl 116 annotation, all transcripts of the gene):
+  SE        three junctions: inclusion, inclusion, skipping
+  A3SS/A5SS two junctions sharing one end, alternative sites on the same exon (an annotated exon contains both)
+  AFE/ALE   two junctions sharing one end, alternative sites on different exons, one of which is a first (AFE) or
+            last (ALE) exon of an annotated transcript (alternative first / last exon)
+  complex   all other events (including two-junction events with alternative internal exons)
 
 Per cell type, from the comparison statuses of effect_size_analysis.py
 (DS = p.adjust <= 0.05 and max|dPSI| >= 0.1; equivalent = every junction's 90% CI of dPSI within +-0.1):
@@ -41,25 +46,47 @@ STATUS = 'status_m0.1'  # DS, or equivalent within +-0.1
 LEVELS = ('high', 'high_low')
 
 
-def gene_strands():
-    strands = {}
+def gene_annotation():
+    """Strand per gene and, per gene, its exons (start, end, first exon, last exon) from all transcripts."""
+    strands, exons, n_exons = {}, {}, {}
+    rows = []
     with gzip.open(GTF_H, 'rt') as f:
         for line in f:
-            if line[0] != '#':
-                p = line.split('\t', 9)
-                if p[2] == 'gene':
-                    strands[re.search(r'gene_id "([^"]+)"', p[8]).group(1)] = p[6]
-    return strands
+            if line[0] == '#':
+                continue
+            p = line.split('\t', 9)
+            if p[2] == 'gene':
+                strands[re.search(r'gene_id "([^"]+)"', p[8]).group(1)] = p[6]
+            elif p[2] == 'exon':
+                g = re.search(r'gene_id "([^"]+)"', p[8]).group(1)
+                t = re.search(r'transcript_id "([^"]+)"', p[8]).group(1)
+                n = int(re.search(r'exon_number "(\d+)"', p[8]).group(1))
+                rows.append((g, t, int(p[3]), int(p[4]), n))
+                n_exons[t] = max(n_exons.get(t, 0), n)
+    for g, t, st, en, n in rows:
+        exons.setdefault(g, set()).add((st, en, n == 1, n == n_exons[t]))
+    return strands, exons
 
 
-def event_type(junctions, strand):
-    """junctions: list of (start, end) with start < end, human coordinates."""
+def event_type(junctions, strand, exons=()):
+    """junctions: list of (start, end) with start < end, human coordinates (start = last base of the left exon,
+    end = first base of the right exon); exons: (start, end, is_first, is_last) of the gene."""
     if len(junctions) == 2:
         (s1, e1), (s2, e2) = junctions
-        if s1 == s2:
-            return 'A3SS' if strand == '+' else 'A5SS'
-        if e1 == e2:
-            return 'A5SS' if strand == '+' else 'A3SS'
+        if s1 == s2 or e1 == e2:
+            left = e1 == e2                          # alternative sites at the ends of the left exons
+            x, y = sorted((s1, s2) if left else (e1, e2))
+            if not exons or any(st <= x and en >= y for st, en, _, _ in exons):
+                if left:
+                    return 'A5SS' if strand == '+' else 'A3SS'
+                return 'A3SS' if strand == '+' else 'A5SS'
+            alt = [ex for ex in exons if (ex[1] if left else ex[0]) in (x, y)]
+            upstream = left == (strand == '+')       # the alternative exons are 5' of the shared exon
+            if upstream and any(ex[2] for ex in alt):
+                return 'AFE'
+            if not upstream and any(ex[3] for ex in alt):
+                return 'ALE'
+            return 'complex'
     if len(junctions) == 3:
         js = sorted(junctions)
         long_ = max(js, key=lambda j: j[1] - j[0])
@@ -97,8 +124,7 @@ def annotate(variant):
     counts = pd.read_csv(BASE + f'events/{variant}/AS_clusters_value.txt', sep='\t', index_col=0, usecols=[0])
     points = pd.read_csv(BASE + f'orthology/unique_points_116_{variant}.txt', sep='\t', index_col=0)
     by_pos = points.set_index('position_h')
-    h2m = {int(p.split(':')[1]): int(q.split(':')[1]) for p, q in zip(points['position_h'], points['position_m'])}
-    strands = gene_strands()
+    strands, gene_exons = gene_annotation()
     rows = []
     jun = pd.Series(counts.index).str.split(':', expand=True)
     jun.columns = ['chrom', 'start', 'end', 'cluster']
@@ -107,10 +133,12 @@ def annotate(variant):
         js = [(int(s), int(e)) for s, e in zip(g['start'], g['end'])]
         pos = [f'{chrom}:{p}' for j in js for p in j]
         hit = by_pos.reindex(pos).dropna(subset=['ensembl'])
+        # per cluster, from its own boundaries (a position alone is not unique across chromosomes)
+        h2m = {int(h.split(':')[1]): int(m.split(':')[1]) for h, m in zip(hit.index, hit['position_m'])}
         ensembl = hit['ensembl'].mode().iloc[0] if len(hit) else ''
         symbol = hit.loc[hit['ensembl'] == ensembl, 'symbol'].iloc[0] if len(hit) else ''
         strand = strands.get(ensembl, '+')
-        et = event_type(js, strand)
+        et = event_type(js, strand, gene_exons.get(ensembl, set()))
         rows.append(dict(cluster=cluster, chrom=chrom, start=min(j[0] for j in js), end=max(j[1] for j in js),
                          strand=strand, ensembl=ensembl, symbol=symbol, n_junctions=len(js), event_type=et,
                          junctions=';'.join(f'{s}-{e}' for s, e in js),

@@ -6,6 +6,8 @@ events in each dataset pair (figure_pair_status_116.py).
 Output: ensembl116/revision_separation/candidate_figures/Candidate_figures_methods.docx
 """
 import numpy as np
+import re
+
 import pandas as pd
 from docx import Document
 from docx.shared import Inches, Pt
@@ -14,7 +16,8 @@ from docx_style_116 import apply_style, finalize
 
 D = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_separation/candidate_figures/'
 OUTNAME = 'Candidate_figures_methods.docx'
-SETS = [('all', 'All junctions'), ('one', 'One junction per event'), ('common', 'Junctions in all 104 samples')]
+SETS = [('all', 'All junctions'), ('one', 'One junction per event'), ('common', 'Junctions in all 104 samples'),
+        ('ds', 'One junction per DS event')]
 
 
 def n_info(mode):
@@ -206,7 +209,7 @@ def pair_section(doc):
 def main():
     s = pd.read_csv(D + 'sample_psi_correlation_summary.tsv', sep='\t', index_col=0)
     r = {m: pd.read_csv(D + f'sample_psi_correlation_{m}.tsv', sep='\t', index_col=0) for m, _ in SETS}
-    total = {'all': 13049, 'one': 4569, 'common': 924}
+    total = {'all': 13049, 'one': 4569, 'common': 924, 'ds': 1307}
     info = {m: n_info(m) for m, _ in SETS}
     lo = {m: r[m].to_numpy().min() for m, _ in SETS}
 
@@ -226,7 +229,7 @@ def main():
         '(cluster), calculated only when the event had at least 20 junction-spanning reads in that sample, as in '
         'the classification of the events; otherwise the PSI was missing. Unlike the classification, PSI values '
         'were not averaged over the samples of a dataset: every sample is a row and a column of the matrix.',
-        'Junction sets. The correlation was calculated with three sets of junctions. (1) All junctions: every '
+        'Junction sets. The correlation was calculated with four sets of junctions. (1) All junctions: every '
         f'junction of every event ({total["all"]:,} junctions with a PSI in at least one sample). Each pair of '
         'samples was compared on the junctions that have a PSI in both samples (pairwise-complete), so that the '
         'junctions differ between pairs; in this set, the junctions of the same event are not independent (for an '
@@ -238,24 +241,41 @@ def main():
         'gives each event the same weight. (3) Junctions in all samples: the junctions with a PSI in all 104 samples '
         f'({total["common"]:,} junctions), so that all pairs are compared on the same junctions; these junctions are '
         'in highly expressed genes and include many events dominated by one isoform, with PSI values near 0 or 1, '
-        'which increases the correlations.',
+        'which increases the correlations. (4) One junction per differentially spliced event: the '
+        f'{total["ds"]:,} events that were differentially spliced (DS; five-dataset separation, gap ≥0.1) in at '
+        'least one cell type. For each event, one junction was chosen and used in all cell types: the junction with '
+        'the highest |ΔPSI| (mean PSI of H1, H2 and H3 minus mean PSI of M1 and M2) in a cell type where the event '
+        'was DS with high confidence (gap ≥0.2; 626 events), or, if the event was not DS with high confidence in '
+        'any cell type, in a cell type where it was DS (681 events); pairwise-complete. Because these junctions '
+        'were chosen for their human-mouse difference, this set shows the species separation at its strongest and '
+        'is not an unbiased estimate of the human-mouse correlation.',
         'Correlation. For each pair of samples, the Pearson correlation coefficient (r) of the junction PSI values '
         'was calculated over the junctions of the set with a PSI in both samples (at least 100 junctions were '
         'required). The number of junctions per pair was median '
         f'{info["all"][1]:,} (range {info["all"][2]:,}-{info["all"][3]:,}) for all junctions, '
-        f'{info["one"][1]:,} ({info["one"][2]:,}-{info["one"][3]:,}) for one junction per event, and '
-        f'{total["common"]:,} for every pair with the junctions in all samples.',
-        'Ordering of the samples. The samples were grouped by dataset and cell type (25 groups), and the replicates '
-        'of each group were kept next to each other. The groups were ordered by average-linkage hierarchical '
-        'clustering, with the distance between two groups defined as 1 minus the mean r over all pairs of their '
-        'samples (dendrogram above the matrix). Within each group, the samples were ordered by average-linkage '
-        'clustering of 1 - r of the group. White lines separate the groups. The bars above the matrix show the '
+        f'{info["one"][1]:,} ({info["one"][2]:,}-{info["one"][3]:,}) for one junction per event, '
+        f'{total["common"]:,} for every pair with the junctions in all samples, and '
+        f'{info["ds"][1]:,} ({info["ds"][2]:,}-{info["ds"][3]:,}) for one junction per DS event.',
+        'Ordering of the samples. The samples were sorted, not clustered: by dataset (H1, H2, H3, M1, M2), then by '
+        'cell type in the same order in every dataset (CD4 T, CD8 T, B, NK, monocytes), and then by sample name, so '
+        'that the replicates of each dataset and cell type (25 groups) are next to each other. With a fixed order, '
+        'a cell-type effect that is shared between datasets appears as the same pattern (a brighter diagonal) in '
+        'every block of two datasets. Thick white lines separate the datasets and thin gray lines the cell types. The bars above the matrix show the '
         'species, the dataset and the cell type of each sample. The color scale of each matrix starts at its lowest '
-        f'r (0.54, 0.49 and 0.80 for the three sets), so that colors are not comparable between the three figures.',
+        f'r ({lo["all"]:.2f}, {lo["one"]:.2f}, {lo["common"]:.2f} and {lo["ds"]:.2f} for the four sets), so that colors are not comparable between the four figures.',
         'Summary. For each junction set, the median r was calculated over the pairs of samples of each type: same '
         'dataset and same cell type (replicates), same dataset and different cell type, same species and different '
-        'dataset, and human vs mouse; and for each pair of datasets (Table 1).',
-        'Software. Python 3.11 with pandas (pairwise-complete Pearson correlation), SciPy (hierarchical clustering) '
+        'dataset, and human vs mouse, the last two also separately for pairs of the same and of different cell '
+        'types; and for each pair of datasets (Table 1).',
+        'Cell-type effect. For pairs of samples from two datasets (same species, or human vs mouse), the '
+        'cell-type effect was the mean r of the pairs with the same cell type minus the mean r of the pairs with '
+        'different cell types, calculated for each pair of datasets and averaged over the pairs of datasets, so '
+        'that differences between datasets do not affect it. Its P value was calculated by 1,000 permutations of '
+        'the cell-type labels between the five groups of each dataset (the replicates of a group keep the same '
+        'label), separately in each dataset; P = (1 + number of permutations with an effect at least as large as '
+        'the observed) / 1,001. For pairs within a dataset, the same-cell-type pairs are the replicates, so the '
+        'difference is given without a P value.',
+        'Software. Python 3.11 with pandas (pairwise-complete Pearson correlation), NumPy (permutations) '
         'and matplotlib. Script: figure_sample_correlation_116.py.',
     ]
     for p in paras:
@@ -266,8 +286,7 @@ def main():
 
     doc.add_heading('Results (brief)', level=3)
     doc.add_paragraph(
-        'With all three junction sets, the samples were separated first by species and then by dataset; the cell '
-        'types were ordered within each dataset. The median r between replicates of the same dataset and cell type '
+        'With all four junction sets, the correlation depended mainly on the species and then on the dataset. The median r between replicates of the same dataset and cell type '
         f'({s.loc["same dataset, same cell type", "one"]:.2f} with one junction per event) was only slightly higher '
         f'than between cell types of the same dataset ({s.loc["same dataset, other cell type", "one"]:.2f}), higher '
         f'than between datasets of the same species ({s.loc["same species, other dataset", "one"]:.2f}), which in '
@@ -278,15 +297,41 @@ def main():
         'coverage of H3 (a median of 6,097 junctions with a PSI per sample, compared with 8,886-11,887 in the other '
         'datasets), but more with the other human datasets '
         f'({s.loc["H1-H3", "one"]:.2f} and {s.loc["H2-H3", "one"]:.2f}) than with the mouse datasets '
-        f'({s.loc["H3-M2", "one"]:.2f}-{s.loc["H3-M1", "one"]:.2f}). The pattern was the same with the three junction sets '
+        f'({s.loc["H3-M2", "one"]:.2f}-{s.loc["H3-M1", "one"]:.2f}). The pattern was the same with the first three junction sets '
         '(H1-M1 was as high as H1-H3 in all three); removing the redundant junctions lowered r by 0.01-0.06, and restricting to the '
-        'junctions in all samples raised r in all pairs.')
+        'junctions in all samples raised r in all pairs. With one junction per DS event, the human-mouse '
+        f'correlation dropped to {s.loc["human vs mouse", "ds"]:.2f} (H1-M1 {s.loc["H1-M1", "ds"]:.2f}, '
+        f'H2-M2 {s.loc["H2-M2", "ds"]:.2f}), whereas the correlations within a dataset stayed high '
+        f'({s.loc["same dataset, same cell type", "ds"]:.2f} between replicates) and between datasets of the same '
+        f'species decreased less ({s.loc["same species, other dataset", "ds"]:.2f}; M1-M2 '
+        f'{s.loc["M1-M2", "ds"]:.2f}, H1-H3 {s.loc["H1-H3", "ds"]:.2f}).')
+    e = lambda k, m: s.loc[f'{k}: cell-type effect (r same - r other)', m]
+    pv = lambda k, m: s.loc[f'{k}: cell-type effect P', m]
+    sp, hm = 'same species, other dataset', 'human vs mouse'
+    doc.add_paragraph(
+        'Cell-type effect. A weak cell-type '
+        'effect was found: within a dataset, samples of the same cell type (replicates) correlated more than '
+        f'samples of different cell types (by {e("same dataset", "one"):.3f} with one junction per event). Between '
+        'datasets of the same species, samples of the same cell type correlated slightly more than samples of '
+        f'different cell types (by {e(sp, "one"):.3f}, P = {pv(sp, "one"):.3f}; {e(sp, "all"):.3f}, '
+        f'{e(sp, "common"):.3f} and {e(sp, "ds"):.3f} with the other sets, P ≤ {max(pv(sp, m) for m, _ in SETS):.3f}). '
+        'Between human and mouse, the cell-type effect was even smaller '
+        f'({e(hm, "one"):.3f}, P = {pv(hm, "one"):.3f}; {e(hm, "all"):.3f}, P = {pv(hm, "all"):.3f} with all '
+        f'junctions; {e(hm, "common"):.3f}, P = {pv(hm, "common"):.2f} with the junctions in all samples; '
+        f'{e(hm, "ds"):.3f}, P = {pv(hm, "ds"):.2f} with one junction per DS event). Thus, the cell type has a '
+        'small effect on junction usage that is shared between datasets and, more weakly, between species, but it '
+        'is much smaller than the dataset and species effects.')
 
     doc.add_paragraph().add_run('Table 1. Median Pearson r of junction PSI by type of sample pair and by pair of '
-                                'datasets, for the three junction sets.').bold = True
-    rows = [i for i in ['same dataset, same cell type', 'same dataset, other cell type', 'same species, other dataset',
-                        'human vs mouse'] + [x for x in s.index if '-' in x]]
-    t = doc.add_table(rows=1, cols=4)
+                                'datasets, for the four junction sets. Last rows: cell-type effect (mean r of same-cell-type pairs minus '
+                                'mean r of other-cell-type pairs, averaged over the pairs of datasets) and its '
+                                'permutation P value.').bold = True
+    kinds = ['same dataset, same cell type', 'same dataset, other cell type', 'same species, other dataset',
+             'same species, other dataset, same cell type', 'same species, other dataset, other cell type',
+             'human vs mouse', 'human vs mouse, same cell type', 'human vs mouse, other cell type']
+    effect = [x for x in s.index if 'cell-type effect' in x]
+    rows = kinds + [x for x in s.index if re.fullmatch(r'[HM]\d-[HM]\d', x)] + effect
+    t = doc.add_table(rows=1, cols=1 + len(SETS))
     t.style = 'Table Grid'
     for c, h in zip(t.rows[0].cells, ['Sample pairs'] + [lab for _, lab in SETS]):
         c.text = h
@@ -295,7 +340,7 @@ def main():
         cells = t.add_row().cells
         cells[0].text = i[0].upper() + i[1:] if not i[0].isupper() else i
         for k, (m, _) in enumerate(SETS):
-            cells[k + 1].text = f'{s.loc[i, m]:.2f}'
+            cells[k + 1].text = f'{s.loc[i, m]:.3f}' if 'cell-type effect' in i else f'{s.loc[i, m]:.2f}'
     for row in t.rows:
         for c in row.cells:
             for par in c.paragraphs:
@@ -306,9 +351,9 @@ def main():
     common = ('Each row and column is one of the 104 immune-cell samples of the five datasets (H1, H2, H3, M1, M2); '
               'each cell is the Pearson correlation coefficient (r) between the junction PSI values of two samples '
               '(PSI calculated in each sample for events with at least 20 junction-spanning reads). Replicates of '
-              'the same dataset and cell type are kept together and separated by white lines; the groups are ordered '
-              'by hierarchical clustering of their mean correlation (dendrogram, average linkage, distance 1 - r), '
-              'and the samples within a group by clustering of their own correlations. Bars above the matrix: '
+              'the same dataset and cell type are kept together. Samples are sorted (not clustered) by dataset, then '
+              'by cell type in the same order in every dataset, then by sample name; thick white lines separate the '
+              'datasets and thin gray lines the cell types. Bars above the matrix: '
               'species, dataset and cell type (T4, CD4 T cells; T8, CD8 T cells; B, B cells; NK, NK cells; Mo, '
               'monocytes). ')
     legends = {
@@ -318,11 +363,17 @@ def main():
                f'of samples is compared on the events with a PSI in both samples (median {info["one"][1]:,} per pair).',
         'common': f'Only the {total["common"]:,} junctions with a PSI in all 104 samples, so that all pairs are '
                   'compared on the same junctions.',
+        'ds': f'One junction per event for the {total["ds"]:,} events differentially spliced (DS) in at least one '
+              'cell type: the junction with the highest |ΔPSI| (mean human minus mean mouse dataset PSI) in a cell '
+              'type where the event is DS with high confidence, otherwise in a cell type where it is DS; the same '
+              'junction is used in all cell types. Each pair of samples is compared on the events with a PSI in '
+              f'both samples (median {info["ds"][1]:,} per pair). The junctions were selected for their human-mouse '
+              'difference.',
     }
     for k, (m, lab) in enumerate(SETS):
         doc.add_picture(D + f'Figure_sample_correlation_{m}.png', width=Inches(6.0))
         par = doc.add_paragraph()
-        par.add_run(f'Figure {"ABC"[k]}. Correlation of junction PSI between samples: {lab.lower()}. ').bold = True
+        par.add_run(f'Figure {"ABCD"[k]}. Correlation of junction PSI between samples: {lab.lower()}. ').bold = True
         par.add_run(common + legends[m] + f' The color scale starts at the lowest r ({lo[m]:.2f}).')
 
     split_section(doc)

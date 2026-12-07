@@ -126,7 +126,7 @@ def draw_track(ax, y, exons, juncs, colors, name, coords=None):
     return width
 
 
-def plot(cluster, out, colors, title, coords=True):
+def plot(cluster, out, colors, title, coords=True, mouse_symbol=None):
     pts = pd.read_csv(B + 'orthology/unique_points_116_id50.txt', sep='\t', index_col=0)
     h2m = dict(zip(pts['position_h'], pts['position_m']))
     jh = junctions(cluster)
@@ -136,7 +136,8 @@ def plot(cluster, out, colors, title, coords=True):
     lab_h = (f'Human GRCh38 {chr_h}', [fmt(int(s), int(e)) for _, s, e in jh])
     lab_m = (f'Mouse GRCm39 {chr_m}', [fmt(s, e) for s, e in jm])
     jh = [(int(s), int(e)) for _, s, e in jh]
-    gene = pts.loc[pts['position_h'] == f'{junctions(cluster)[0][0]}:{jh[0][0]}', 'ensembl'].iloc[0]
+    row = pts.loc[pts['position_h'] == f'{junctions(cluster)[0][0]}:{jh[0][0]}'].iloc[0]
+    gene, symbol = row['ensembl'], row['symbol']
     pairs = pd.read_csv(B + 'orthology/exon_pairs_116.tsv', sep='\t')
     pairs = pairs[pairs['ensembl'] == gene]
     fig, ax = plt.subplots(figsize=(10.0 if coords else 8.5, 2.6))
@@ -144,7 +145,8 @@ def plot(cluster, out, colors, title, coords=True):
     for y, sp, jj, lab in ((1.7, 'h', jh, lab_h), (0.0, 'm', jm, lab_m)):
         ends = {p for j in jj for p in j}
         ex, _ = species_exons(pairs, sp, ends)
-        widths.append(draw_track(ax, y, ex, jj, colors, 'Human' if sp == 'h' else 'Mouse', lab if coords else None))
+        name = f'Human {symbol}' if sp == 'h' else f'Mouse {mouse_symbol or symbol.capitalize()}'   # as in Figure 4
+        widths.append(draw_track(ax, y, ex, jj, colors, name, lab if coords else None))
     ax.set_xlim(-1.6, max(widths) + (2.9 if coords else 0.5))
     ax.set_ylim(-0.95, 3.0)
     ax.axis('off')
@@ -162,8 +164,9 @@ def main():
     ap.add_argument('--colors', required=True)
     ap.add_argument('--title')
     ap.add_argument('--no-coords', action='store_true', help='omit the junction coordinates')
+    ap.add_argument('--mouse-gene', help='mouse gene symbol (default: human symbol capitalised)')
     a = ap.parse_args()
-    plot(a.cluster, a.out_prefix, a.colors.split(','), a.title, coords=not a.no_coords)
+    plot(a.cluster, a.out_prefix, a.colors.split(','), a.title, coords=not a.no_coords, mouse_symbol=a.mouse_gene)
 
 
 if __name__ == '__main__':

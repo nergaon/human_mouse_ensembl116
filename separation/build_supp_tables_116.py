@@ -4,16 +4,17 @@ Supplementary tables (Excel) for the revised manuscript, from the Ensembl 116 / 
 (orthology sensitivity tables also use id70, id80 and id50_rbh).
 
   Table_S1  orthology map per identity cutoff
-  Table_S7  junction-level LeafCutter results, one sheet per comparison
-  Table_S8  differential splicing output of every comparison x cell type
-  Table_S9  high- and low-confidence counts
-  Table_S10  event status per cell type (confidence level) and in fibroblasts
-  Table_S11 enrichment of high-confidence DS-only / equivalent-only genes, with coverage check
-  Table_S5 sensitivity analyses (orthology cutoff, dPSI cutoff, common events, splice-site
-            correspondence, matched populations)
-  Table_S6 coverage bias model
+  Table_S8  junction-level LeafCutter results, one sheet per comparison
+  Table_S9  differential splicing output of every comparison x cell type
+  Table_S10  high- and low-confidence counts
+  Table_S11  event status per cell type (confidence level) and in fibroblasts
+  Table_S12 enrichment of high-confidence DS-only / equivalent-only genes, with coverage check
+  Table_S6 sensitivity analyses (orthology cutoff, dPSI cutoff, common events, splice-site
+            correspondence)
+  Table_S7 coverage bias model
 Output: ensembl116/revision_separation/supplementary/
 """
+import itertools
 import os
 import re
 import shutil
@@ -112,7 +113,7 @@ def table_s5(points, ann):
     rank_m = dict(zip(points['position_h'], points['rank_m']))
     sheets = {}
     # only the pairs of the article (matched_ pairwise LeafCutter runs are not reported; the matched populations are
-    # analysed by the five-dataset classification, Table S5)
+    # analysed by the five-dataset classification, Table S6)
     for subset in ('original',):
         for pair in sorted(os.listdir(ED + f'leafcutter/{subset}')):
             rows = None
@@ -151,19 +152,23 @@ def table_s5(points, ann):
                 index=rows.index)
             sheets[('matched_' if subset == 'matched' else '') + pair] = pd.concat([first, rows], axis=1)
     sheets = {'summary': pair_summary(ann), **sheets}
-    write('Table_S7', 'Supplementary Table S7: Junction-level LeafCutter differential splicing results',
+    write('Table_S8', 'Supplementary Table S8: Junction-level LeafCutter differential splicing results',
           'Sheet summary: one row per junction of the events testable in at least one cell type. For each cell type: '
           'PSI of the junction in each dataset (mean over the samples of the dataset; junction reads / event reads, '
           'samples with >= 20 event reads), gap = human-mouse separation of the junction (lowest human minus highest '
           'mouse PSI, or lowest mouse minus highest human, whichever is larger; negative = the species overlap), and the '
           'status of the event in that cell type (Table 1; DS = differentially spliced, equivalent, inconclusive or '
-          'not testable; high and low confidence combined). An event is differentially spliced when the gap of at least '
+          'not testable; high and low confidence combined), and the splits of the five datasets into three and two that '
+          'mix the species and separate the event as well (number with an event gap >= 0.1 and >= 0.2 of the nine, '
+          'and the splits with gap >= 0.1 with their gap; an event separated only by human vs mouse is the most '
+          'reliable). An event is differentially spliced when the gap of at least '
           'one junction is >= 0.1 (high confidence >= 0.2), and equivalent when the PSI range of every junction is '
           '<= 0.1 (high confidence <= 0.05). Empty = not testable in that cell type. '
-          'Other sheets: one sheet per comparison (dataset labels as in Table S3). PSI = LeafCutter fitted junction usage per group; p.adjust is per event (cluster). SE = '
-          'skipped exon; A3SS / A5SS = alternative 3\' / 5\' splice site; well-supported splice-site correspondence: '
+          'Other sheets: one sheet per comparison (dataset labels as in Table S4). PSI = LeafCutter fitted junction usage per group; p.adjust is per event (cluster). SE = '
+          'skipped exon; A3SS / A5SS = alternative 3\' / 5\' splice site (both sites on one exon); AFE / ALE = '
+          'alternative first / last exon; well-supported splice-site correspondence: '
           'identical distance between the alternative sites (A3SS/A5SS) or identical skipped-exon length (SE) in '
-          'human and mouse (empty for complex events). Exon ranks: rank, in the Ensembl canonical transcript, of the exon '
+          'human and mouse (empty for AFE, ALE and complex events). Exon ranks: rank, in the Ensembl canonical transcript, of the exon '
           'whose boundary is at the junction start and end coordinates (start = lower genomic coordinate, so for '
           'minus-strand genes the start is the downstream exon); Last = last exon; * = exon not in the canonical '
           'transcript.', sheets)
@@ -189,6 +194,18 @@ def pair_summary(ann):
     j['cluster'] = j.index.str.split(':').str[3]
     for cell in CELLS:
         j.insert(j.columns.get_loc(f'{cell} gap') + 1, f'{cell} status', j['cluster'].map(st[cell]))
+        # the nine splits that mix the species: event gap (max over junctions) of each, listed when >= 0.1
+        psi, clu = cs.dataset_psi(counts, design, cell)
+        g = pd.DataFrame({s: cs.gap(psi, s).groupby(clu).max() for s in itertools.combinations(cs.DATASETS, 3)
+                          if s != cs.HUMAN})
+        name = {s: ' '.join(s) + ' vs ' + ' '.join(d for d in cs.DATASETS if d not in s) for s in g.columns}
+        n_low, n_high = g.ge(cs.GAP_LOW).sum(axis=1), g.ge(cs.GAP_HIGH).sum(axis=1)
+        listed = g.apply(lambda r: '; '.join(f'{name[s]} ({v:.2f})' for s, v in r.sort_values(ascending=False).items()
+                                             if v >= cs.GAP_LOW), axis=1)
+        k = j.columns.get_loc(f'{cell} status') + 1
+        j.insert(k, f'{cell} mixed splits gap>=0.1', j['cluster'].map(n_low))
+        j.insert(k + 1, f'{cell} mixed splits gap>=0.2', j['cluster'].map(n_high))
+        j.insert(k + 2, f'{cell} mixed splits separating the event', j['cluster'].map(listed))
     info = ann.set_index('cluster').loc[j['cluster']]
     parts = j.index.to_series().str.split(':', expand=True)
     first = pd.DataFrame({'Alternative splicing event ID': parts[0] + ':' + parts[3],
@@ -206,13 +223,13 @@ def pair_summary(ann):
 def table_s7():
     s = pd.read_csv(ED + 'effects/comparison_summary.tsv', sep='\t')
     s['kind'] = s['comparison'].map(kind)
-    # matched pairs were replaced by the five-dataset classification (Table S5)
+    # matched pairs were replaced by the five-dataset classification (Table S6)
     s = s[~s['comparison'].str.startswith('matched_')].copy()
     s = s.rename(columns={'testable': 'testable events', 'pct_DS': '% differentially spliced',
                           'pct_equivalent_m0.025': '% equivalent (+-0.025)', 'pct_equivalent_m0.05': '% equivalent (+-0.05)',
                           'pct_equivalent_m0.1': '% equivalent (+-0.1)', 'median_max_abs_dpsi': 'median event max|dPSI|',
                           'pearson': 'Pearson r of junction PSI'})
-    write('Table_S8', 'Supplementary Table S8: Differential splicing output of all comparisons',
+    write('Table_S9', 'Supplementary Table S9: Differential splicing output of all comparisons',
           'Differentially spliced: p.adjust <= 0.05 and max|dPSI| >= 0.1; equivalent: 90% confidence interval of every '
           'junction dPSI within the margin (two one-sided tests at 0.05); testable = enough covered samples. '
           'Human-mouse pairs (Figure 2C) are a step before the classification of the events from all five datasets '
@@ -225,7 +242,7 @@ def table_s8():
     s.columns = [c.replace('high_low_', 'high + low: ').replace('high_', 'high: ').replace('divergent', 'DS')
                  .replace('conserved', 'equivalent').replace('_DS_within_species', ', DS within species')
                  for c in s.columns]
-    write('Table_S9', 'Supplementary Table S9: Differentially spliced and equivalent events by confidence level',
+    write('Table_S10', 'Supplementary Table S10: Differentially spliced and equivalent events by confidence level',
           'Testable: every junction of the event has a PSI (mean over the samples with >= 20 cluster reads) in each of '
           'the three human and two mouse datasets. Differentially spliced (DS): for at least one junction, the PSI of '
           'every human dataset differs from the PSI of every mouse dataset by at least the gap (high confidence: gap '
@@ -254,9 +271,9 @@ def table_s9(status, desc, ann):
     t.index = t.index.map(ann.set_index('cluster')['chrom']) + ':' + t.index
     t = t.reset_index().rename(columns={'cluster': 'Alternative splicing event', 'symbol': 'Gene',
                                         'ensembl': 'ENSEMBL ID', 'event_type': 'Type'})
-    write('Table_S10', 'Supplementary Table S10: Classification of each orthologous alternative splicing event',
+    write('Table_S11', 'Supplementary Table S11: Classification of each orthologous alternative splicing event',
           'Per immune cell type: differentially spliced (DS) or equivalent with high or low confidence, inconclusive, or not testable '
-          '(definitions in Table S9); gap = smallest PSI difference between a human and a mouse dataset (negative: the '
+          '(definitions in Table S10); gap = smallest PSI difference between a human and a mouse dataset (negative: the '
           'human and mouse PSI ranges overlap), range = PSI range over the five datasets (max over junctions). Fibroblasts: single comparison, no confidence level (DS / equivalent at +-0.1 / '
           'inconclusive).',
           {'events': t})
@@ -284,7 +301,7 @@ def table_s10():
             label = {'conserved_only': 'equivalent_only', 'divergent_only': 'DS_only'}[name]
             sheets[f'{label}_{lib}'[:31]] = d[d['Adjusted P-value'] <= 0.1] if len(d) else d
     sheets['coverage_check'] = relabel(pd.read_csv(ED + 'revision/enrichment_coverage_check.tsv', sep='\t'))
-    write('Table_S11', 'Supplementary Table S11: Functional enrichment of high-confidence genes',
+    write('Table_S12', 'Supplementary Table S12: Functional enrichment of high-confidence genes',
           'MSigDB 2024.1.Hs; background = genes with at least one testable event; terms with FDR <= 0.1. '
           'coverage_check: logistic regression of list membership on term membership adjusted for event coverage.',
           sheets)
@@ -313,19 +330,17 @@ def table_s11():
     sheets['small_shift_A3SS_A5SS'] = pd.read_csv(ED + 'revision/small_shift_test.tsv', sep='\t')
     b = pd.read_csv(ED + 'revision/single_cell_type_divergent_breakdown.tsv', sep='\t')
     sheets['single_cell_type_DS'] = b[b['measure'] != 'human-mouse pairs in other cell types']
-    sheets['matched_populations'] = pd.read_csv(ED + 'revision/matched_separation.tsv', sep='\t')
     sheets = {k: relabel(v) for k, v in sheets.items()}
-    write('Table_S5', 'Supplementary Table S5: Sensitivity analyses',
+    write('Table_S6', 'Supplementary Table S6: Sensitivity analyses',
           'Orthology stringency (id50 main, id70, id80, reciprocal best), dPSI cutoff for differential splicing within '
           'species, effect sizes on the events testable in every comparison of a cell type, events with '
-          'well-supported splice-site correspondence, the classification with mouse M1 restricted to naive T cells '
-          'and blood monocytes (matched; all = all M1 samples), classification by '
+          'well-supported splice-site correspondence, classification by '
           'minor-isoform usage, small (<= 6 nt) alternative splice-site shifts, and the status in the other cell types '
           'of events that are differentially spliced with high confidence in only one cell type.', sheets)
 
 
 def table_s12():
-    write('Table_S6', 'Supplementary Table S6: Effect of coverage on testability and classification',
+    write('Table_S7', 'Supplementary Table S7: Effect of coverage on testability and classification',
           'Logistic regressions over event x cell type (cell type as covariate); coverage = log10 mean reads per '
           'sample of the event across immune samples.',
           {'model': pd.read_csv(ED + 'revision/coverage_bias_model.tsv', sep='\t')})

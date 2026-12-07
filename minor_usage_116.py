@@ -5,7 +5,7 @@ Minor-isoform usage of each event x cell type and the classification stratified 
 usage = PSI of the less used isoform, averaged over the human and mouse groups of the six
 human-mouse comparisons:
   SE       exclusion = skip / (skip + mean(two inclusion junctions)); usage = min(incl, excl)
-  A3/A5SS  smaller of the two junction fractions
+  A3/A5SS, AFE/ALE  smaller of the two junction fractions
   complex  1 - largest junction fraction
 Usage: minor_usage_116.py <variant>  -> events/<variant>/revision/minor_usage*.tsv
 """
@@ -31,7 +31,7 @@ def usage(group, etype, junctions):
             incl = x.drop(skip).mean()
             excl = x[skip] / (x[skip] + incl) if (x[skip] + incl) > 0 else np.nan
             vals.append(min(excl, 1 - excl))
-        elif etype in ('A3SS', 'A5SS'):
+        elif etype in ('A3SS', 'A5SS', 'AFE', 'ALE'):
             vals.append(x.min())
         else:
             vals.append(1 - x.max())

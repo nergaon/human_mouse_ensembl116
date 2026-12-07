@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Figure S7 and Table S12: sex, age and tissue control comparisons vs the human-mouse and within-species
+Figure S7 and Table S13: sex, age and tissue control comparisons vs the human-mouse and within-species
 comparisons of the same cell type, on the same events (confounders_116.py summary).
-Outputs: revision_separation/figures/Figure_S7.pdf/.tif, revision_separation/supplementary/Table_S12.xlsx
+Outputs: revision_separation/figures/Figure_S7.pdf/.tif, revision_separation/supplementary/Table_S13.xlsx
 """
 import matplotlib
 matplotlib.use('Agg')
@@ -23,10 +23,10 @@ CONTROLS = [  # (comparison, label, dataset)
     ('human_sex', 'Human sex', 'GSE107011'), ('human_age', 'Human age', 'GSE143213'),
     ('human_tissue', 'Human tissue', 'GSE133383'), ('mouse_sex', 'Mouse sex', 'ENCODE'),
     ('mouse_age', 'Mouse age', 'GSE184496'), ('mouse_tissue', 'Mouse tissue', 'GSE233347'),
-    ('mouse_tissue_m1', 'Mouse tissue', 'GSE116177')]
+    ('mouse_tissue_m1', 'Mouse tissue', 'GSE116177'), ('mouse_tissue_mono', 'Mouse tissue', 'PRJNA797236')]
 GROUPS = {'human_sex': 'male vs female', 'human_age': 'young vs old', 'human_tissue': 'blood vs spleen',
           'mouse_sex': 'male vs female', 'mouse_age': 'young vs old', 'mouse_tissue': 'spleen vs liver',
-          'mouse_tissue_m1': 'bone marrow vs blood'}
+          'mouse_tissue_m1': 'bone marrow vs blood', 'mouse_tissue_mono': 'blood vs spleen'}
 COLORS = {'control': '#7b3294', 'HH': '#2a78d6', 'MM': '#1baf7a', 'cross': '#eb6834'}
 LABELS = {'control': 'Control (sex / age / tissue): two sample groups, same species and same dataset', 'HH': 'Human-Human dataset pairs',
           'MM': 'Mouse-Mouse dataset pairs', 'cross': 'Human-Mouse dataset pairs'}
@@ -37,7 +37,7 @@ def main():
     ctrl = pd.read_csv(ED + 'effects_confounders/event_effects.tsv', sep='\t')
     spec = pd.read_csv(B + 'metadata/confounder_comparisons.tsv', sep='\t')
 
-    # ---------- Table S12
+    # ---------- Table S13
     tests = s[s['kind'] == 'test'].set_index(['control', 'cell'])['wilcoxon_p_cross_gt_control']
     rows = []
     for comp, label, ds in CONTROLS:
@@ -59,10 +59,10 @@ def main():
             row['wilcoxon_p_human_mouse_gt_control'] = tests.get((comp, cell))
             rows.append(row)
     t = pd.DataFrame(rows)
-    with pd.ExcelWriter(SUP + 'Table_S12.xlsx', engine='openpyxl') as xw:
+    with pd.ExcelWriter(SUP + 'Table_S13.xlsx', engine='openpyxl') as xw:
         t.to_excel(xw, sheet_name='controls', index=False, startrow=2)
         ws = xw.sheets['controls']
-        ws['A1'] = 'Supplementary Table S12: Sex, age and tissue control comparisons'
+        ws['A1'] = 'Supplementary Table S13: Sex, age and tissue control comparisons'
         ws['A2'] = ('Each control varies one factor within a species (same cell type, laboratory and protocol). '
                     'Comparisons with human-mouse (cross), human-human (HH) and mouse-mouse (MM) dataset pairs use '
                     'the events testable in the control and in every human-mouse pair of the cell type (common '
@@ -70,8 +70,8 @@ def main():
                     'max|dPSI| >= 0.1. Wilcoxon: paired test that the mean human-mouse max|dPSI| is larger than in '
                     'the control.')
         ws.freeze_panes = 'A4'
-    times_new_roman(SUP + 'Table_S12.xlsx')
-    print('wrote Table_S12.xlsx')
+    times_new_roman(SUP + 'Table_S13.xlsx')
+    print('wrote Table_S13.xlsx')
 
     # ---------- Figure S7
     # A: dataset pairs as in Table 1 (median % DS over the pairs, all events testable in each pair)
@@ -103,8 +103,6 @@ def main():
         ax = axes[j]
         for i, k in enumerate(COLORS):
             vals = [v[j] for v in data[k]]
-            if j == 0 and k == 'cross':      # human-mouse events are classified only from all five datasets
-                continue
             ax.bar(x + (i - 1.5) * w, vals, width=w, color=COLORS[k], label=LABELS[k])
         ax.set_ylabel(ylab)
         if lim:
@@ -112,17 +110,18 @@ def main():
         ax.text(-0.08, 1.02, 'ABC'[j], transform=ax.transAxes, fontsize=10, fontweight='bold')
     from matplotlib.patches import Patch
     axes[0].legend([Patch(color=COLORS[k]) for k in COLORS],
-                   [LABELS[k] + (' (B, C)' if k == 'cross' else '') for k in COLORS],
+                   [LABELS[k] for k in COLORS],
                    frameon=False, ncol=2, loc='lower center', bbox_to_anchor=(0.5, 1.09), fontsize=6.5)
     split = species.index('Mouse') - 0.5
     for ax in axes:
         ax.axvline(split, color='#9e9e9e', lw=0.8, ls='--')
-    for xs, name in ((-0.5 + (split + 0.5) / 2, 'Human controls: within one species and one dataset'),
-                     ((split + len(labels) - 0.5) / 2, 'Mouse controls: within one species and one dataset')):
-        axes[0].text(xs, 1.0, name, transform=axes[0].get_xaxis_transform(), ha='center', va='bottom',
-                     fontsize=7, fontweight='bold')
+    axes[0].text(0.5, 1.0, 'Controls: within one species and one dataset', transform=axes[0].transAxes,
+                 ha='center', va='bottom', fontsize=7, fontweight='bold')
+    for xs, name in ((-0.5 + (split + 0.5) / 2, 'Human'), ((split + len(labels) - 0.5) / 2, 'Mouse')):
+        axes[-1].text(xs, -0.3, name, transform=axes[-1].get_xaxis_transform(), ha='center', va='top',
+                      fontsize=8, fontweight='bold')
     axes[-1].set_xticks(x)
-    axes[-1].set_xticklabels(labels, fontsize=5.5)
+    axes[-1].set_xticklabels(labels, fontsize=5)
     fig.text(0.02, 0.0, 'Figure S7', fontsize=8)
     fig.savefig(FIG + 'Figure_S7.pdf', bbox_inches='tight')
     fig.savefig(FIG + 'Figure_S7.tif', bbox_inches='tight', dpi=600, pil_kwargs={'compression': 'tiff_lzw'})

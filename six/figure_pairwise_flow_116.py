@@ -3,7 +3,7 @@
 Figure S1 of the revision: the status of an alternative splicing event in a single comparison of two datasets
 (LeafCutter p.adjust, max|ΔPSI| and the 90% CI of ΔPSI), used for the within-species, single human-mouse pair,
 fibroblast and sex / age / tissue comparisons. The human-mouse classification across all six datasets is in
-Figure 1B. Panel B lists the comparisons (without where they are shown; panel C, the decision
+Figure 1C. Panel B lists the comparisons (without where they are shown; panel C, the decision
 process, removed: user, 2026-12-02).  Usage: figure_s11_116.py   -> revision_6ds/HN7/figures/work/Figure_S1.pdf / .tif
 """
 import matplotlib
@@ -49,7 +49,7 @@ def main():
         ax.text(0.30, y, what, fontsize=8.5, va='center', linespacing=1.3)
         y -= 0.05 if '\n' not in what else 0.065
     ax.text(0.5, y + 0.005, 'The human-mouse classification of each event across all six datasets is shown in '
-            'Figure 1B.', fontsize=7.5, ha='center', color='#555555')
+            'Figure 1C.', fontsize=7.5, ha='center', color='#555555')
     ax.text(0.03, 0.555, 'Figure S1', fontsize=10, fontweight='bold')
     fig.savefig(OUT + 'Figure_S1.pdf')
     fig.savefig(OUT + 'Figure_S1.tif', dpi=300, pil_kwargs={'compression': 'tiff_lzw'})

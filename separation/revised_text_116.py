@@ -141,7 +141,9 @@ EDITS = {
         'CD8 T cells of uninfected wild-type mice from GSE313371. Human-Mouse fibroblasts RNA-seq was taken from '
         'E-MTAB-5919 dataset (40) that includes dermal fibroblasts from both human and mouse. All datasets have at '
         'least two replicates in all cell types. The samples used, their tissue source, sorting markers, cell '
-        'state, treatment and replicate identity are detailed in Table S2. Raw sequencing reads were downloaded '
+        'state, treatment and replicate identity are detailed in Table S2. The datasets of this study and the candidate '
+        'datasets found in the search for additional datasets, with the reason each candidate was not used in the '
+        'main or in the control analysis, are listed in Table S3. Raw sequencing reads were downloaded '
         'from the NCBI Sequence Read Archive (SRA) (41) using the NCBI SRA Toolkit (v3.0.0, Available from: '
         'https://github.com/ncbi/sra-tools), or from the ENCODE portal. Reads of H3 and M2 were trimmed for '
         'Nextera, TruSeq and Smart-seq2 adapter and oligonucleotide sequences, low quality ends (quality < 20) and '
@@ -150,7 +152,7 @@ EDITS = {
         'respectively. The resulting binary alignment map (BAM) files were sorted and indexed by SAMtools (43). To '
         'evaluate the quality of the data, the flagstat option of SAMtools was used. In H1, H2, M1 and the '
         'fibroblasts, all samples had at least 17 million properly mapped reads and more than 90% of the reads were'
-        ' mapped; in H3 and M2, 76-97% of the reads were aligned (Tables S2, S3). All samples were used for the '
+        ' mapped; in H3 and M2, 76-97% of the reads were aligned (Tables S2, S4). All samples were used for the '
         'analysis.',
 
     # ------------------------------------------------------------ methods 2.3
@@ -170,11 +172,14 @@ EDITS = {
         '(two inclusion junctions and a skipping junction), alternative 3\' splice site (two junctions that share '
         'their start, the 5\' splice site, in the direction of transcription, and differ in their 3\' splice site), '
         'alternative 5\' splice site (two junctions that share their end, the 3\' splice site, and differ in their '
-        '5\' splice site), or complex. For alternative 3\' and 5\' splice site events, the correspondence between '
+        '5\' splice site), in both cases with the two alternative splice sites on the same exon (an annotated exon of '
+        'the human Ensembl 116 annotation contains both), alternative first or last exon (two junctions that share '
+        'one splice site and whose alternative splice sites are on different exons, one of which is the first or the '
+        'last exon of an annotated transcript), or complex. For alternative 3\' and 5\' splice site events, the correspondence between '
         'the human and mouse splice sites was considered well supported if the distance between the two alternative '
         'splice sites is identical in the two species (for example, two acceptors three nucleotides apart in both '
         'human and mouse); for skipped exons, if the skipped exon has the same length in both species. Complex '
-        'events were not assessed.',
+        'events and alternative first and last exons were not assessed.',
 
     # ------------------------------------------------------------ methods 2.4
     37: 'Using the JSR expression table, differential splicing analysis was performed according to the workflow of '
@@ -187,7 +192,7 @@ EDITS = {
         'sets the minimum number of samples in which an intron must have at least one supporting read to be '
         'retained; introns that do not meet this threshold are excluded. Both parameters are assigned a number '
         'which is 60% of the number of samples in the smallest group in the relevant comparison, and at least two '
-        '(2-3, Table S3). The samples compared in each comparison are listed in Table S4.',
+        '(2-3, Table S4). The samples compared in each comparison are listed in Table S5.',
     38: 'The fraction of JSRs of a junction in each LeafCutter cluster in each sample is termed the percent spliced '
         'in (PSI). Differential splicing is measured in terms of the change in PSI between conditions, ΔPSI. '
         'Max(|ΔPSI|) was defined as the maximal abs(ΔPSI) value in each comparison, in each LeafCutter cluster. To '
@@ -198,7 +203,8 @@ EDITS = {
 
     # ------------------------------------------------------------ methods 2.5 classification (R2.3, R4.1, R2 minor 3)
     41: 'Based on the differential splicing analysis, in each comparison of two datasets of the same species, in the '
-        'fibroblast comparison and in the sex, age and tissue comparisons, each alternative splicing event was '
+        'fibroblast comparison and in the sex, age and tissue comparisons (Supplementary Methods), each alternative '
+        'splicing event was '
         'assigned a status (Figure S1C): Not testable: fewer than the minimal number of samples (the -g '
         'value) in a group with at least 20 JSRs; Differentially spliced: LeafCutter p.adjust ≤ 0.05 and '
         'max(|ΔPSI|) ≥ 0.1; Equivalent: the 90% CI of the ΔPSI of every junction of the event lies within ±0.1; '
@@ -207,7 +213,7 @@ EDITS = {
         ' splicing differences, and the equivalence margin was set to the same value, so that the use ratio of an '
         'equivalent event differs by less than the differential splicing threshold with 90% confidence, and an '
         'event cannot be both differentially spliced and equivalent; the analysis was repeated with ΔPSI thresholds'
-        ' of 0.05 and 0.2 and with equivalence margins of 0.025 and 0.05 (Table S5). To classify each event in each'
+        ' of 0.05 and 0.2 and with equivalence margins of 0.025 and 0.05 (Table S6). To classify each event in each'
         ' immune cell type between species, while accounting for the differences between datasets of the same '
         'species, the PSI of each junction was averaged in each dataset over the samples with at least 20 JSRs in '
         'the cluster (Figure 1B, C). An event was considered testable in a cell type if every junction of the event '
@@ -231,9 +237,7 @@ EDITS = {
         'estimated for the set of differentially spliced events as a whole. The usage of the minor isoform of an event was defined as the PSI of the less used '
         'isoform (for skipped exons, the smaller of the inclusion and exclusion fractions), averaged over the five '
         'datasets. The human-mouse dataset pairs were analyzed by LeafCutter as well, but only to estimate effect sizes '
-        '(ΔPSI and PSI correlations), not to classify events. As a sensitivity analysis for cell population '
-        'matching, the classification was repeated with M1 restricted to naive CD4 T cells, naive CD8 T cells and '
-        'blood monocytes (Table S2).',
+        '(ΔPSI and PSI correlations), not to classify events.',
     42: 'As there is a single fibroblast dataset in each species, the classification from all five datasets cannot be '
         'applied to fibroblasts; they were classified by the status of the single human-mouse fibroblast comparison, '
         'as described above, without confidence levels.',
@@ -251,7 +255,7 @@ EDITS = {
         'explained by coverage, list membership was modeled by logistic regression on term membership and the '
         'gene\'s event coverage (log10 mean JSRs per sample). Similarly, the effect of event coverage, number of '
         'junctions and number of events per gene on testability and on high-confidence classification was tested by'
-        ' logistic regression with cell type as a covariate, using statsmodels ({statsmodels}) (Table S6).',
+        ' logistic regression with cell type as a covariate, using statsmodels ({statsmodels}) (Table S7).',
 
     # ------------------------------------------------------------ results 3.1
     49: 'There are 16,092 high confidence human-mouse one-to-one orthologous genes in Ensembl 116, out of which '
@@ -270,22 +274,23 @@ EDITS = {
     50: 'We have used three human and two mouse RNA-seq datasets which profile multiple immune cell types, B cells, '
         'CD4 T cells, CD8 T cells, natural killer cells, and monocytes (37, 38, {calderon}, {encode}), later termed B, '
         'T4, T8, NK and Mo, respectively, to compare alternative splicing use ratio between human and mouse in the '
-        'immune system (Figure 1B, Tables S3, S2).',
+        'immune system (Figure 1B, Tables S4, S2).',
     51: 'There are 275,917 orthologous junctions that are covered by RNA-seq reads in the immune cell datasets. '
         'From those junctions, 102,620 (37%) are covered in at least two human and two mouse datasets, and by at '
         'least 10 reads in at least two samples in at least two datasets. Most of those junctions do not represent '
         'alternative splicing events. However, 13,051 junctions (13%) form 4,570 alternative splicing events for '
-        'which more than one transcript is expressed in human and mouse immune cells (Table S7). Those 4,570 '
-        'alternative splicing events are mapped to 3,067 genes and include 2,334 skipped exons, 947 alternative 3\' '
-        'splice sites, 715 alternative 5\' splice sites, and 574 complex events that do not fall into one of the '
-        'above categories (Table S7). In 3,065 of the 3,996 skipped exon and alternative splice site events (77%), '
+        'which more than one transcript is expressed in human and mouse immune cells (Table S8). Those 4,570 '
+        'alternative splicing events are mapped to 3,067 genes and include 2,334 skipped exons, 802 alternative 3\' '
+        'splice sites, 471 alternative 5\' splice sites, 212 alternative first exons, 113 alternative last exons, '
+        'and 638 complex events that do not fall into one of the above categories (Table S8). In 3,056 of the 3,607 '
+        'skipped exon and alternative splice site events (85%), '
         'the splice-site correspondence is well supported, that is, the skipped exon length or the distance between'
         ' the alternative splice sites is identical in human and mouse.',
     52: 'The alternative splicing events were tested in each immune cell type for differential splicing between the '
         'three human datasets, GSE60424 (H1), GSE115736 (H2) and GSE118165 (H3) (three human-human pairs), and '
         'between the two mouse datasets, GSE116177 (M1) and M2 (one mouse-mouse pair) (Figure S1A), and classified '
         'in each comparison as not testable, inconclusive, equivalent or differentially spliced (Figure S1C, '
-        'Figures 2A, B, Table S8). Between species, each event was classified in each cell type from the PSI of all '
+        'Figures 2A, B, Table S9). Between species, each event was classified in each cell type from the PSI of all '
         'five datasets (Figure 1B, C); 3,508 events in 2,356 genes had a PSI in all three human and both mouse '
         'datasets, and were therefore testable between species, in at least one cell type.',
 
@@ -301,13 +306,13 @@ EDITS = {
         ' species than within species (paired Wilcoxon test, P < 10^-94 in every cell type; Figure 3A, in which each '
         'dataset pair is shown separately), and junction PSI values were less correlated between human '
         'and mouse (Pearson r = 0.76-0.89) than between datasets of the same species (r = 0.88-0.97; Figures 3B, D,'
-        ' Table S5).',
+        ' Table S6).',
     56: 'The relatively high fraction of within species differential splicing in human (22-39%) and mouse (14-27%) '
         'immune cells (Table 1) indicates that the identification of differential splicing is affected by the '
         'dataset, for example by the sequencing protocol. Moreover, failure'
         ' to detect a significant difference does not demonstrate that the use ratio is the same: within species, an '
         'equivalent use ratio (within ±0.1) could be demonstrated for a median of only 12-38% of the testable '
-        'events, and most of the remaining events were inconclusive (Figures 2A, B, Table S8). Thus, a comparison of a single human and '
+        'events, and most of the remaining events were inconclusive (Figures 2A, B, Table S9). Thus, a comparison of a single human and '
         'a single mouse dataset (Figure 2C) cannot separate species differences from dataset differences, and we '
         'classified each event in each cell type from the PSI of all five '
         'datasets (Figure 1C), without using a P value: an event was classified as differentially spliced between species if, for at least '
@@ -317,7 +322,7 @@ EDITS = {
         'at most 0.1 (high confidence, at most 0.05) across all five datasets. Out of the 2,487-2,685 events that '
         'were testable in each cell type, 497-616 (20.0-23.4%) were differentially spliced and 343-429 (12.8-17.2%)'
         ' were equivalent, 226-289 (9.1-11.2%) and 155-199 (5.9-8.0%) of them with high confidence, respectively '
-        '(Figures 2D, S2, Table 1, Table S9). To estimate how many of these events are expected from differences '
+        '(Figures 2D, S2, Table 1, Table S10). To estimate how many of these events are expected from differences '
         'between datasets alone, we repeated the classification for the nine other ways of splitting the five '
         'datasets into a group of three and a group of two, each of which mixes the species (Figure 1B): these splits separated'
         ' on average 11-21 events per cell type by at least 0.2 and 65-108 by at least 0.1, an estimated FDR of '
@@ -331,15 +336,13 @@ EDITS = {
         'five immune cell types, with high confidence in three, and differs also between some datasets of the same '
         'species (Figure S4). The classification was robust to the definition of exon orthology (567 and 464 events'
         ' differentially spliced with high confidence with at least 70% and 80% exon identity, and 631 with '
-        'reciprocal best matches, compared with 626; Table S5), to restricting the analysis to events with '
+        'reciprocal best matches, compared with 626; Table S6) and to restricting the analysis to events with '
         'well-supported splice-site correspondence (19-21% of the testable events differentially spliced, 8-10% with '
-        'high confidence, compared with 20-23% and 9-11% of all events; Table S5) and to restricting the mouse M1 '
-        'samples to naive T cells and blood monocytes (20-24% differentially spliced, 9-11% with high confidence, '
-        'in CD4 T cells, CD8 T cells and monocytes; Table S5). Testability and '
+        'high confidence, compared with 20-23% and 9-11% of all events; Table S6). Testability and '
         'classification depended on coverage: events with higher coverage were more likely to be testable and to be'
         ' classified as equivalent, and less likely to be classified as differentially spliced, and events with '
         'more junctions were less likely to be classified as equivalent and more likely to be classified as '
-        'differentially spliced (Table S6).',
+        'differentially spliced (Table S7).',
 
     # ------------------------------------------------------------ results 3.3
     58: '3.3\tHuman-mouse differential splicing events are often shared between immune cell types',
@@ -348,10 +351,10 @@ EDITS = {
         'S10), for example the alternative 3\' splice site in RPL22L1 (Figure S5), the skipped exons in UCKL1 '
         '(Figure S6) and ZNF207, and an alternative 5\' splice site in SRSF7. The 295 events that reach high '
         'confidence in only one cell type were mostly not testable in all datasets (53%) or inconclusive (26%) in '
-        'the other cell types, and were differentially spliced with low confidence in 22% of them (Table S5). Thus, '
+        'the other cell types, and were differentially spliced with low confidence in 22% of them (Table S6). Thus, '
         'high confidence in a single cell type mostly reflects coverage rather than cell type specificity. When '
         'including low confidence events, 748 of the 1,307 differentially spliced events (57%) are differentially '
-        'spliced in more than one immune cell type, and 110 in all five immune cell types (Figure S2E, Table S10). '
+        'spliced in more than one immune cell type, and 110 in all five immune cell types (Figure S2E, Table S11). '
         'An example is an alternative 3\' splice site in USP16 (Figure 4), which is differentially spliced with high'
         ' confidence in B cells and monocytes and with low confidence in CD4 and CD8 T cells. The genes containing '
         'differentially spliced events are not enriched for any functional term.',
@@ -359,7 +362,7 @@ EDITS = {
     # ------------------------------------------------------------ results 3.4 (conserved = dominated by one isoform)
     61: '3.4     An equivalent use ratio is found mostly in events dominated by one isoform',
     62: 'There are 308 alternative splicing events that display an equivalent use ratio in human and mouse with '
-        'high confidence in at least one cell type (768 with high or low confidence; Table S10). Out of those, 51, '
+        'high confidence in at least one cell type (768 with high or low confidence; Table S11). Out of those, 51, '
         '24, 16, 16 and 11 events are equivalent with high confidence only in monocytes, B cells, CD4 T cells, CD8 '
         'T cells and NK cells, respectively. There are 73 alternative splicing events that are equivalent with high'
         ' confidence across the five immune cell types, 19 of them in 18 ribosomal protein genes, and others in '
@@ -379,12 +382,12 @@ EDITS = {
     63: 'The list of genes containing equivalent events and no differentially spliced events (n = 247) was '
         'significantly enriched for 34 Reactome terms, eight GO biological process terms and two hallmark gene sets'
         ' (FDR ≤ 0.1) related to translation, ribosome biogenesis, RNA processing and oxidative phosphorylation '
-        '(Table S11), whereas the longer list of genes containing only differentially spliced events (n = 527) was '
+        '(Table S12), whereas the longer list of genes containing only differentially spliced events (n = 527) was '
         'not enriched for any term. As ribosomal protein genes are highly expressed and coverage affects '
-        'classification (Table S6), we tested whether the enrichment is explained by coverage: several RNA '
+        'classification (Table S7), we tested whether the enrichment is explained by coverage: several RNA '
         'processing and respiration terms remained associated with equivalent events after adjusting for coverage, '
         'for example rRNA processing (adjusted odds ratio 3.13, P = 0.004), ribonucleoprotein complex biogenesis '
-        '(1.93, P = 0.009) and oxidative phosphorylation (2.85, P = 0.001; Table S11). Only 35 genes contain both a'
+        '(1.93, P = 0.009) and oxidative phosphorylation (2.85, P = 0.001; Table S12). Only 35 genes contain both a'
         ' differentially spliced and an equivalent event with high confidence, so pooling events per gene had '
         'little effect on these lists.',
 
@@ -445,9 +448,9 @@ EDITS = {
         'fraction of events whose use ratio differs between species; among the events that could be classified, '
         'differentially spliced events outnumbered equivalent events in every cell type (1.2-1.8-fold, 54-64% of '
         'the classified events; Table 1). '
-        'The consistency of the results with stricter definitions of exon orthology, events with well-supported '
-        'splice-site correspondence and more closely matched cell populations (Table S5) argues that the species '
-        'difference is not an artifact of the orthology assignment or of the cell populations.',
+        'The consistency of the results with stricter definitions of exon orthology and with events with '
+        'well-supported splice-site correspondence (Table S6) argues that the species difference is not an '
+        'artifact of the orthology assignment.',
     71: 'Fifty-four alternative splicing events were differentially spliced between human and mouse with high confidence in'
         ' all five immune cell types, and 110 with high or low confidence, 8 of which are alternative 3\' splice '
         'sites up to six nucleotides apart, as is that of RPL22L1 (Figure S5); the alternative 3\' splice sites of '
@@ -460,8 +463,8 @@ EDITS = {
         ' and mouse and were found to be enriched for DNA binding genes (51). In USP16, the shorter exon was more '
         'frequent in human immune cells. Testing all testable alternative 3\' splice site events, events with '
         'alternative splice sites up to six nucleotides apart were not more often differentially spliced between '
-        'species than events with more distant splice sites (high or low confidence: 15.6% vs 17.3%, Fisher\'s exact'
-        ' test, P = 0.31; high confidence: 10.4% vs 9.2%, P = 0.41; Table S5).',
+        'species than events with more distant splice sites (high or low confidence: 15.6% vs 16.6%, Fisher\'s exact'
+        ' test, P = 0.61; high confidence: 10.4% vs 8.6%, P = 0.20; Table S6).',
     72: 'As stated above, most within-species comparisons displayed a similar or inconclusive splicing ratio, but '
         'an equivalent use ratio between human and mouse could be demonstrated with high confidence for 308 events '
         'in 282 genes, most of which are events in which one isoform accounts for more than 95% of the reads. The '
@@ -534,7 +537,7 @@ EDITS = {
     80: 'Several technical and biological factors may have influenced both the number and identity of the detected '
         'differentially spliced and equivalent alternative splicing events between human and mouse orthologous '
         'genes. First, sequencing depth directly affects the number of testable alternative splicing events between'
-        ' and within species, and coverage affected classification (Table S6). Second, the number of biological '
+        ' and within species, and coverage affected classification (Table S7). Second, the number of biological '
         'replicates affect statistical power and the ability to demonstrate equivalence, and in some datasets and '
         'cell types there were only two to four replicates. Third, the classification between species is a '
         'separation criterion with an FDR estimated from the splits of the datasets, not a per-event statistical '
@@ -547,8 +550,7 @@ EDITS = {
         'donors, which may increase inter-individual variability in splicing patterns compared to inbred mouse '
         'strains. Furthermore, some annotated cell populations, such as total CD4 and CD8 T cells in H1, H2 and '
         'part of M1 and M2, contain distinct cellular subpopulations with unique transcriptional and splicing '
-        'programs, potentially masking or diluting species-shared splicing signatures, although restricting M1 to '
-        'naive T cells and blood monocytes did not change the results (Table S5). Additional factors such as '
+        'programs, potentially masking or diluting species-shared splicing signatures. Additional factors such as '
         'differences in sampled tissues (peripheral blood in human; spleen, lymph nodes, bone marrow and peritoneal'
         ' cavity in mouse), developmental stage/age (adults in human, 5-12 weeks or a few months in mouse), sex '
         'composition and mouse genetic background (C57BL/6, B6129 or B6CASTF1 hybrid) (Table S2) may further '
@@ -586,6 +588,7 @@ EDITS = {
         'https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE133383, '
         'https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE184496, '
         'https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE233347, '
+        'https://www.ncbi.nlm.nih.gov/bioproject/PRJNA797236, '
         'https://www.encodeproject.org/experiments/ENCSR703ACF/ (and ENCSR788PEE, ENCSR243UCH, ENCSR092BBW), '
         'https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-5919.',
 
@@ -638,7 +641,7 @@ EDITS = {
          'mouse; dotted, high confidence; plain, low confidence. E. UpSet plot of high confidence '
          'differentially spliced events shared between cell types (the 25 most frequent combinations of cell types, '
          '603 of the 626 events); high confidence in a single cell type does not imply cell type specificity, as in the '
-         'other cell types most of these events are not testable in all datasets or are inconclusive (Table S5). F. UpSet plot of high confidence equivalent events (the 25 most frequent '
+         'other cell types most of these events are not testable in all datasets or are inconclusive (Table S6). F. UpSet plot of high confidence equivalent events (the 25 most frequent '
          'combinations, 301 of the 308 events). G. Heatmap of the 336 events that are differentially spliced (green) '
          'or equivalent (blue) with high confidence in at least three immune cell types, colored by their class in '
          'each immune cell type (dotted, high confidence; plain, low confidence; light gray, inconclusive; white, not '
@@ -679,47 +682,11 @@ EDITS = {
 }
 
 INSERTS = {
-    # Methods 2.2: sex / age / tissue control comparisons (reviewers 1, 2, 4)
-    29: [(29, 'To test whether differences in sex, age or tissue of origin between the human and mouse samples could '
-              'explain the human-mouse differences, we analyzed, separately in each species, comparisons between two '
-              'groups of samples of the same dataset (same cell type, laboratory and protocol) that differ in only '
-              'one of these factors, in the same way as a single dataset pair. In '
-              'human: male vs female donors of sorted naive B cells, naive CD4 and CD8 T cells, NK cells and '
-              'classical monocytes (GSE107011, two vs two donors, the same four donors in all five cell types) ({monaco}), young (23-35 years) vs old (65-78 '
-              'years) donors of naive CD4 T cells (GSE143213, four vs four), and CD56dim NK cells from blood vs '
-              'spleen of the same three organ donors (GSE133383) ({dogra}). In mouse: spleen B cells of female vs '
-              'male B6CASTF1/J F1 hybrid mice (ENCODE ENCSR703ACF, ENCSR788PEE, ENCSR243UCH and ENCSR092BBW, eight vs '
-              'eight) ({encode}; as the females carry a CAST and a B6 X chromosome and the males only a B6 X '
-              'chromosome, allelic differences on chromosome X may appear as sex differences; chromosome X was not '
-              'excluded, so that this comparison may overestimate the sex differences), '
-              'naive CD4 T cells of young (7-11 weeks) vs old (83-86 weeks) mice (GSE184496, six vs six, three of '
-              'each sex), Ly49H+ NK cells from spleen vs liver of the same mice (GSE233347, three vs three), and '
-              'monocytes from bone marrow vs blood (GSE116177, two vs two; these are M1 samples, processed as M1). Reads '
-              'of the other control datasets were processed as for H3 and M2, '
-              'junction counts were '
-              'added for the same alternative splicing events, and differential splicing and equivalence were '
-              'determined as for the dataset comparisons.')],
-    # Results 3.6: control comparisons
-    66: [(67, ''),
-         (65, '3.6\tSex, age and tissue of origin cause much smaller splicing differences than species'),
-         (66, 'To test whether differences in sex, age or tissue of origin between the human and mouse samples could '
-              'explain the human-mouse differences, we compared, separately in human and in mouse, two groups of samples '
-              'of the same dataset, that is, of the same cell type, laboratory and protocol, that differ in only one '
-              'of these factors (Methods 2.2, Table S12). Each control comparison was tested as a single comparison '
-              '(Figure S1C), on the events testable in the control comparison and in all six human-mouse pairs '
-              '(1,376-1,886 events per comparison). Of these events, '
-              'including the inconclusive and equivalent ones, only 0-0.1% were differentially spliced '
-              'between male and female (human, five cell types; mouse B cells), 0-2.3% between young and old (human '
-              'and mouse naive CD4 T cells), and 0-6.6% between tissues (human NK cells from blood and spleen, mouse '
-              'NK cells from spleen and liver, and mouse monocytes from bone marrow and blood) (Figure S7A, Table S12), '
-              'compared with a median of 27-34% between the human datasets and 14-27% between the mouse datasets '
-              '(Table 1). As the control '
-              'comparisons had fewer replicates than some of the dataset comparisons, we also compared effect sizes, '
-              'which do not depend on the number of significant calls: the median max(|ΔPSI|) was 0.018-0.044 in the '
-              'controls vs 0.097-0.135 between human and mouse, and PSI correlations were 0.98-0.995 vs 0.79-0.87 '
-              '(Figures S7B, C); the human-mouse differences were larger than those of every control comparison '
-              '(paired Wilcoxon test, P < 0.001). Thus, sex, age and tissue of origin cannot account for the human-mouse splicing '
-              'differences; they caused even smaller differences than those between datasets of the same species.')],
+    # end of the Results: pointer to the sex, age and tissue controls (Supplementary Methods and Results)
+    66: [(66, 'Finally, comparisons within each species between two groups of samples of the same dataset that differ '
+              'only in sex, age or tissue of origin caused far fewer and smaller splicing differences than species, '
+              'and even smaller differences than those between datasets of the same species (Supplementary Methods '
+              'and Results, Figure S7, Table S13).')],
     # new Figure 6 legend after the Figure 5 legend; index 231 is the blank paragraph after it
     231: [(230, 'Figure 6 – Comparison of human-mouse splicing differences in the immune system and in fibroblasts. '
                 'Distribution of the status in fibroblasts of alternative splicing events that are (A) '
@@ -733,3 +700,48 @@ INSERTS = {
 
 # paragraphs deleted entirely (none: Figure 5 legend text is replaced by the SRSF7 legend above)
 DELETE = []
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Sex, age and tissue control comparisons: moved to the Supplementary Material (make_supplementary_docx_116.py).
+# Citations {monaco}, {dogra}, {encode} are filled there with author-year citations.
+SUPP_METHODS_CONTROLS = ('To test whether differences in sex, age or tissue of origin between the human and mouse samples could '
+              'explain the human-mouse differences, we analyzed, separately in each species, comparisons between two '
+              'groups of samples of the same dataset (same cell type, laboratory and protocol) that differ in only '
+              'one of these factors, in the same way as a single dataset pair. In '
+              'human: male vs female donors of sorted naive B cells, naive CD4 and CD8 T cells, NK cells and '
+              'classical monocytes (GSE107011, two vs two donors, the same four donors in all five cell types) ({monaco}), young (23-35 years) vs old (65-78 '
+              'years) donors of naive CD4 T cells (GSE143213, four vs four), and CD56dim NK cells from blood vs '
+              'spleen of the same three organ donors (GSE133383) ({dogra}). In mouse: spleen B cells of female vs '
+              'male B6CASTF1/J F1 hybrid mice (ENCODE ENCSR703ACF, ENCSR788PEE, ENCSR243UCH and ENCSR092BBW, eight vs '
+              'eight) ({encode}; as the females carry a CAST and a B6 X chromosome and the males only a B6 X '
+              'chromosome, allelic differences on chromosome X may appear as sex differences; chromosome X was not '
+              'excluded, so that this comparison may overestimate the sex differences), '
+              'naive CD4 T cells of young (7-11 weeks) vs old (83-86 weeks) mice (GSE184496, six vs six, three of '
+              'each sex), Ly49H+ NK cells from spleen vs liver of the same mice (GSE233347, three vs three), and '
+              'monocytes from bone marrow vs blood (GSE116177, two vs two; these are M1 samples, processed as M1), and '
+              'Ly6Chi monocytes from blood vs spleen of male mice (PRJNA797236, four vs four). Reads '
+              'of the other control datasets were processed as for H3 and M2, '
+              'junction counts were '
+              'added for the same alternative splicing events, and differential splicing and equivalence were '
+              'determined as for the dataset comparisons.')
+
+SUPP_RESULTS_CONTROLS = ('To test whether differences in sex, age or tissue of origin between the human and mouse samples could '
+              'explain the human-mouse differences, we compared, separately in human and in mouse, two groups of samples '
+              'of the same dataset, that is, of the same cell type, laboratory and protocol, that differ in only one '
+              'of these factors (Supplementary Methods, Table S13). Each control comparison was tested as a single comparison '
+              '(Figure S1C), on the events testable in the control comparison and in all six human-mouse pairs '
+              '(1,376-1,886 events per comparison). Of these events, '
+              'including the inconclusive and equivalent ones, only 0-0.1% were differentially spliced '
+              'between male and female (human, five cell types; mouse B cells), 0-2.3% between young and old (human '
+              'and mouse naive CD4 T cells), and 0-6.6% between tissues (human NK cells from blood and spleen, mouse '
+              'NK cells from spleen and liver, and mouse monocytes from bone marrow and blood and from blood and spleen) '
+              '(Figure S7A, Table S13), '
+              'compared with a median of 27-34% between the human datasets and 14-27% between the mouse datasets '
+              '(Table 1), and 48-52% between human and mouse datasets (single dataset pairs, Figure S7A). As the control '
+              'comparisons had fewer replicates than some of the dataset comparisons, we also compared effect sizes, '
+              'which do not depend on the number of significant calls: the median max(|ΔPSI|) was 0.016-0.044 in the '
+              'controls vs 0.097-0.135 between human and mouse, and PSI correlations were 0.98-0.995 vs 0.79-0.87 '
+              '(Figures S7B, C); the human-mouse differences were larger than those of every control comparison '
+              '(paired Wilcoxon test, P < 0.001). Thus, sex, age and tissue of origin cannot account for the human-mouse splicing '
+              'differences; they caused even smaller differences than those between datasets of the same species.')

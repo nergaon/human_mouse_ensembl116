@@ -4,6 +4,7 @@ from openpyxl.styles import Font, Alignment
 
 MD = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/metadata'
 BASE = '/gpfs0/tals/projects/Analysis/human_mouse_exons'
+SEP = f'{BASE}/ensembl116/revision_separation'  # outputs of this copy (the shared metadata/ files are not changed)
 GEO = f'{MD}/geo_cache'  # GEO / ENA / ENCODE records downloaded when the table was built
 
 rows = list(csv.reader(open(f'{MD}/sample_metadata_used_datasets.tsv'), delimiter='\t'))
@@ -16,8 +17,7 @@ def is_neut(r):
     s = r[H['sample_name_used']]
     return s.startswith('Neut') or s.startswith('Neutrophils')
 
-M1_MATCHED = ('NveCD4T-', 'NveCd8T-', 'MonoPB-')  # M1-matched sets (Table S4); for B and NK cells M1 is used as is
-CELL_LABEL = {'NveB': 'B', 'fibroblast': 'Fibroblasts'}  # sample set names as in Table S4
+CELL_LABEL = {'NveB': 'B', 'fibroblast': 'Fibroblasts'}  # sample set names as in Table S5
 out = []
 # flagstat values that were stale in the *_flagstat_sum_HN4.txt summaries (re-checked on the BAMs)
 FIX = {(f[0], f[1]): f[2:4] for f in (l.rstrip('\n').split('\t') for l in list(open(f'{MD}/flagstat_corrections.tsv'))[1:])}
@@ -34,8 +34,6 @@ for r in body:
         cell = r[GRP].split(';')[0].split(':')[1]
         cell = CELL_LABEL.get(cell, cell)
         lab = f'{LAB[ds]}:{cell}'
-        if ds == 'GSE116177' and r[H['sample_name_used']].startswith(M1_MATCHED):
-            lab += f', M1-matched:{cell}'
         r[GRP] = lab
     out.append(r)
 
@@ -187,8 +185,8 @@ for r in keep:
     row['notes'] = ' | '.join(notes)
     out.append([row[h] for h in hdr])
 
-hdr = ['group_name' if h == 'analysis_celltype_group(s)' else h for h in hdr]  # group names of Table S4
-with open(f'{MD}/sample_metadata_revision.tsv', 'w', newline='') as fh:
+hdr = ['group_name' if h == 'analysis_celltype_group(s)' else h for h in hdr]  # group names of Table S5
+with open(f'{SEP}/sample_metadata_separation.tsv', 'w', newline='') as fh:
     w = csv.writer(fh, delimiter='\t', lineterminator='\n')
     w.writerow(hdr); w.writerows(out)
 
@@ -207,7 +205,7 @@ for i, h in enumerate(hdr, 1):
     L = max([len(h)] + [len(str(r[i - 1])) for r in out])
     ws.column_dimensions[openpyxl.utils.get_column_letter(i)].width = max(10, min(L + 2, 60))
 ws.auto_filter.ref = f'A2:{openpyxl.utils.get_column_letter(len(hdr))}{len(out) + 2}'
-wb.save(f'{MD}/sample_metadata_revision.xlsx')
+wb.save(f'{SEP}/supplementary/Table_S2.xlsx')
 
 from collections import Counter
 print(Counter(r[0] + ' ' + r[1] for r in out))

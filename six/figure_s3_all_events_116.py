@@ -5,7 +5,7 @@ Figure S3 (user, 2026-12-02; replaces the all-events version of figures_main_116
      mouse-mouse and nine human-mouse dataset pairs and the human-mouse classification over all six datasets
      (6 ds), then human vs mouse fibroblasts (Fb)
   B  the same comparisons: % of the comparable events that are differentially spliced, splicing conserved or
-     inconclusive (single pairs: LeafCutter rule of Figure S1; six datasets: the classification of Figure 1B)
+     inconclusive (single pairs: LeafCutter rule of Figure S1; six datasets: the classification of Figure 1C)
   C, D  events that are differentially spliced or splicing conserved in exactly two immune cell types: C, the events
      differentially spliced in at least one of them; D, the others; status in each cell type and in fibroblasts,
      one row per event, labelled by gene
@@ -88,7 +88,7 @@ def main():
     label(axa, 'A', x=-0.06, y=1.1)
     label(axb, 'B', x=-0.06, y=1.04)
     ka = [Patch(color=kcol[k]) for k in ('HH', 'MM', 'cross', 'six', 'fib')]
-    axa.legend(ka, ['Human-human pairs', 'Mouse-mouse pairs', 'Human-mouse pairs', 'Six datasets (Figure 1B)',
+    axa.legend(ka, ['Human-human pairs', 'Mouse-mouse pairs', 'Human-mouse pairs', 'Six datasets (Figure 1C)',
                     'Fibroblasts'], fontsize=5.5, frameon=False, ncol=5, loc='lower center',
                bbox_to_anchor=(0.5, 1.12), handlelength=1.2, columnspacing=1.0)
     kb = [Patch(color=STATUS_COLORS['DS']), Patch(color=STATUS_COLORS['equivalent']),

@@ -29,6 +29,7 @@ declare -A MOUSE=(
   [GSE124829]=$BASE/GSE124829/leafcutter_0.2.9/GSE124829_JSR_junction_counts_no_strand.tsv  # sex / age controls
   [ENCODEB]=$BASE/ENCODEB/leafcutter_0.2.9/ENCODEB_JSR_junction_counts_no_strand.tsv  # sex control
   [GSE233347]=$BASE/GSE233347/leafcutter_0.2.9/GSE233347_JSR_junction_counts_no_strand.tsv  # tissue control
+  [PRJNA797236]=$BASE/PRJNA797236/leafcutter_0.2.9/PRJNA797236_JSR_junction_counts_no_strand.tsv  # tissue control
   [GSE184496]=$BASE/GSE184496/leafcutter_0.2.9/GSE184496_JSR_junction_counts_no_strand.tsv  # age control
   [EMTAB5919M]=$BASE/fibroblast/E-MTAB-5919/leafcutter_0.2.9/E-MTAB-5919_M_JSR_junction_counts_no_strand.tsv
 )

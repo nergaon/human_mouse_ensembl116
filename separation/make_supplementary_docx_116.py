@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Supplementary Material document of the revision (replaces the submitted Table_1.DOCX):
-Tables S3, S4 and S9 as tables, the list of supplementary data sheets (Excel), and the legends of
+Tables S4, S5 and S10 as tables, the list of supplementary data sheets (Excel), and the legends of
 Figures S1-S10.  Output: ensembl116/revision_separation/supplementary/Supplementary_Material.docx
 """
 import glob
@@ -31,26 +31,29 @@ DATA_SHEETS = [
            'length and mapping statistics.'),
     ('S1', 'Human-mouse exon orthology map (Ensembl 116) with orthologous exons defined by at least 50% (main), 70% '
            'or 80% identity, or by reciprocal best matches.'),
-    ('S7', 'Junction-level LeafCutter differential splicing results, one sheet per comparison: human and orthologous '
+    ('S8', 'Junction-level LeafCutter differential splicing results, one sheet per comparison: human and orthologous '
            'mouse junction, human and mouse exon ranks at the junction ends, alternative splicing event, human gene symbol, alternative splicing type, well-supported '
            'splice-site correspondence, and fitted PSI per group, ΔPSI and p.adjust in each cell type.'),
-    ('S8', 'Differential splicing output of every comparison and cell type: testable events, % differentially '
+    ('S9', 'Differential splicing output of every comparison and cell type: testable events, % differentially '
            'spliced, % equivalent at margins 0.025, 0.05 and 0.1, median max(|ΔPSI|) and PSI correlation; the '
            'human-mouse pairs (Figure 2C) are a step before the classification of the events from all five datasets '
            '(Table 1).'),
-    ('S10', 'Classification of each orthologous alternative splicing event in each immune cell type (confidence '
+    ('S11', 'Classification of each orthologous alternative splicing event in each immune cell type (confidence '
            'level) and in fibroblasts.'),
-    ('S11', 'Functional enrichment of genes with high confidence differentially spliced or equivalent events '
+    ('S12', 'Functional enrichment of genes with high confidence differentially spliced or equivalent events '
             '(GO biological process 2025, Reactome 2022, hallmark), and coverage-adjusted check of enriched terms.'),
-    ('S5', 'Sensitivity analyses: orthology stringency, ΔPSI threshold, events testable in all comparisons, '
-            'events with well-supported splice-site correspondence, matched cell populations, classification by '
+    ('S6', 'Sensitivity analyses: orthology stringency, ΔPSI threshold, events testable in all comparisons, '
+            'events with well-supported splice-site correspondence, classification by '
             'minor-isoform usage, small alternative splice-site shifts, and the status in the other cell types of '
             'events that are differentially spliced with high confidence in only one cell type.'),
-    ('S6', 'Effect of coverage, number of junctions and number of events per gene on testability and '
+    ('S7', 'Effect of coverage, number of junctions and number of events per gene on testability and '
             'classification (logistic regression).'),
-    ('S12', 'Sex, age and tissue control comparisons within each species: datasets, compared samples, testable and '
+    ('S13', 'Sex, age and tissue control comparisons within each species: datasets, compared samples, testable and '
             'differentially spliced events, and comparison with the human-mouse and within-species dataset pairs of '
             'the same cell type on the same events.'),
+    ('S3', 'Datasets of this study and candidate datasets from the searches for additional datasets (14 October '
+            '2026 for the main analysis, 19 October 2026 for the control analysis), one row per accession, with a database link, whether each was used in the main human-mouse analysis and in the '
+            'sex, age and tissue control analysis, and the reason it was not used.'),
 ]
 
 FIG_LEGENDS = [
@@ -72,7 +75,7 @@ FIG_LEGENDS = [
                   'least 20 JSRs in a group; Figure S1C). D. As in '
                   'Figure 2. E. UpSet plot of differentially spliced events (high or low confidence) '
                   'shared between cell types; as in Figure 2E, divergence in a single cell type does not imply cell type '
-                  'specificity (Table S5). F. UpSet plot of equivalent events (high or low confidence). G. Heatmap of '
+                  'specificity (Table S6). F. UpSet plot of equivalent events (high or low confidence). G. Heatmap of '
                   'events that are differentially spliced (green) or equivalent (blue) with high confidence in exactly two '
                   'immune cell types (events with high confidence in three or more are shown in Figure 2G), colored as in '
                   'Figure 2G (dotted, high confidence; plain, low confidence), and their status in fibroblasts (Fb). '
@@ -121,13 +124,13 @@ FIG_LEGENDS = [
                   'M: ENCODE spleen B cells, male vs female mice), age (H: GSE143213, young vs old donors of naive CD4 T '
                   'cells; M: GSE184496, young vs old mice, naive CD4 T cells) and tissue (H: GSE133383, NK cells from '
                   'blood vs spleen of the same donors; M: GSE233347, NK cells from spleen vs liver; GSE116177, '
-                  'monocytes from bone marrow vs blood), compared with the human-human, mouse-mouse and human-mouse '
+                  'monocytes from bone marrow vs blood; PRJNA797236, Ly6Chi monocytes from blood vs spleen), compared with the human-human, mouse-mouse and human-mouse '
                   'dataset pairs of the same cell type (median over pairs), all tested as single comparisons (Figure S1C). '
                   'A. Percentage of differentially spliced events (the denominator includes the inconclusive and '
                   'equivalent events): for the control comparisons, of the events testable in the control comparison '
-                  'and in all six human-mouse pairs of the cell type; for the human-human and mouse-mouse dataset '
-                  'pairs, of all events testable in each pair, as in Table 1 (human-mouse events are classified only '
-                  'from all five datasets, Table 1). B, C. On the events testable in the control comparison and in all six '
+                  'and in all six human-mouse pairs of the cell type; for the human-human, mouse-mouse and human-mouse '
+                  'dataset pairs, of all events testable in each pair, as in Figure 2C (the human-mouse pairs are '
+                  'shown for comparison; human-mouse events are classified from all five datasets, Table 1). B, C. On the events testable in the control comparison and in all six '
                   'human-mouse pairs of the cell type. B. Median max(|ΔPSI|) of the events. C. Pearson correlation of '
                   'junction PSI. T4, T8 – CD4 and CD8 T cells; B – B cells; NK – NK cells; Mo – monocytes.'),
 ]
@@ -201,30 +204,24 @@ def table_s1():
 
 
 def compared_samples():
-    """Table S4: one row per comparison (group 1 vs group 2), taken from the LeafCutter comparisons that were run.
+    """Table S5: one row per comparison (group 1 vs group 2), taken from the LeafCutter comparisons that were run.
     Group names as in the group_name column of Table S2, which lists the samples of each group."""
-    MATCHED = {'CD4T', 'CD8T', 'Mono'}  # the matched M1 subset differs from M1 only for these cell types
-    order_lab = ['H1', 'H2', 'H3', 'M1', 'M1-matched', 'M2', 'FH', 'FM']
+    order_lab = ['H1', 'H2', 'H3', 'M1', 'M2', 'FH', 'FM']
     order_cell = CELLS + ['Fibro']
     pairs = set()
     for line in open(ED + 'leafcutter/jobs.txt'):
         sample_set, pair, cell = line.strip().rstrip('/').split('/')[-3:]
-        labs = [lab + ('-matched' if sample_set == 'matched' and lab == 'M1' and cell in MATCHED else '')
-                for lab in pair.split('_')]
-        pairs.add((cell, *sorted(labs, key=order_lab.index)))
-    subset = {'CD4T': 'naive CD4 T cells', 'CD8T': 'naive CD8 T cells', 'Mono': 'blood monocytes'}
+        if sample_set == 'matched':
+            continue
+        pairs.add((cell, *sorted(pair.split('_'), key=order_lab.index)))
 
     def reason(cell, a, b):
         if cell == 'Fibro':
             return 'Human vs mouse in a non-immune cell type, both species from the same study'
         if a[0] == b[0]:
             sp = 'human' if a[0] == 'H' else 'mouse'
-            extra = ' (for the matched analysis)' if 'matched' in a + b else ''
             who = 'donors' if sp == 'human' else 'mice'
-            return f'Within-species baseline{extra}: differences between {sp} datasets (laboratory, protocol, {who})'
-        if 'matched' in b:
-            return (f'Human vs mouse with more similar populations: M1 restricted to {subset[cell]} (M1 also '
-                    'includes other cell states or tissues)')
+            return f'Within-species baseline: differences between {sp} datasets (laboratory, protocol, {who})'
         return 'Human vs mouse (main analysis)'
     return [[f'{a}:{CELL_NAME[cell]}', f'{b}:{CELL_NAME[cell]}', reason(cell, a, b)] for cell, a, b in
             sorted(pairs, key=lambda k: (order_cell.index(k[0]), k[1][0] != k[2][0],
@@ -237,8 +234,24 @@ def main():
     h = doc.add_heading('Supplementary Material', level=1)
     doc.add_paragraph('Limited conservation of alternative splicing use ratio between human and mouse immune cells. '
                       'Hadas Ner-Gaon, Naama Nudelman, Tal Shay')
+    # sex, age and tissue control comparisons (moved from the main text)
+    from revised_text_116 import SUPP_METHODS_CONTROLS, SUPP_RESULTS_CONTROLS
+    cite = dict(monaco='Monaco et al., 2019', dogra='Dogra et al., 2020', encode='ENCODE Project Consortium, 2020')
+    doc.add_heading('Supplementary Methods', level=2)
+    p = doc.add_paragraph()
+    p.add_run('Sex, age and tissue control comparisons. ').bold = True
+    p.add_run(SUPP_METHODS_CONTROLS.format(**cite))
+    doc.add_heading('Supplementary Results', level=2)
+    p = doc.add_paragraph()
+    p.add_run('Sex, age and tissue of origin cause much smaller splicing differences than species. ').bold = True
+    p.add_run(SUPP_RESULTS_CONTROLS.format(**cite))
+    doc.add_heading('Supplementary References', level=3)
+    from revised_text_116 import NEW_REFERENCES
+    for k in ('dogra', 'encode', 'monaco'):
+        doc.add_paragraph(NEW_REFERENCES[k])
+
     doc.add_heading('Supplementary Tables', level=2)
-    doc.add_paragraph('Tables S3, S4 and S9 are given below; all other tables are provided as separate data sheets '
+    doc.add_paragraph('Tables S4, S5 and S10 are given below; all other tables are provided as separate data sheets '
                       '(Excel files named Table_S<number>.xlsx).')
     sheets = dict(DATA_SHEETS)
 
@@ -253,9 +266,8 @@ def main():
         add_table(doc, ['Group 1', 'Group 2', 'Reason for the comparison'], compared_samples(),
                   widths=[3.5, 3.5, 9])
         doc.add_paragraph('Each row is one comparison of group 1 vs group 2. Group = dataset:cell type (datasets as in '
-                          'Table S3); the samples of each group are listed in Table S2 (column group_name). '
-                          'M1-matched: the subset of M1 (GSE116177) samples of naive CD4 or CD8 T cells, or of blood '
-                          'monocytes (for B and NK cells M1 is used as is). FH vs FM (fibroblasts) were compared '
+                          'Table S4); the samples of each group are listed in Table S2 (column group_name). '
+                          'FH vs FM (fibroblasts) were compared '
                           'without confidence levels.')
 
     def text_s10():
@@ -273,11 +285,11 @@ def main():
                           'from the PSI of every mouse dataset by at least the gap (high confidence, gap ≥ 0.2; low '
                           'confidence, 0.1 ≤ gap < 0.2). Equivalent: the PSI of every junction lies within a range of at '
                           'most 0.1 over all five datasets (high confidence, at most 0.05; low confidence, more than 0.05). '
-                          'High + low confidence includes the high-confidence events. Also provided as Table_S9.xlsx.')
+                          'High + low confidence includes the high-confidence events. Also provided as Table_S10.xlsx.')
 
-    text_tables = {'S3': ('Datasets summary', text_s3), 'S4': ('Compared samples', text_s4),
-                   'S9': ('Differentially spliced and equivalent events by confidence level', text_s10)}
-    for n in range(1, 13):
+    text_tables = {'S4': ('Datasets summary', text_s3), 'S5': ('Compared samples', text_s4),
+                   'S10': ('Differentially spliced and equivalent events by confidence level', text_s10)}
+    for n in range(1, 14):
         key = f'S{n}'
         p = doc.add_paragraph()
         if key in text_tables:

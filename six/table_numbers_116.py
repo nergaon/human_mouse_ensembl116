@@ -7,8 +7,10 @@ import re
 # S1-S5 unchanged; S8 (orthologous junctions) -> S6; S10 (human-mouse classification) -> S7; S11 (classification
 # of each event) -> S8; S6 (sensitivity analyses) -> S9; S12 (enrichment) -> S10; S13 (sex, age, tissue) -> S11;
 # S9 (single dataset pairs, cited only in the supplement) -> S12
-OLD2NEW = {n: n for n in range(1, 6)}
-OLD2NEW.update({6: 9, 8: 6, 9: 12, 10: 7, 11: 8, 12: 10, 13: 11})
+# HN11 (user, 2026-12-07): numbered by first citation in the HN11 manuscript, in which the PI cites the dataset search
+# (internal S3) before the samples (internal S2), and the supplement cites the single dataset pairs (internal S9,
+# Supplementary Note 2) before the sex, age and tissue controls (internal S13, Supplementary Note 3)
+OLD2NEW = {1: 1, 2: 3, 3: 2, 4: 4, 5: 5, 6: 9, 8: 6, 9: 11, 10: 7, 11: 8, 12: 10, 13: 12}
 REMOVED = {7}
 
 

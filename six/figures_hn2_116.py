@@ -242,8 +242,8 @@ def class_figure(ev, status, cls, name):
     a1 = upset(fig, gs[1, 0], status, 'status_high', cls, HC_COLORS[cls], NAME[cls])
     label(a1, 'C', x=-0.08)
     if conserved:
-        a = crop_white(Image.open(PANELS + 'CCAR2_clu_87292_A.png').convert('RGB'))
-        b = crop_white(Image.open(PANELS + 'CCAR2_clu_87292.png').convert('RGB'))
+        a = crop_white(Image.open(PANELS + 'CCAR2_clu_87415_A.png').convert('RGB'))
+        b = crop_white(Image.open(PANELS + 'CCAR2_clu_87415.png').convert('RGB'))
         sub = gs[2, 0].subgridspec(2, 1, height_ratios=[0.8, 1], hspace=0.08)
         image_ax(fig, sub[0], a, 'D')
         image_ax(fig, sub[1], b, 'E')
@@ -272,13 +272,13 @@ def class_figure(ev, status, cls, name):
         hd.set_ylim(hm.get_ylim())
         fig.text(p2.x0 - 0.004, pos.y1 + 0.03, 'E', fontsize=10, fontweight='bold', va='bottom')
     if conserved:
-        a = crop_white(Image.open(PANELS + 'CCAR2_clu_87292_A.png').convert('RGB'))
-        b = crop_white(Image.open(PANELS + 'CCAR2_clu_87292.png').convert('RGB'))
+        a = crop_white(Image.open(PANELS + 'CCAR2_clu_87415_A.png').convert('RGB'))
+        b = crop_white(Image.open(PANELS + 'CCAR2_clu_87415.png').convert('RGB'))
         sub = gs[2, :].subgridspec(2, 1, height_ratios=[0.55, 1], hspace=0.12)
         letters = 'FG'
     else:
-        a = crop_white(Image.open(PANELS + 'SRRT_clu_82088_A.png').convert('RGB'))   # replaces USP16 (2026-11-30)
-        b = crop_white(Image.open(PANELS + 'SRRT_clu_82088.png').convert('RGB'))
+        a = crop_white(Image.open(PANELS + 'SRRT_clu_82204_A.png').convert('RGB'))   # replaces USP16 (2026-11-30)
+        b = crop_white(Image.open(PANELS + 'SRRT_clu_82204.png').convert('RGB'))
         sub = gs[2, 0].subgridspec(2, 1, height_ratios=[0.75, 1], hspace=0.1)
         letters = 'FG'
     image_ax(fig, sub[0], a, letters[0])
@@ -368,7 +368,7 @@ def figure1():
     yb = lambda old: yin((old - 0.472) * 8.6 + 3.43)   # datasets block: old layout (8.6 in) -> new
     yc = lambda old: yin((old - 0.09) * 8.6 + 0.2)    # classification: old layout -> new
     boxes = {'A': (yin(3.25), yin(6.5), 'Ortholog alternative splicing events'),
-             'B': (yc(0.095), yc(0.425), 'Human-mouse classification of each event in each immune cell type')}
+             'C': (yc(0.095), yc(0.425), 'Human-mouse classification of each event in each immune cell type')}
     for k, (y0, y1, title) in boxes.items():
         ax.add_patch(FancyBboxPatch((0.04, y0), 0.92, y1 - y0, boxstyle='round,pad=0,rounding_size=0.025',
                                     fc='white', ec='#8c8c8c', lw=1.0))
@@ -383,6 +383,8 @@ def figure1():
     axA.axis('off')
     # datasets
     ax.plot([0.07, 0.93], [yin(4.76), yin(4.76)], color='#d0d0d0', lw=0.6)
+    # panel letters as cited in the manuscript (HN11): A orthology, B datasets (the lower part of box A), C classification
+    ax.text(0.015, yin(4.70), 'B', fontsize=13, fontweight='bold', va='top')
     ax.text(0.22, yb(0.612), 'Human', fontsize=10, fontweight='bold', ha='center', color=F1.HUMAN_EC)
     ax.text(0.70, yb(0.612), 'Mouse (one study per cell type)', fontsize=10, fontweight='bold', ha='center',
             color=F1.MOUSE_EC)
@@ -568,7 +570,7 @@ def main():
     class_figure(ev, status, 'conserved', 'Figure_3')
     FM.figure6(ev, status, name=SUB + 'Figure_4')
     import assemble_gene_figures_116 as AG
-    AG.assemble_drawn('Figure_5', PANELS + 'MED17_clu_9023_A.png', PANELS + 'MED17_clu_9023.png', folder=OUT,
+    AG.assemble_drawn('Figure_5', PANELS + 'MED17_clu_9039_A.png', PANELS + 'MED17_clu_9039.png', folder=OUT,
                       label=True)
     figure_s3()
     # figure_s12(ev): the single dataset pairs figure was removed (user, 2026-12-02)

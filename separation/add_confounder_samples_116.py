@@ -12,6 +12,7 @@ Sources (ensembl116/metadata/confounder_comparisons_candidates.tsv, 'best' rows,
   mouse_age     GSE184496: naive CD4 T cells, 7-11 weeks vs 83-86 weeks (3 male + 3 female per age)
   and, already in the data:
   mouse_tissue_m1  GSE116177 (M1): bone marrow vs blood monocytes (2 vs 2)
+  mouse_tissue_mono  PRJNA797236: Ly6Chi monocytes, blood vs spleen (4 vs 4 male mice)
   (GSE124829, ImmGen 2x25, was processed but dropped: too few testable events)
 """
 import re
@@ -69,6 +70,12 @@ def main():
         for k in (1, 2):
             spec.append(dict(comparison='mouse_tissue_m1', factor='tissue', species='mouse', cell='Mono',
                              group=tissue, study='GSE116177', sample=f'{prefix}-{k}_GSE116177'))
+    # PRJNA797236: Ly6Chi monocytes of blood and spleen, 4 vs 4 male mice (added 2026-11-11; rows 171-178 of the sheet)
+    for tissue in ('blood', 'spleen'):
+        for k in (1, 2, 3, 4):
+            spec.append(dict(comparison='mouse_tissue_mono', factor='tissue', species='mouse', cell='Mono',
+                             group=tissue, study='PRJNA797236',
+                             sample=f'Mono_{tissue}_Ly6Chi_{k}_PRJNA797236_PRJNA797236'))
     spec = pd.DataFrame(spec)
     spec.to_csv(SPEC, sep='\t', index=False)
     print(spec.groupby(['comparison', 'cell', 'group']).size().unstack(fill_value=0).to_string())

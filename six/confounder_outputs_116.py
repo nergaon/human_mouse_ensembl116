@@ -16,7 +16,7 @@ B = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/'
 import os
 ED = os.environ.get('ED', B + 'events/id50_6ds_anova/')
 FIG = os.environ.get('FIG', B + 'revision_6ds/HN7/figures/work/')
-SUP = B + 'revision_6ds/HN7/supplementary/'
+SUP = os.environ.get('SUP', B + 'revision_6ds/HN7/supplementary/')
 matplotlib.rcParams.update({'font.family': 'Liberation Sans', 'font.size': 7, 'pdf.fonttype': 42,
                             'axes.spines.top': False, 'axes.spines.right': False})
 CELL_LABEL = {'CD4T': 'T4', 'CD8T': 'T8', 'NveB': 'B', 'NK': 'NK', 'Mono': 'Mo'}

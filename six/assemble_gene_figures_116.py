@@ -22,8 +22,8 @@ A4 = (2480, 3508)
 
 # new figure name: (source of panel A, new panel B image)
 FIGURES = {   # numbering by citation order in HN9 (2026-12-02): PUF60 = S7, UCKL1 = S8
-    'Figure_S7': ('/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_anova/figures/panels/PUF60_Image_2_fixed.tif', PANELS + 'PUF60_clu_86639.png'),  # mouse coordinates fixed (fix_figS4_panelA_116.py)
-    'Figure_S8': (UP + 'Image_8.TIFF', PANELS + 'UCKL1_clu_52749.png'),
+    'Figure_S7': ('/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_anova/figures/panels/PUF60_Image_2_fixed.tif', PANELS + 'PUF60_clu_86760.png'),  # mouse coordinates fixed (fix_figS4_panelA_116.py)
+    'Figure_S8': (UP + 'Image_8.TIFF', PANELS + 'UCKL1_clu_52828.png'),
 }
 
 
@@ -116,9 +116,9 @@ def assemble_drawn(name, panel_a, panel_b, folder=FIG + 'candidates/', label=Fal
 
 # candidate gene figures in the figures folder, named by gene and event type (not in the manuscript; 2026-11-18)
 GENE_CANDIDATES = {   # HN7 event set (2026-12-02): AFEs DS in one cell type and splicing conserved in another (Results)
-    'Figure_ARHGAP45': (PANELS + 'ARHGAP45_clu_35927_A.png', PANELS + 'ARHGAP45_clu_35927.png'),   # DS Mo, SC T4
-    'Figure_ATF7IP': (PANELS + 'ATF7IP_clu_11444_A.png', PANELS + 'ATF7IP_clu_11444.png'),   # DS T8 and NK, SC B
-    'Figure_ADAR': (PANELS + 'ADAR_clu_42971_A.png', PANELS + 'ADAR_clu_42971.png'),   # A5SS exon 7, DS in all five
+    'Figure_ARHGAP45': (PANELS + 'ARHGAP45_clu_35977_A.png', PANELS + 'ARHGAP45_clu_35977.png'),   # DS Mo, SC T4
+    'Figure_ATF7IP': (PANELS + 'ATF7IP_clu_11464_A.png', PANELS + 'ATF7IP_clu_11464.png'),   # DS T8 and NK, SC B
+    'Figure_ADAR': (PANELS + 'ADAR_clu_43036_A.png', PANELS + 'ADAR_clu_43036.png'),   # A5SS exon 7, DS in all five
 }   # earlier candidates (below) use cluster IDs of the GSE118165 event set
 _OLD_GENE_CANDIDATES = {
     'Figure_CIITA_A3SS': (PANELS + 'CIITA_clu_23540_A.png', PANELS + 'CIITA_clu_23540.png'),

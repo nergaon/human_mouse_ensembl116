@@ -25,7 +25,7 @@ FIGURES = {
     'Figure_4': (UP + 'figure_3_v11_USP16.pdf', PANELS + 'USP16_clu_52144.png'),
     'Figure_S4': (PANELS + 'PUF60_Image_2_fixed.tif', PANELS + 'PUF60_clu_85337.png'),  # mouse coordinates fixed (fix_figS4_panelA_116.py)
     'Figure_S5': (UP + 'Image_3.TIFF', PANELS + 'RPL22L1_clu_64510.png'),
-    'Figure_S8': (UP + 'DOCK8_figure_5_v6.pdf', PANELS + 'DOCK8_clu_90159.png'),
+    'Figure_S8': (PANELS + 'DOCK8_panelA_fixed.png', PANELS + 'DOCK8_clu_90159.png'),  # title fixed (fix_figS8_panelA_116.py)
     'Figure_S9': (UP + 'Image_6.TIFF', PANELS + 'PTPRC_clu_44342.png'),
     'Figure_S10': (UP + 'Image_7.TIFF', PANELS + 'CD47_clu_62548.png'),
     'Figure_S6': (UP + 'Image_8.TIFF', PANELS + 'UCKL1_clu_51932.png'),

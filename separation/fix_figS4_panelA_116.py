@@ -2,7 +2,7 @@
 """
 Figure S4 panel A (submitted Image_2.TIFF): the mouse junction coordinates pointed to mouse exons 4-6 of the
 canonical transcript (orthologous to human exons 8-10), not to the orthologues of human exons 4-6. Replace them with the
-orthologous mouse junctions used in the analysis (Table S7; Ensembl 116 transcript Puf60-202, ENSMUST00000100527,
+orthologous mouse junctions used in the analysis (Table S8; Ensembl 116 transcript Puf60-202, ENSMUST00000100527,
 whose exons 4, 5, 6 are 90, 51, 162 nt like human exons 4, 5, 6).
 
 The digits are replaced glyph by glyph with digit glyphs taken from the same image (same font and size), centred on the

@@ -124,7 +124,6 @@ def annotate(variant):
     counts = pd.read_csv(BASE + f'events/{variant}/AS_clusters_value.txt', sep='\t', index_col=0, usecols=[0])
     points = pd.read_csv(BASE + f'orthology/unique_points_116_{variant}.txt', sep='\t', index_col=0)
     by_pos = points.set_index('position_h')
-    h2m = {int(p.split(':')[1]): int(q.split(':')[1]) for p, q in zip(points['position_h'], points['position_m'])}
     strands, gene_exons = gene_annotation()
     rows = []
     jun = pd.Series(counts.index).str.split(':', expand=True)
@@ -134,6 +133,8 @@ def annotate(variant):
         js = [(int(s), int(e)) for s, e in zip(g['start'], g['end'])]
         pos = [f'{chrom}:{p}' for j in js for p in j]
         hit = by_pos.reindex(pos).dropna(subset=['ensembl'])
+        # per cluster, from its own boundaries (a position alone is not unique across chromosomes)
+        h2m = {int(h.split(':')[1]): int(m.split(':')[1]) for h, m in zip(hit.index, hit['position_m'])}
         ensembl = hit['ensembl'].mode().iloc[0] if len(hit) else ''
         symbol = hit.loc[hit['ensembl'] == ensembl, 'symbol'].iloc[0] if len(hit) else ''
         strand = strands.get(ensembl, '+')
