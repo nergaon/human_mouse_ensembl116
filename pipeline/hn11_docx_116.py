@@ -8,6 +8,8 @@ hn11_figures_116.SOURCES.
 Output: revision_6ds/HN11/Human_Mouse_Splicing_revised_HN11_tracked.docx
 Run with a python that has lxml (Anaconda3-2025.06).
 """
+import re
+
 import tracked_docx_116 as T
 
 D = '/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_6ds/HN11/'
@@ -173,7 +175,7 @@ def table1(doc):
     assert all(k == 4 for k in [k]), k
 
 
-# new references, appended after (64); the list is not renumbered (it is already not in strict citation order)
+# new references (control datasets); they get their final numbers when the list is renumbered
 NEW_REFS = [
     '(65) Kared H, Tan SW, Lau MC, Chevrier M, Tan C, How W, et al. Immunological history governs human stem cell memory '
     'CD4 heterogeneity via the Wnt signaling pathway. Nat Commun (2020) 11:821. doi: 10.1038/s41467-020-14442-6.',
@@ -187,20 +189,121 @@ NEW_REFS = [
     'cell progenitors. Immunity (2023) 56:1761–1777.e6. doi: 10.1016/j.immuni.2023.07.001.',
 ]
 
+# ---------------------------------------------------------------- references renumbered by first citation (user, 2026-12-07)
+CITE = re.compile(r'\((\d+(?:\s*[-–,]\s*\d+)*)\)')
+NOT_CITES = 'following criteria were included in the analysis'   # its (1) and (2) are list items
+REF = re.compile(r'^\((\d+)\) ')
 
-def add_references(doc):
-    last = next(p for p in doc.paragraphs() if doc.text(p).startswith('(64) '))
-    for ref in NEW_REFS:
-        last = T.insert_paragraph_after(doc, last, last, ref)
+
+def _nums(inner):
+    out = []
+    for part in re.split(r'\s*,\s*', inner):
+        a = [int(x) for x in re.split(r'\s*[-–]\s*', part)]
+        out += list(range(a[0], a[-1] + 1))
+    return out
+
+
+def _fmt(nums):
+    nums, groups = sorted(set(nums)), []
+    for n in nums:
+        if groups and n == groups[-1][-1] + 1:
+            groups[-1].append(n)
+        else:
+            groups.append([n])
+    parts = []
+    for g in groups:
+        parts += [f'{g[0]}-{g[-1]}'] if len(g) >= 3 else [str(x) for x in g]
+    return '(' + ', '.join(parts) + ')'
+
+
+def _body_and_refs(doc):
+    ps = doc.paragraphs()
+    i = next(i for i, p in enumerate(ps) if doc.text(p).strip() == 'References')
+    refs = {}
+    for p in ps[i + 1:]:
+        m = REF.match(doc.text(p))
+        if m:
+            refs[int(m.group(1))] = p
+    return [p for p in ps[:i] if NOT_CITES not in doc.text(p)], refs
+
+
+def citation_map(doc):
+    """old reference number -> new number, by order of first citation in the text (after the TEXT edits)"""
+    body, refs = _body_and_refs(doc)
+    n_refs = max(refs) + len(NEW_REFS)
+    order = []
+    for p in body:
+        for m in CITE.finditer(doc.text(p)):
+            nums = _nums(m.group(1))
+            if max(nums) > n_refs:
+                continue
+            order += [n for n in nums if n not in order]
+    missing = [n for n in range(1, n_refs + 1) if n not in order]
+    assert not missing, f'references never cited: {missing}'
+    return {n: k + 1 for k, n in enumerate(order)}
+
+
+def remap(text, cmap):
+    return CITE.sub(lambda m: _fmt(cmap[n] for n in _nums(m.group(1))), text)
+
+
+def _mine(doc, r):
+    a = r.getparent()
+    return a.tag == T.q('ins') and a.get(T.q('author')) == doc.author and a.get(T.q('date')) == doc.date
+
+
+def renumber_citations(doc, cmap):
+    """the citations of the original text; those written by the TEXT edits already carry the new numbers"""
+    body, _ = _body_and_refs(doc)
+    for p in body:
+        pieces, pos = [], 0
+        for r, t in doc._pieces(p):
+            pieces.append((pos, pos + len(t), _mine(doc, r)))
+            pos += len(t)
+        text = doc.text(p)
+        for m in reversed(list(CITE.finditer(text))):
+            if any(mine and a < m.end() and b > m.start() for a, b, mine in pieces):
+                continue
+            new = _fmt(cmap[n] for n in _nums(m.group(1)))
+            if new != m.group():
+                doc.replace_at(p, m.start(), m.group(), new)
+                doc.log.append((m.group(), new, 'citation'))
+
+
+def renumber_references(doc, cmap):
+    """a reference whose number changes is deleted at its old place and inserted at its new place (tracked)"""
+    _, refs = _body_and_refs(doc)
+    text = {n: REF.sub('', doc.text(p)) for n, p in refs.items()}
+    text.update({int(REF.match(r).group(1)): REF.sub('', r) for r in NEW_REFS})
+    inv = {k: n for n, k in cmap.items()}
+    kept = {n for n in refs if cmap[n] == n}
+    template = refs[max(kept)]
+    for n, p in refs.items():
+        if n not in kept:
+            T.delete_paragraph(doc, p)
+    anchor = next(p for p in doc.paragraphs() if doc.text(p).strip() == 'References')
+    for k in sorted(inv):
+        n = inv[k]
+        if n in kept:
+            anchor = refs[n]
+        else:
+            anchor = T.insert_paragraph_after(doc, anchor, template, f'({k}) {text[n]}')
+            doc.log.append((f'({n})', f'({k})', 'reference'))
 
 
 def main():
+    scratch = T.Doc(IN, 'Hadas Ner-gaon')
+    for e in TEXT:
+        scratch.replace(e[0], e[1], span=len(e) > 2 and e[2])
+    cmap = citation_map(scratch)
     doc = T.Doc(IN, 'Hadas Ner-gaon')
     for e in TEXT:
-        doc.replace(e[0], e[1], span=len(e) > 2 and e[2])
+        doc.replace(e[0], remap(e[1], cmap), span=len(e) > 2 and e[2])
     table1(doc)
-    add_references(doc)
+    renumber_citations(doc, cmap)
+    renumber_references(doc, cmap)
     doc.save(OUT)
+    print('references renumbered:', {o: n for o, n in cmap.items() if o != n})
     print(len(doc.log), 'edits; wrote', OUT)
 
 
