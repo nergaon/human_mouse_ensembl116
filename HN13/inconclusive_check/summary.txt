@@ -1,0 +1,26 @@
+check vs event_tests gap at species junction: n=13405, max abs diff=5e-07
+event x cell: 13405 {'inconclusive': 11469, 'conserved': 1195, 'divergent': 691, 'not testable': 50}
+missing reference junction in inconclusive cell: 0
+
+=== DS check (events DS in >=1 cell type and inconclusive in >=1 other) ===
+events: 273  DS cells agree in sign (events with >=2 DS cells): 99.1% of 109
+all        events= 273 inc pairs=  662 | same sign  99.2% | |dPSI| inc 0.161 [0.101-0.238] vs DS 0.221 [0.158-0.339] | same sign & >=0.1  74.8% | same sign & >=0.05  93.5% | ratio inc/DS 0.773 [0.590-0.952]
+           events with all inconclusive cells same sign: 98.9%; all same sign & >=0.1: 66.3%
+DS in 1-2  events= 227 inc pairs=  594 | same sign  99.2% | |dPSI| inc 0.156 [0.096-0.227] vs DS 0.200 [0.144-0.305] | same sign & >=0.1  72.9% | same sign & >=0.05  92.9% | ratio inc/DS 0.776 [0.588-0.972]
+           events with all inconclusive cells same sign: 98.7%; all same sign & >=0.1: 62.1%
+DS in 3-4  events=  46 inc pairs=   68 | same sign 100.0% | |dPSI| inc 0.219 [0.153-0.324] vs DS 0.260 [0.189-0.401] | same sign & >=0.1  91.2% | same sign & >=0.05  98.5% | ratio inc/DS 0.730 [0.609-0.865]
+           events with all inconclusive cells same sign: 100.0%; all same sign & >=0.1: 87.0%
+
+same sign & |dPSI|>=0.1 inconclusive pairs (n=495): failing DS conditions
+  ANOVA adj P > 0.05: 0.4%
+  >=1 human-mouse pair P > 0.05: 26.3%
+  not separated (gap rule): 97.6%
+
+=== SC check (events SC in >=1 cell type and inconclusive in >=1 other) ===
+inconclusive cells pairs=  417 events= 206 max|dPSI| 0.029 [0.020-0.046] <=0.05  79.4%  <=0.1  96.9%  largest |90% CI bound| 0.076 [0.060-0.118]
+SC cells           pairs=  406 events= 206 max|dPSI| 0.010 [0.005-0.016] <=0.05 100.0%  <=0.1 100.0%  largest |90% CI bound| 0.032 [0.023-0.040]
+of these events, DS in any cell type: 1
+
+=== Baseline: inconclusive pairs of events never DS and never SC ===
+pairs=10393 events=3051 max|dPSI| 0.078 [0.044-0.129] <=0.05 29.7% <=0.1 62.6% >=0.1 37.4%  largest |90% CI bound| 0.225 [0.156-0.324]
+for comparison, max|dPSI| (all junctions) in inconclusive cells of DS events: 0.177 [0.116-0.268] >=0.1 81.0%

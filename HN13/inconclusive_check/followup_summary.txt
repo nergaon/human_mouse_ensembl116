@@ -1,0 +1,28 @@
+DS events with inconclusive cell types: 273
+  same sign in all inconclusive cell types: 270/273 (98.9%)
+  same sign and |dPSI|>=0.05 in all: 242/273 (88.6%)
+  same sign and |dPSI|>=0.1 in all: 181/273 (66.3%)
+  opposite-sign cases:
+   cluster cell ref_cell  ref_dpsi     dpsi  n_DS
+clu_33570 CD4T     Mono -0.284663 0.151184     2
+clu_33570 CD8T     Mono -0.284663 0.071438     2
+clu_33570 NveB     Mono -0.284663 0.149990     2
+clu_51474 CD4T     Mono -0.263625 0.121303     1
+ clu_9802 Mono     CD4T -0.455541 0.063282     1
+
+check: recomputed tost_bound vs event_tests max abs diff = 4.9e-06
+
+SC events: 206; inconclusive cases 417; with max|dPSI|<=0.05: 331 (188 events)
+all fail the only SC condition (tost_bound > 0.05): 331
+limiting junction:
+  inconclusive, max|dPSI|<=0.05    n= 331 bound 0.070 [0.058-0.091] |d| 0.026 [0.017-0.034] half-width 0.046 [0.034-0.064] SD human datasets 0.018 [0.005-0.030] SD mouse datasets 0.020 [0.010-0.032] t-quantile 2.704 [2.371-2.879] median reads/sample 108.000 [62.500-270.500] samples 25.000 [25.000-25.000]
+  SC cell types of same events     n= 406 bound 0.032 [0.023-0.040] |d| 0.009 [0.005-0.016] half-width 0.018 [0.012-0.027] SD human datasets 0.008 [0.003-0.014] SD mouse datasets 0.009 [0.005-0.014] t-quantile 2.421 [2.188-2.719] median reads/sample 112.500 [70.000-208.750] samples 25.000 [25.000-25.000]
+  half-width alone > 0.05 (fails even if d=0): 137/331
+  larger dataset SD from human: 149, from mouse: 182
+  bound 0.05-0.075: 199, 0.075-0.1: 75, >0.1: 57
+per event: 149/206 SC events have max|dPSI|<=0.05 in all inconclusive cell types
+  paired by event, hw: inconclusive > SC cell type in 93.4% (median ratio 2.26)
+  paired by event, sd_H: inconclusive > SC cell type in 67.1% (median ratio nan)
+  paired by event, sd_M: inconclusive > SC cell type in 74.6% (median ratio 2.02)
+  paired by event, median_reads: inconclusive > SC cell type in 44.4% (median ratio 0.95)
+cell type of these inconclusive cases: {'NK': 81, 'CD8T': 72, 'CD4T': 62, 'NveB': 60, 'Mono': 56}

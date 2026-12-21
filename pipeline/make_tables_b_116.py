@@ -70,7 +70,12 @@ def main(only=None):
                                 '(m) exons and those with an ortholog, and unique orthologous exon boundaries.',
                    'rank_consistency': 'For the exon boundaries used by the alternative splicing events, in canonical '
                                        'transcripts of both species: % with the same exon rank in human and mouse, and % '
-                                       'with a constant rank offset within the gene.',
+                                       'whose rank offset (human rank - mouse rank) equals the most frequent offset of '
+                                       'its gene (offset 0, i.e. the same rank, or a non-zero offset shared by the gene).',
+                   'constant_offset_genes': 'Genes whose event boundaries in canonical transcripts of both species all '
+                                            'have the same exon rank offset (human rank - mouse rank; 0 = same rank), '
+                                            'main orthology definition (id50): gene, Ensembl ID, offset, and number of '
+                                            'boundaries.',
                    'excluded_events': f'The {len(excluded_events("id50"))} alternative splicing events excluded by the splice-site quality control '
                                       '(Methods 2.4): gene, event type, human junctions and the orthologous mouse '
                                       'positions of their ends, the reason (a flagged junction, an unsupported boundary '
@@ -82,7 +87,10 @@ def main(only=None):
                                      'annotated mouse site; far, more than 30 nt from all candidates; no_lift, not '
                                      'projected), the proposed site, whether it is in the canonical transcript, and the '
                                      'decision (switch: the partner was replaced by the proposed site; keep).'},
-                  {'orthology': s1, 'rank_consistency': rc, 'excluded_events': excluded_events('id50'),
+                  {'orthology': s1, 'rank_consistency': rc,
+                   'constant_offset_genes': pd.read_csv('/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/'
+                                                        'orthology/constant_offset_genes_116_id50_6ds.tsv', sep='\t'),
+                   'excluded_events': excluded_events('id50'),
                    'liftover_check': liftover_check()})
 
     def s2():

@@ -23,6 +23,10 @@ $PY gene_panel_116.py clu_35977 $P/ARHGAP45_clu_35977 --title ARHGAP45 --colors 
 $PY gene_diagram_116.py clu_11464 $P/ATF7IP_clu_11464_A --colors "$C2" --below 1 --direction --key-left
 $PY gene_panel_116.py clu_11464 $P/ATF7IP_clu_11464 --title ATF7IP --colors "$C2" --no-legend
 $PY figure_s5_genes_116.py
+# ADGRE5 (CD97) skipped exon (EGF-like domain), the Discussion example; figure without a number (user, 2026-12-13)
+$PY gene_diagram_116.py clu_36607 $P/ADGRE5_clu_36607_A --colors "$C3" --below 1 --direction --key-left
+$PY gene_panel_116.py clu_36607 $P/ADGRE5_clu_36607 --title ADGRE5 --colors "$C3" --no-legend
+$PY figure_adgre5_116.py
 # candidate figure (figures/work/candidates): ADAR exon 7 alternative 5' splice site, DS in all five immune cell types
 $PY gene_diagram_116.py clu_43036 $P/ADAR_clu_43036_A --colors "$C2" --below 1 --direction --key-left
 $PY gene_panel_116.py clu_43036 $P/ADAR_clu_43036 --title ADAR --colors "$C2" --no-legend

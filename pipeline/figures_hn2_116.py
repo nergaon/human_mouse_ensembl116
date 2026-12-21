@@ -349,42 +349,96 @@ def equiv_panel(ax, psi, F1):
     ax.set_title('90% CI within ±0.05', fontsize=7, pad=4)
 
 
+# panel A schematic: exon blocks and junction arcs of the submitted figure (generate_figure1_A4_v6.py), in its
+# native point coordinates (y down), now drawn as vectors instead of the cropped raster (HN13, user, 2026-12-16)
+A_HUMAN_EXONS = [(78.48, 93.79), (176.48, 191.79), (268.34, 283.65)]
+A_MOUSE_EXONS = [(90.73, 106.04), (158.10, 173.41), (237.72, 253.03)]
+A_YH, A_YM = (50.34, 59.18), (115.05, 123.89)
+A_ARCS = {
+    'H12': [(93.794, 50.34), (101.260, 49.059), (108.450, 44.636), (115.639, 41.264), (122.276, 39.083),
+            (128.913, 37.797), (135.549, 37.405), (142.186, 37.909), (148.823, 39.307), (155.459, 41.599),
+            (162.372, 44.939), (169.562, 49.443), (176.475, 50.34)],
+    'H23': [(191.786, 50.34), (198.956, 48.870), (205.613, 44.487), (212.270, 41.155), (218.415, 39.011),
+            (224.560, 37.763), (230.705, 37.408), (236.850, 37.949), (242.995, 39.384), (249.140, 41.714),
+            (255.797, 45.248), (262.454, 49.833), (268.343, 50.34)],
+    'H13': [(93.794, 50.34), (104.886, 46.499), (115.394, 39.704), (125.902, 33.916), (136.410, 29.135),
+            (146.918, 25.360), (157.426, 22.592), (167.934, 20.830), (177.858, 20.091), (187.198, 20.215),
+            (196.539, 21.135), (207.047, 23.120), (217.554, 26.112), (228.062, 30.110), (238.570, 35.115),
+            (249.078, 41.127), (259.586, 48.146), (268.343, 50.34)],
+    'M12': [(106.043, 123.89), (111.266, 125.735), (116.141, 130.324), (120.842, 133.596), (125.369, 135.676),
+            (129.548, 136.664), (131.637, 136.822), (133.726, 136.757), (137.905, 135.955), (142.083, 134.259),
+            (146.610, 131.412), (151.311, 127.343), (156.360, 121.712), (158.102, 123.89)],
+    'M23': [(173.413, 123.89), (179.650, 125.549), (185.457, 130.037), (191.049, 133.288), (196.426, 135.424),
+            (201.588, 136.561), (206.749, 136.803), (211.911, 136.151), (217.073, 134.604), (222.450, 132.041),
+            (228.042, 128.345), (233.849, 123.396), (237.720, 123.89)],
+    'M13': [(106.043, 123.89), (114.851, 128.135), (123.659, 135.561), (132.026, 141.464), (139.953, 146.021),
+            (147.880, 149.573), (155.807, 152.117), (163.734, 153.655), (171.221, 154.183), (178.267, 153.860),
+            (185.754, 152.645), (193.681, 150.380), (201.608, 147.109), (209.535, 142.831), (217.462, 137.546),
+            (225.830, 130.876), (234.638, 122.643), (237.720, 123.89)]}
+
+
+def orthology_schematic(axA, F1):
+    """Human exons a, b, c and their mouse orthologs a', b', c', with the three junction arcs in each species."""
+    from matplotlib.patches import Rectangle
+    green = '#6dbf6d'
+    for (hx0, hx1), (mx0, mx1) in zip(A_HUMAN_EXONS, A_MOUSE_EXONS):
+        for hx, mx in ((hx0, mx0), (hx1, mx1)):
+            axA.plot([hx, mx], [A_YH[1], A_YM[0]], color='#999999', lw=0.6, ls=(0, (2, 2)), zorder=0)
+    for exons, (y0, y1), labs in ((A_HUMAN_EXONS, A_YH, 'abc'), (A_MOUSE_EXONS, A_YM, ("a'", "b'", "c'"))):
+        for (x0, x1), lab in zip(exons, labs):
+            axA.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc='#333333', ec='black', lw=0.8, zorder=4))
+            axA.text((x0 + x1) / 2, y0 - 2.5, lab, ha='center', va='bottom', fontsize=10, zorder=5,
+                     bbox=dict(fc='white', ec='none', pad=0.4))   # the label covers the dashed connectors
+    axA.text(70, sum(A_YH) / 2, 'Human', ha='right', va='center', fontsize=10, fontweight='bold')
+    axA.text(83, sum(A_YM) / 2, 'Mouse', ha='right', va='center', fontsize=10, fontweight='bold')
+    for key, color, lw, z in (('H13', green, 1.2, 2), ('H12', F1.BLUE, 2.0, 3), ('H23', F1.ORANGE, 2.0, 3),
+                              ('M13', green, 1.2, 2), ('M12', F1.BLUE, 2.0, 3), ('M23', F1.ORANGE, 2.0, 3)):
+        axA.plot(*zip(*A_ARCS[key]), color=color, lw=lw, solid_capstyle='round', zorder=z)
+    axA.set_xlim(30, 290)
+    axA.set_ylim(160, 12)
+    axA.set_aspect('equal')
+    axA.axis('off')
+    return green
+
+
 def figure1():
-    """Outline of the analysis (PI, TS1: three boxes, one step each): A orthology, B datasets, C classification."""
+    """Outline of the analysis: A orthologous exons and junctions, B datasets, C classification (three boxes;
+    A and B separate boxes again, HN13, user, 2026-12-16)."""
     import figure1_116 as F1
-    from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-    page = Image.open(load_pdf(UP + 'figure1_A4_v6.pdf')).convert('RGB')
-    from PIL import ImageDraw
-    ImageDraw.Draw(page).rectangle([0, 0, int(page.size[0] * 0.05), int(page.size[1] * 0.045)], fill='white')  # old letter A
-    panel_a = page.crop((int(page.size[0] * 0.03), int(page.size[1] * 0.012), page.size[0], int(page.size[1] * 0.195)))
-    # one box A with the orthology diagram and the datasets (B merged into A; user, 2026-12-02), classification = B
-    W, H = F1.W, 6.6
+    from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Rectangle
+    W, H = F1.W, 7.0
     fig = plt.figure(figsize=(W, H))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.axis('off')
     yin = lambda inch: inch / H                       # inches from the bottom -> figure fraction
+    xin = lambda inch: inch / W
     yb = lambda old: yin((old - 0.472) * 8.6 + 3.43)   # datasets block: old layout (8.6 in) -> new
     yc = lambda old: yin((old - 0.09) * 8.6 + 0.2)    # classification: old layout -> new
-    boxes = {'A': (yin(3.25), yin(6.5), 'Ortholog alternative splicing events'),
+    boxes = {'A': (yin(5.27), yin(6.92), 'Orthologous alternative splicing events'),
+             'B': (yin(3.27), yin(5.12), 'Datasets'),
              'C': (yc(0.095), yc(0.425), 'Human-mouse classification of each event in each immune cell type')}
     for k, (y0, y1, title) in boxes.items():
         ax.add_patch(FancyBboxPatch((0.04, y0), 0.92, y1 - y0, boxstyle='round,pad=0,rounding_size=0.025',
                                     fc='white', ec='#8c8c8c', lw=1.0))
         ax.text(0.015, y1, k, fontsize=13, fontweight='bold', va='top')
-        ax.text(0.065, y1 - yin(0.1), title, fontsize=10, va='top')
-    ax.add_patch(FancyArrowPatch((0.5, yin(3.25) - 0.002), (0.5, yc(0.425) + 0.002), arrowstyle='-|>',
-                                 mutation_scale=12, color='#8c8c8c', lw=1.2))
-    # the orthology diagram (white margins trimmed)
-    panel_a = crop_white(panel_a, pad=4)
-    axA = fig.add_axes([0.12, yin(4.84), 0.76, yin(1.42)])
-    axA.imshow(panel_a)
-    axA.axis('off')
-    # datasets
-    ax.plot([0.07, 0.93], [yin(4.76), yin(4.76)], color='#d0d0d0', lw=0.6)
-    # panel letters as cited in the manuscript (HN11): A orthology, B datasets (the lower part of box A), C classification
-    ax.text(0.015, yin(4.70), 'B', fontsize=13, fontweight='bold', va='top')
+        ax.text(0.065, y1 - yin(0.1), title, fontsize=10, va='top')   # same x in every box (A and B aligned)
+    # no arrow between B and C (HN13, user, 2026-12-16)
+    # A: the orthology schematic, then the orthologous exons and the orthologous junctions next to it
+    hA = 1.42
+    axA = fig.add_axes([xin(0.9), yin(5.30), xin(hA * 260 / 148), yin(hA)])
+    green = orthology_schematic(axA, F1)
+    rows = [yin(6.30), yin(6.02), yin(5.74)]
+    for x, head, items in ((4.30, 'Orthologous exons', [('#333333', "a / a'"), ('#333333', "b / b'"),
+                                                         ('#333333', "c / c'")]),
+                           (5.95, 'Orthologous junctions', [(F1.BLUE, "a:b / a':b'"), (F1.ORANGE, "b:c / b':c'"),
+                                                             (green, "a:c / a':c'")])):
+        ax.text(xin(x), yin(6.58), head, fontsize=10, fontweight='bold', va='center')
+        for (col, lab), y in zip(items, rows):
+            ax.add_patch(Rectangle((xin(x), y - yin(0.035)), xin(0.09), yin(0.07), fc=col, ec=col, lw=0))
+            ax.text(xin(x + 0.14), y, lab, fontsize=10, va='center')
+    # B: datasets
     ax.text(0.22, yb(0.612), 'Human', fontsize=10, fontweight='bold', ha='center', color=F1.HUMAN_EC)
     ax.text(0.70, yb(0.612), 'Mouse (one study per cell type)', fontsize=10, fontweight='bold', ha='center',
             color=F1.MOUSE_EC)
@@ -408,19 +462,19 @@ def figure1():
             ha='center', va='center')
     # C: two examples (one skipped exon, two isoforms) and the criteria
     rng = np.random.default_rng(3)
-    ds = {'M3': 0.28, 'M2': 0.33, 'M1': 0.25, 'H1': 0.78, 'H2': 0.86, 'H3': 0.72}
-    sc = {'M3': 0.60, 'M2': 0.62, 'M1': 0.59, 'H1': 0.61, 'H2': 0.60, 'H3': 0.62}
-    order = ['M3', 'M2', 'M1', 'H1', 'H2', 'H3']
+    ds = {'M1': 0.25, 'M2': 0.33, 'M3': 0.28, 'H1': 0.78, 'H2': 0.86, 'H3': 0.72}
+    sc = {'M1': 0.59, 'M2': 0.62, 'M3': 0.60, 'H1': 0.61, 'H2': 0.60, 'H3': 0.62}
+    order = ['M1', 'M2', 'M3', 'H1', 'H2', 'H3']   # M1, M2, M3 (HN13, user, 2026-12-16)
+    # criteria wording (HN13, user, 2026-12-16)
     for x0, prof, noise, title, crit, color in (
             (0.09, ds, 0.015, 'Differentially spliced',
-             ['ANOVA over the six datasets: adjusted P ≤ 0.05',
-              'P ≤ 0.05 in every human-mouse dataset pair',
-              '|mean human − mean mouse PSI| ≥ 0.1 and',
-              '> 1.5 × every within-species difference'], '#238b45'),
+             ['Multi groups test: adjusted P ≤ 0.05 &',
+              'pairwise adjusted P ≤ 0.05 in every human-mouse dataset pair &',
+              '| mean human − mean mouse PSI | ≥ 0.1 &',
+              '> 1.5 × every within-species difference.'], '#238b45'),
             (0.56, sc, 0.006, 'Splicing conserved',
-             ['90% confidence interval of',
-              'mean human − mean mouse PSI',
-              'within ±0.05 in every junction'], '#2171b5')):
+             ['All junctions (90% confidence interval of',
+              'mean human − mean mouse PSI) ≤ 0.05'], '#2171b5')):
         sub = fig.add_axes([x0, yc(0.215), 0.35, yc(0.35) - yc(0.215)])
         x, ticks = 0, []
         for k, d in enumerate(order):

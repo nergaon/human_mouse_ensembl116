@@ -11,7 +11,7 @@ VPY=$P/../.venv/bin/python
 R=/gpfs0/tals/projects/Analysis/human_mouse_exons/ensembl116/revision_6ds
 cd $P
 # figures
-bash make_gene_panels_6ds.sh                 # gene panels; Figure S5 (ARHGAP45, ATF7IP); assembled gene figures
+bash make_gene_panels_6ds.sh                 # gene panels; Figure S5 (ARHGAP45, ATF7IP); Figure_ADGRE5 (no number); assembled gene figures
 $VPY figures_hn2_116.py                      # Figures 1-5, S2 (by number of junctions), amplitude (S7)
 $VPY figure_pairwise_flow_116.py             # Figure S1
 $VPY figure_s3_all_events_116.py             # Figure S3
